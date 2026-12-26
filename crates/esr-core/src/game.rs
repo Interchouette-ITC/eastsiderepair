@@ -936,11 +936,31 @@ impl Session {
         }
         // cool
         let ids: Vec<String> = self.temps.keys().cloned().collect();
+        let fault_part = self.case.fault_part.clone();
+        let hold_fault = self.injecting && !self.fault_cleared();
+        let heating = self.heating;
         for id in &ids {
             if let Some(t) = self.temps.get_mut(id) {
-                if !self.heating {
+                let held_hot = hold_fault && id == &fault_part;
+                if !heating && !held_hot {
                     *t += (24.0 - *t) * (0.35 * dt);
                 }
+            }
+        }
+        if self.injecting && !self.fault_cleared() {
+            let fault = self.case.fault_part.clone();
+            if let Some(temp) = self.temps.get_mut(&fault) {
+                // 1 V into a short warms the failed part; the camera reads this rise.
+                *temp += (82.0 - *temp) * (1.6 * dt).min(1.0);
+            }
+        }
+        if self.powered
+            && self.case.fault == Fault::BlownFuseDriver
+            && self.replaced.contains("AL00")
+            && !self.replaced.contains("PMIC")
+        {
+            if let Some(temp) = self.temps.get_mut("PMIC") {
+                *temp += (36.0 - *temp) * (0.8 * dt).min(1.0);
             }
         }
         if !self.heating {

@@ -209,6 +209,24 @@ fn hot_air_can_burn_plastic() {
 }
 
 #[test]
+fn injection_warms_the_shorted_driver() {
+    let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.inject_volts = 1.0;
+    s.set_tool(Tool::BenchPsu);
+    s.select("J12");
+    assert!(s.injecting);
+    for _ in 0..40 {
+        s.tick(0.05);
+    }
+    assert!(
+        s.temp_of("DRV") > 60.0,
+        "DRV stayed at {}",
+        s.temp_of("DRV")
+    );
+    assert!(s.temp_of("GPU") < 40.0);
+}
+
+#[test]
 fn powering_a_short_does_not_win() {
     let mut s = Session::start(case_by_id("nwr-001").unwrap());
     s.toggle_power();
