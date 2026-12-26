@@ -13,6 +13,12 @@ use makepad_widgets::*;
 
 app_main!(App);
 
+pub fn low_effects() -> bool {
+    std::env::args().any(|arg| arg == "--low")
+        || std::env::var("LIBGL_ALWAYS_SOFTWARE").ok().as_deref() == Some("1")
+        || std::env::var("ESR_LOW").ok().as_deref() == Some("1")
+}
+
 script_mod! {
     use mod.prelude.widgets.*
     use mod.widgets.*
@@ -92,7 +98,7 @@ script_mod! {
                     spacing: 8
                     padding: 10
                     header := Label{
-                        text: "EASTSIDERREPAIR  ·  CRT  ·  INTERCHOUETTE"
+                        text: "EASTSIDE REPAIR  ·  INTERCHOUETTE"
                         draw_text.color: #x7dffb0
                         draw_text.text_style.font_size: 18
                     }

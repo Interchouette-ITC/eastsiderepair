@@ -562,7 +562,12 @@ impl BoardView {
                 }
             }
         }
-        if snapshot.thermal && self.heat_ready {
+        if snapshot.thermal && crate::low_effects() {
+            self.draw_text
+                .draw_abs(cx, dvec2(rect.pos.x + 12.0, rect.pos.y + 28.0), "FLIR low");
+        }
+        if snapshot.thermal && self.heat_ready && !crate::low_effects() {
+            // Full ironbow raster. Low mode keeps the numeric readout only.
             let (pixels, peak) = raster_ironbow(&snapshot, flip);
             if let Some(texture) = self.heat_texture.as_ref() {
                 texture.set_data_u32(cx, 320, 200, pixels);
@@ -632,7 +637,7 @@ impl BoardView {
                 let (x, z) = part_center(part, flip);
                 let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
                 let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
-                if self.particles.len() < 48 {
+                if self.particles.len() < if crate::low_effects() { 8 } else { 48 } {
                     let spark = snapshot.parts.iter().any(|part| part.burned);
                     self.particles.push(Particle {
                         x: sx,
