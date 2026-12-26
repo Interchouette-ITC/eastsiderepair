@@ -14,6 +14,8 @@ pub struct Progress {
     pub tutor_url: String,
     #[serde(default = "default_screens")]
     pub bench_screens: u8,
+    #[serde(default)]
+    pub qcm_awarded: Vec<String>,
 }
 
 fn default_screens() -> u8 {
@@ -36,6 +38,15 @@ impl Progress {
 
     pub fn case_done(&self, id: &str) -> bool {
         self.completed_cases.iter().any(|x| x == id)
+    }
+
+    pub fn award_qcm(&mut self, key: &str, xp: u32) -> bool {
+        if self.qcm_awarded.iter().any(|item| item == key) {
+            return false;
+        }
+        self.qcm_awarded.push(key.to_string());
+        self.xp += xp;
+        true
     }
 
     pub fn complete_lesson(&mut self, id: &str, xp: u32) {

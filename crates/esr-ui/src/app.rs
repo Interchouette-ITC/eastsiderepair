@@ -190,6 +190,7 @@ fn lesson_view(
     let qcm_idx = RwSignal::new(0usize);
     let qcm_ok = RwSignal::new(true);
     let qcm_done = RwSignal::new(false);
+    let qcm_locked = RwSignal::new(false);
     let feedback = RwSignal::new(String::new());
     let td_show = RwSignal::new(Vec::<bool>::new());
 
@@ -213,24 +214,34 @@ fn lesson_view(
                     <h2>{lesson.title.get(l).to_string()}</h2>
                     {if !lesson.qcm.is_empty() && !qcm_done.get() {
                         let item = lesson.qcm[qcm_idx.get().min(lesson.qcm.len()-1)].clone();
+                        let q_index = qcm_idx.get();
+                        let total = lesson.qcm.len();
+                        let lesson_key = lesson.id.clone();
                         view! {
                             <h3>{t(l, "QCM de rappel", "Recall quiz")}</h3>
+                            <p class="muted">{format!("{} {} / {}", t(l, "Question", "Question"), q_index + 1, total)}</p>
                             <p>{item.prompt.get(l).to_string()}</p>
                             <div class="qcm">
                                 {item.choices.iter().enumerate().map(|(i, c)| {
                                     let answer = item.answer;
                                     let explain = item.explain.get(l).to_string();
-                                    let total = lesson.qcm.len();
+                                    let key = format!("{}:{}", lesson_key, q_index);
                                     view! {
                                         <button class="ghost" on:click=move |_| {
+                                            if qcm_locked.get() {
+                                                return;
+                                            }
                                             if i == answer {
-                                                feedback.set(explain.clone());
-                                                let next = qcm_idx.get() + 1;
-                                                if next >= total {
-                                                    qcm_done.set(true);
+                                                qcm_ok.set(true);
+                                                qcm_locked.set(true);
+                                                let gained = progress.try_update(|p| p.award_qcm(&key, 10)).unwrap_or(false);
+                                                persist();
+                                                let xp_note = if gained {
+                                                    t(l, " +10 XP", " +10 XP")
                                                 } else {
-                                                    qcm_idx.set(next);
-                                                }
+                                                    ""
+                                                };
+                                                feedback.set(format!("{}{}", explain.clone(), xp_note));
                                             } else {
                                                 qcm_ok.set(false);
                                                 feedback.set(t(l, "Pas encore. Relis et réessaie.", "Not yet. Read again and retry.").into());
@@ -240,10 +251,24 @@ fn lesson_view(
                                 }).collect_view()}
                             </div>
                             <p class=if qcm_ok.get() { "ok" } else { "bad" }>{feedback.get()}</p>
+                            {qcm_locked.get().then(|| view! {
+                                <button class="primary" on:click=move |_| {
+                                    let next = qcm_idx.get() + 1;
+                                    qcm_locked.set(false);
+                                    feedback.set(String::new());
+                                    qcm_ok.set(true);
+                                    if next >= total {
+                                        qcm_done.set(true);
+                                    } else {
+                                        qcm_idx.set(next);
+                                    }
+                                }>{t(l, "Question suivante", "Next question")}</button>
+                            })}
                         }.into_any()
                     } else {
                         view! {
-                            <div class="lesson-body">{lecture.replace("**", "")}</div>
+                            {lesson_figures(&lesson.id, l)}
+                            <div class="lesson-body">{lecture_view(&lecture)}</div>
                             <h3>{t(l, "TD", "Exercises")}</h3>
                             {lesson.td.iter().enumerate().map(|(i, td)| {
                                 let answer = td.answer.get(l).to_string();
@@ -290,6 +315,124 @@ fn lesson_view(
                 }.into_any()
             }}
         </div>
+    }
+}
+
+fn lecture_view(lecture: &str) -> impl IntoView {
+    let blocks: Vec<String> = lecture
+        .replace("**", "")
+        .split('\n')
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(str::to_string)
+        .collect();
+    blocks
+        .into_iter()
+        .map(|line| {
+            if line.contains('=') || line.contains('×') {
+                view! { <p class="math">{line}</p> }.into_any()
+            } else {
+                view! { <p>{line}</p> }.into_any()
+            }
+        })
+        .collect_view()
+}
+
+fn lesson_figures(id: &str, lang: Lang) -> AnyView {
+    match id {
+        "day-01" => view! {
+            <div class="diagrams">
+                <figure class="diagram">
+                    <svg viewBox="0 0 320 150" role="img">
+                        <rect x="8" y="18" width="70" height="46" rx="4" fill="#1b2836" stroke="#99eeff"/>
+                        <text x="18" y="46" fill="#99eeff" font-size="12">{t(lang, "Pression", "Pressure")}</text>
+                        <path d="M86 40 H150" stroke="#f9a894" stroke-width="6"/>
+                        <polygon points="150,32 168,40 150,48" fill="#f9a894"/>
+                        <text x="96" y="28" fill="#f9a894" font-size="11">{t(lang, "Débit", "Flow")}</text>
+                        <rect x="176" y="28" width="54" height="24" fill="#243044" stroke="#d4b15a"/>
+                        <text x="182" y="44" fill="#d4b15a" font-size="11">{t(lang, "Étroit", "Narrow")}</text>
+                        <path d="M238 40 H300" stroke="#88ff88" stroke-width="3"/>
+                        <text x="16" y="96" fill="#f3efe6" font-size="12">"U = "{t(lang, "pression", "pressure")}</text>
+                        <text x="16" y="116" fill="#f3efe6" font-size="12">"I = "{t(lang, "débit", "flow")}</text>
+                        <text x="16" y="136" fill="#f3efe6" font-size="12">"R = "{t(lang, "tuyau étroit", "narrow pipe")}</text>
+                    </svg>
+                    <figcaption>{t(lang, "Analogie du circuit d'eau", "Water-circuit analogy")}</figcaption>
+                </figure>
+                <figure class="diagram">
+                    <svg viewBox="0 0 320 150" role="img">
+                        <path d="M40 40 H120 V110 H40 Z" fill="none" stroke="#99eeff" stroke-width="3"/>
+                        <path d="M52 62 H78 M58 74 H72" stroke="#f9a894" stroke-width="3"/>
+                        <text x="48" y="132" fill="#f9a894" font-size="11">"12 V"</text>
+                        <rect x="150" y="28" width="70" height="24" fill="none" stroke="#d4b15a" stroke-width="3"/>
+                        <text x="168" y="45" fill="#d4b15a" font-size="12">"R"</text>
+                        <circle cx="250" cy="75" r="22" fill="none" stroke="#88ff88" stroke-width="3"/>
+                        <text x="242" y="80" fill="#88ff88" font-size="12">"A"</text>
+                        <path d="M120 40 H150 M220 40 H250 V53 M250 97 V110 H120" fill="none" stroke="#99eeff" stroke-width="3"/>
+                    </svg>
+                    <figcaption>{t(lang, "Pile, résistance, ampèremètre", "Battery, resistor, ammeter")}</figcaption>
+                </figure>
+                <figure class="diagram">
+                    <svg viewBox="0 0 220 150" role="img">
+                        <polygon points="110,12 200,138 20,138" fill="#121a24" stroke="#99eeff" stroke-width="3"/>
+                        <line x1="48" y1="92" x2="172" y2="92" stroke="#99eeff" stroke-width="2"/>
+                        <line x1="110" y1="92" x2="110" y2="138" stroke="#99eeff" stroke-width="2"/>
+                        <text x="102" y="78" fill="#f9a894" font-size="22">"U"</text>
+                        <text x="62" y="124" fill="#88ff88" font-size="22">"I"</text>
+                        <text x="138" y="124" fill="#d4b15a" font-size="22">"R"</text>
+                    </svg>
+                    <figcaption>{t(lang, "Triangle d'Ohm : U = R × I", "Ohm triangle: V = I × R")}</figcaption>
+                </figure>
+            </div>
+            <div class="formula-row">
+                <p class="math">"U = R × I"</p>
+                <p class="math">"P = U × I"</p>
+                <p class="math">
+                    "I = "
+                    <span class="frac"><span>"U"</span><span>"R"</span></span>
+                </p>
+            </div>
+        }
+        .into_any(),
+        "day-02" => view! {
+            <div class="diagrams">
+                <figure class="diagram">
+                    <svg viewBox="0 0 320 120" role="img">
+                        <path d="M20 60 H70" stroke="#99eeff" stroke-width="3"/>
+                        <rect x="70" y="46" width="60" height="28" fill="none" stroke="#d4b15a" stroke-width="3"/>
+                        <path d="M130 60 H170" stroke="#99eeff" stroke-width="3"/>
+                        <rect x="170" y="46" width="60" height="28" fill="none" stroke="#d4b15a" stroke-width="3"/>
+                        <path d="M230 60 H300" stroke="#99eeff" stroke-width="3"/>
+                        <text x="82" y="40" fill="#d4b15a" font-size="12">"R1"</text>
+                        <text x="182" y="40" fill="#d4b15a" font-size="12">"R2"</text>
+                        <text x="20" y="100" fill="#f3efe6" font-size="12">"Rtot = R1 + R2"</text>
+                    </svg>
+                    <figcaption>{t(lang, "Série : le courant est le même", "Series: same current")}</figcaption>
+                </figure>
+                <figure class="diagram">
+                    <svg viewBox="0 0 320 140" role="img">
+                        <path d="M20 70 H70 V30 H250 V70 H300" fill="none" stroke="#99eeff" stroke-width="3"/>
+                        <path d="M70 70 V110 H250 V70" fill="none" stroke="#99eeff" stroke-width="3"/>
+                        <rect x="130" y="16" width="60" height="28" fill="none" stroke="#d4b15a" stroke-width="3"/>
+                        <rect x="130" y="96" width="60" height="28" fill="none" stroke="#d4b15a" stroke-width="3"/>
+                        <text x="142" y="35" fill="#d4b15a" font-size="12">"R1"</text>
+                        <text x="142" y="115" fill="#d4b15a" font-size="12">"R2"</text>
+                    </svg>
+                    <figcaption>{t(lang, "Parallèle : la tension est la même", "Parallel: same voltage")}</figcaption>
+                </figure>
+            </div>
+            <div class="formula-row">
+                <p class="math">"Rtot = R1 + R2"</p>
+                <p class="math">
+                    <span class="frac"><span>"1"</span><span>"Rtot"</span></span>
+                    " = "
+                    <span class="frac"><span>"1"</span><span>"R1"</span></span>
+                    " + "
+                    <span class="frac"><span>"1"</span><span>"R2"</span></span>
+                </p>
+            </div>
+        }
+        .into_any(),
+        _ => view! { <span></span> }.into_any(),
     }
 }
 
