@@ -78,7 +78,7 @@ pub fn SevenSeg(text: Signal<String>, tone: &'static str) -> impl IntoView {
             return;
         }
         started.set_value(true);
-        let canvas: HtmlCanvasElement = canvas.into();
+        let canvas: HtmlCanvasElement = canvas;
         spawn_raf({
             let canvas = canvas.clone();
             move |_t| {
@@ -126,7 +126,7 @@ pub fn Ammeter(amps: Signal<f32>, max: f32) -> impl IntoView {
             return;
         }
         started.set_value(true);
-        let canvas: HtmlCanvasElement = canvas.into();
+        let canvas: HtmlCanvasElement = canvas;
         spawn_raf({
             let canvas = canvas.clone();
             move |_t| {
@@ -167,7 +167,13 @@ fn draw_ammeter(canvas: &HtmlCanvasElement, amps: f32, max: f32) {
     ctx.set_line_width(3.0);
     ctx.begin_path();
     let t = (amps / max).clamp(0.0, 1.0) as f64;
-    let _ = ctx.arc(cx, cy, 78.0, std::f64::consts::PI, std::f64::consts::PI + t * std::f64::consts::PI);
+    let _ = ctx.arc(
+        cx,
+        cy,
+        78.0,
+        std::f64::consts::PI,
+        std::f64::consts::PI + t * std::f64::consts::PI,
+    );
     ctx.stroke();
     let ang = std::f64::consts::PI + t * std::f64::consts::PI;
     ctx.set_stroke_style_str("#ffe08a");

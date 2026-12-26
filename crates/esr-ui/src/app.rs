@@ -8,7 +8,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::canvas_board::BoardCanvas;
-use crate::storage::{load_progress, save_progress, spawn_interval};
+use crate::storage::{launch_native_bench, load_progress, save_progress, spawn_interval};
 use crate::widgets::{Ammeter, Knob, SevenSeg};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -28,7 +28,7 @@ pub fn App() -> impl IntoView {
     let progress = RwSignal::new(load_progress());
     let screen = RwSignal::new(Screen::Home);
     let lesson_id = RwSignal::new(String::from("bases-01"));
-    let case_id = RwSignal::new(String::from("case-12v-mosfet"));
+    let case_id = RwSignal::new(String::from("nwr-001"));
     let session = RwSignal::new(None::<Session>);
     let lang = Signal::derive(move || progress.get().lang);
 
@@ -332,10 +332,10 @@ fn atelier_view(
 ) -> impl IntoView {
     view! {
         <div class="card">
-            <h2>{move || t(lang.get(), "Atelier — 5 cas complets", "Workshop — 5 full cases")}</h2>
+            <h2>{move || t(lang.get(), "Atelier — 5 cas NorthWestRepair", "Workshop — 5 NorthWestRepair cases")}</h2>
             <p class="muted">{move || t(lang.get(),
-                "Jour 1 ouvre le premier cas. Ensuite chaque réparation débloque la suivante. Termine aussi le jour 2.",
-                "Day 1 opens the first case. Then each repair unlocks the next. Also finish day 2.")}</p>
+                "Jour 1 ouvre NWR-001. Ensuite chaque réparation débloque la suivante. L'établi 3D s'ouvre depuis l'application de bureau.",
+                "Day 1 opens NWR-001. Then each repair unlocks the next. The 3D bench opens from the desktop app.")}</p>
             <div class="grid cards">
                 {move || {
                     let p = progress.get();
@@ -461,6 +461,14 @@ fn repair_view(
         </div>
         <div class="hud">
             <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Quitter", "Leave")}</button>
+            <button class="primary" on:click=move |_| {
+                let id = session.get_untracked().map(|s| s.case.id.clone()).unwrap_or_default();
+                if !launch_native_bench(&id) {
+                    hint.set(t(lang.get(),
+                        "L'établi 3D Makepad s'ouvre depuis l'application Tauri. Dans le navigateur, l'établi 2D ci-dessous reste jouable.",
+                        "The Makepad 3D bench opens from the Tauri app. In the browser, the 2D bench below stays playable.").into());
+                }
+            }>{move || t(lang.get(), "Ouvrir l'établi 3D", "Open the 3D bench")}</button>
             <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.flip(); } })>{move || t(lang.get(), "Retourner la carte", "Flip board")}</button>
             <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.overlay = !s.overlay; } })>{move || t(lang.get(), "Overlay schéma", "Schematic overlay")}</button>
             <button class=move || if powered.get() { "danger" } else { "primary" } on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.toggle_power(); } })>

@@ -39,7 +39,7 @@ pub fn BoardCanvas(session: RwSignal<Option<Session>>) -> impl IntoView {
                 return;
             }
             *started.borrow_mut() = true;
-            let canvas: HtmlCanvasElement = canvas.into();
+            let canvas: HtmlCanvasElement = canvas;
             let particles = particles.clone();
             let mut last = now_ms();
             spawn_raf(move |_t| {
@@ -59,7 +59,7 @@ pub fn BoardCanvas(session: RwSignal<Option<Session>>) -> impl IntoView {
         let Some(canvas) = canvas_ref.get() else {
             return;
         };
-        let canvas: HtmlCanvasElement = canvas.into();
+        let canvas: HtmlCanvasElement = canvas;
         let rect = canvas.get_bounding_client_rect();
         let x = (e.client_x() as f64 - rect.left()) / rect.width() * BW;
         let y = (e.client_y() as f64 - rect.top()) / rect.height() * BH;
@@ -100,11 +100,14 @@ fn hit_part(s: &Session, x: f64, y: f64) -> Option<String> {
 
 fn spawn_from_session(s: &Session, particles: &mut Vec<Particle>) {
     if s.smoke > 0.05 {
-        let (x, y) = part_center(s, s.selected.as_deref().or(Some(s.case.fault_part.as_str())));
+        let (x, y) = part_center(
+            s,
+            s.selected.as_deref().or(Some(s.case.fault_part.as_str())),
+        );
         for _ in 0..2 {
             particles.push(Particle {
                 x: x + (js_sys::Math::random() - 0.5) * 18.0,
-                y: y,
+                y,
                 vx: (js_sys::Math::random() - 0.5) * 20.0,
                 vy: -30.0 - js_sys::Math::random() * 40.0,
                 life: 0.8 + s.smoke as f64,
@@ -190,13 +193,20 @@ fn draw_board(canvas: &HtmlCanvasElement, s: &Session, particles: &[Particle], n
         let temp = s.temp_of(&p.id);
         let selected = s.selected.as_deref() == Some(p.id.as_str());
         let fill = part_color(p.kind, burned, removed, temp, thermal);
-        round_rect(&ctx, p.x as f64, p.y as f64, p.w as f64, p.h as f64, 3.0, fill);
+        round_rect(
+            &ctx, p.x as f64, p.y as f64, p.w as f64, p.h as f64, 3.0, fill,
+        );
         if selected {
             ctx.set_stroke_style_str("#99eeff");
             ctx.set_line_width(2.5);
             ctx.set_shadow_color("#99eeff");
             ctx.set_shadow_blur(10.0);
-            ctx.stroke_rect(p.x as f64 - 2.0, p.y as f64 - 2.0, p.w as f64 + 4.0, p.h as f64 + 4.0);
+            ctx.stroke_rect(
+                p.x as f64 - 2.0,
+                p.y as f64 - 2.0,
+                p.w as f64 + 4.0,
+                p.h as f64 + 4.0,
+            );
             ctx.set_shadow_blur(0.0);
         }
         if temp > 80.0 {
@@ -245,11 +255,21 @@ fn draw_board(canvas: &HtmlCanvasElement, s: &Session, particles: &[Particle], n
 
     ctx.set_fill_style_str("#d4b15a");
     ctx.set_font("13px sans-serif");
-    let side = if s.side == Side::Front { "FRONT" } else { "BACK" };
+    let side = if s.side == Side::Front {
+        "FRONT"
+    } else {
+        "BACK"
+    };
     let _ = ctx.fill_text(&format!("{} · {side}", s.board.model), 40.0, 34.0);
 }
 
-fn part_color(kind: PartKind, burned: bool, removed: bool, temp: f32, thermal: bool) -> &'static str {
+fn part_color(
+    kind: PartKind,
+    burned: bool,
+    removed: bool,
+    temp: f32,
+    thermal: bool,
+) -> &'static str {
     if burned {
         return "#2a1210";
     }

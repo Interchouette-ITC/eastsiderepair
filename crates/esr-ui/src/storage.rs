@@ -27,6 +27,30 @@ pub fn save_progress(progress: &Progress) {
     }
 }
 
+pub fn launch_native_bench(case_id: &str) -> bool {
+    let Some(window) = window() else {
+        return false;
+    };
+    let Ok(tauri) = js_sys::Reflect::get(&window, &"__TAURI__".into()) else {
+        return false;
+    };
+    if tauri.is_undefined() || tauri.is_null() {
+        return false;
+    }
+    let Ok(core) = js_sys::Reflect::get(&tauri, &"core".into()) else {
+        return false;
+    };
+    let Ok(invoke) = js_sys::Reflect::get(&core, &"invoke".into()) else {
+        return false;
+    };
+    let Ok(invoke) = invoke.dyn_into::<js_sys::Function>() else {
+        return false;
+    };
+    let args = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&args, &"caseId".into(), &case_id.into());
+    invoke.call2(&core, &"launch_bench".into(), &args).is_ok()
+}
+
 pub fn spawn_interval(ms: i32, f: impl FnMut() + 'static) {
     let cb = Closure::wrap(Box::new(f) as Box<dyn FnMut()>);
     if let Some(w) = window() {
@@ -39,7 +63,8 @@ pub fn spawn_interval(ms: i32, f: impl FnMut() + 'static) {
 }
 
 pub fn spawn_raf(mut f: impl FnMut(f64) + 'static) {
-    let slot: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>> = Rc::new(RefCell::new(None));
+    type RafSlot = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
+    let slot: RafSlot = Rc::new(RefCell::new(None));
     let slot2 = slot.clone();
     *slot.borrow_mut() = Some(Closure::wrap(Box::new(move |t: f64| {
         f(t);
