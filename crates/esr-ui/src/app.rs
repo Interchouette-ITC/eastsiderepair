@@ -1,0 +1,718 @@
+use esr_core::game::{MeterMode, Session, Tool};
+use esr_core::ohm::{solve_ohm, OhmTriple};
+use esr_core::{
+    case_unlocked, cases, gpu_catalog, lesson_unlocked, lessons, t, Lang, Progress, Text,
+};
+use leptos::prelude::*;
+use wasm_bindgen::JsCast;
+use wasm_bindgen_futures::spawn_local;
+
+use crate::canvas_board::BoardCanvas;
+use crate::storage::{load_progress, save_progress, spawn_interval};
+use crate::widgets::{Ammeter, Knob, SevenSeg};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Screen {
+    Home,
+    Cours,
+    Lesson,
+    Lab,
+    Atelier,
+    Repair,
+    About,
+    Settings,
+}
+
+#[component]
+pub fn App() -> impl IntoView {
+    let progress = RwSignal::new(load_progress());
+    let screen = RwSignal::new(Screen::Home);
+    let lesson_id = RwSignal::new(String::from("bases-01"));
+    let case_id = RwSignal::new(String::from("case-12v-mosfet"));
+    let session = RwSignal::new(None::<Session>);
+    let lang = Signal::derive(move || progress.get().lang);
+
+    spawn_interval(50, move || {
+        session.update(|slot| {
+            if let Some(s) = slot {
+                s.tick(0.05);
+            }
+        });
+    });
+
+    let persist = move || save_progress(&progress.get());
+
+    view! {
+        <div class="app">
+            <header class="top">
+                <div class="brand">
+                    {owl()}
+                    <div>
+                        <h1>"EastSideRepair"</h1>
+                        <small>"INTERCHOUETTE · ITC"</small>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <button class:active=move || screen.get() == Screen::Home on:click=move |_| screen.set(Screen::Home)>{move || t(lang.get(), "Accueil", "Home")}</button>
+                    <button class:active=move || matches!(screen.get(), Screen::Cours | Screen::Lesson) on:click=move |_| screen.set(Screen::Cours)>{move || t(lang.get(), "Cours", "Lessons")}</button>
+                    <button class:active=move || screen.get() == Screen::Lab on:click=move |_| screen.set(Screen::Lab)>{move || t(lang.get(), "Labo", "Lab")}</button>
+                    <button class:active=move || matches!(screen.get(), Screen::Atelier | Screen::Repair) on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Atelier", "Workshop")}</button>
+                    <button class:active=move || screen.get() == Screen::About on:click=move |_| screen.set(Screen::About)>{move || t(lang.get(), "À propos", "About")}</button>
+                    <button class:active=move || screen.get() == Screen::Settings on:click=move |_| screen.set(Screen::Settings)>{move || t(lang.get(), "Réglages", "Settings")}</button>
+                    <button class="ghost" on:click=move |_| {
+                        progress.update(|p| p.lang = p.lang.toggle());
+                        persist();
+                    }>{move || lang.get().code().to_uppercase()}</button>
+                </nav>
+            </header>
+            <main>
+                {move || match screen.get() {
+                    Screen::Home => home_view(progress, screen, lang).into_any(),
+                    Screen::Cours => cours_view(progress, screen, lesson_id, lang).into_any(),
+                    Screen::Lesson => lesson_view(progress, screen, lesson_id, lang, persist).into_any(),
+                    Screen::Lab => lab_view(lang).into_any(),
+                    Screen::Atelier => atelier_view(progress, screen, case_id, session, lang).into_any(),
+                    Screen::Repair => repair_view(progress, screen, session, lang, persist).into_any(),
+                    Screen::About => about_view(lang).into_any(),
+                    Screen::Settings => settings_view(progress, lang, persist).into_any(),
+                }}
+            </main>
+            <footer>
+                <span>{move || format!("EastSideRepair · {} ({})", esr_core::BRAND, esr_core::BRAND_SHORT)}</span>
+                <span>{move || format!("XP {} · niv. {}", progress.get().xp, progress.get().level())}</span>
+            </footer>
+        </div>
+    }
+}
+
+fn owl() -> impl IntoView {
+    view! {
+        <svg class="owl" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="34" r="22" fill="#121a2b"></circle>
+            <circle cx="24" cy="30" r="8" fill="#f4e7c5"></circle>
+            <circle cx="40" cy="30" r="8" fill="#f4e7c5"></circle>
+            <circle cx="24" cy="30" r="3.5" fill="#111"></circle>
+            <circle cx="40" cy="30" r="3.5" fill="#111"></circle>
+            <path d="M32 36 l-5 8 h10 z" fill="#ffb703"></path>
+            <path d="M14 18 l10 8 M50 18 l-10 8" stroke="#ff4d6d" stroke-width="3"></path>
+        </svg>
+    }
+}
+
+fn home_view(
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    lang: Signal<Lang>,
+) -> impl IntoView {
+    view! {
+        <section class="hero">
+            <div class="card">
+                <h2>{move || t(lang.get(), "Répare des GPU. Sans fumée de plomb.", "Repair GPUs. No lead fumes.")}</h2>
+                <p class="muted">{move || t(lang.get(),
+                    "Cours d'abord, puis l'atelier. Chaque carte a un vrai défaut : court, rail mort, BGA fissuré, BIOS. Mesure, injecte, chauffe avec prudence.",
+                    "Lessons first, then the workshop. Each board has a real fault: short, dead rail, cracked BGA, BIOS. Measure, inject, heat with care.")}</p>
+                <p>
+                    <button class="primary" on:click=move |_| screen.set(Screen::Cours)>{move || t(lang.get(), "Commencer le cours", "Start the course")}</button>
+                    " "
+                    <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Entrer à l'atelier", "Enter the workshop")}</button>
+                </p>
+                <p class="muted">{move || format!("{} · XP {}", t(lang.get(), "Progression", "Progress"), progress.get().xp)}</p>
+            </div>
+            <div class="card">
+                <h2>{move || t(lang.get(), "Succès", "Achievements")}</h2>
+                {move || {
+                    let p = progress.get();
+                    let items = [
+                        ("first-lesson", "Première leçon", "First lesson"),
+                        ("day2", "Jour 2 validé", "Day 2 cleared"),
+                        ("first-repair", "Première réparation", "First repair"),
+                        ("five-repairs", "Cinq cartes sauvées", "Five boards saved"),
+                        ("bench-tech", "Tech d'établi", "Bench tech"),
+                    ];
+                    items.into_iter().map(|(id, fr, en)| {
+                        let done = p.achievements.iter().any(|a| a == id);
+                        view! { <p><span class=if done { "badge done" } else { "badge lock" }>{if done { "OK" } else { "…" }}</span> " " {t(lang.get(), fr, en)}</p> }
+                    }).collect_view()
+                }}
+            </div>
+        </section>
+    }
+}
+
+fn cours_view(
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    lesson_id: RwSignal<String>,
+    lang: Signal<Lang>,
+) -> impl IntoView {
+    view! {
+        <div class="card">
+            <h2>{move || t(lang.get(), "Cours — bases, puis jour 1 et 2", "Lessons — basics, then days 1 and 2")}</h2>
+            <p class="muted">{move || t(lang.get(),
+                "Piste de rattrapage physique-chimie, puis le plan 12 mois. Les leçons suivantes sont des jalons.",
+                "Remedial physics-chemistry track, then the 12-month plan. Later lessons are milestones.")}</p>
+            <div class="grid cards">
+                {move || {
+                    let p = progress.get();
+                    lessons().into_iter().map(|lesson| {
+                        let unlocked = lesson_unlocked(&p, &lesson.id, &lesson.requires);
+                        let done = p.lesson_done(&lesson.id);
+                        let id = lesson.id.clone();
+                        view! {
+                            <button class="tile" disabled=!unlocked || lesson.stub on:click={
+                                let id = id.clone();
+                                move |_| {
+                                    lesson_id.set(id.clone());
+                                    screen.set(Screen::Lesson);
+                                }
+                            }>
+                                <span class=if done { "badge done" } else if unlocked { "badge" } else { "badge lock" }>
+                                    {if lesson.stub { "…" } else if done { "OK" } else if unlocked { "GO" } else { "LOCK" }}
+                                </span>
+                                <h3>{lesson.title.get(lang.get()).to_string()}</h3>
+                                <p class="muted">{format!("{} min · {}", lesson.minutes, lesson.track)}</p>
+                            </button>
+                        }
+                    }).collect_view()
+                }}
+            </div>
+        </div>
+    }
+}
+
+fn lesson_view(
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    lesson_id: RwSignal<String>,
+    lang: Signal<Lang>,
+    persist: impl Fn() + Copy + Send + 'static,
+) -> impl IntoView {
+    let qcm_idx = RwSignal::new(0usize);
+    let qcm_ok = RwSignal::new(true);
+    let qcm_done = RwSignal::new(false);
+    let feedback = RwSignal::new(String::new());
+    let td_show = RwSignal::new(Vec::<bool>::new());
+
+    view! {
+        <div class="card">
+            {move || {
+                let id = lesson_id.get();
+                let Some(lesson) = esr_core::lesson_by_id(&id) else {
+                    return view! { <p>"?"</p> }.into_any();
+                };
+                let l = lang.get();
+                if lesson.qcm.is_empty() {
+                    qcm_done.set(true);
+                }
+                if td_show.get().len() != lesson.td.len() {
+                    td_show.set(vec![false; lesson.td.len()]);
+                }
+                let lecture = if l == Lang::Fr { lesson.lecture_fr.clone() } else { lesson.lecture_en.clone() };
+                view! {
+                    <button class="ghost" on:click=move |_| screen.set(Screen::Cours)>{t(l, "← Cours", "← Lessons")}</button>
+                    <h2>{lesson.title.get(l).to_string()}</h2>
+                    {if !lesson.qcm.is_empty() && !qcm_done.get() {
+                        let item = lesson.qcm[qcm_idx.get().min(lesson.qcm.len()-1)].clone();
+                        view! {
+                            <h3>{t(l, "QCM de rappel", "Recall quiz")}</h3>
+                            <p>{item.prompt.get(l).to_string()}</p>
+                            <div class="qcm">
+                                {item.choices.iter().enumerate().map(|(i, c)| {
+                                    let answer = item.answer;
+                                    let explain = item.explain.get(l).to_string();
+                                    let total = lesson.qcm.len();
+                                    view! {
+                                        <button class="ghost" on:click=move |_| {
+                                            if i == answer {
+                                                feedback.set(explain.clone());
+                                                let next = qcm_idx.get() + 1;
+                                                if next >= total {
+                                                    qcm_done.set(true);
+                                                } else {
+                                                    qcm_idx.set(next);
+                                                }
+                                            } else {
+                                                qcm_ok.set(false);
+                                                feedback.set(t(l, "Pas encore. Relis et réessaie.", "Not yet. Read again and retry.").into());
+                                            }
+                                        }>{c.get(l).to_string()}</button>
+                                    }
+                                }).collect_view()}
+                            </div>
+                            <p class=if qcm_ok.get() { "ok" } else { "bad" }>{feedback.get()}</p>
+                        }.into_any()
+                    } else {
+                        view! {
+                            <div class="lesson-body">{lecture.replace("**", "")}</div>
+                            <h3>{t(l, "TD", "Exercises")}</h3>
+                            {lesson.td.iter().enumerate().map(|(i, td)| {
+                                let answer = td.answer.get(l).to_string();
+                                let hint = td.hint.get(l).to_string();
+                                view! {
+                                    <div class="card">
+                                        <p>{td.prompt.get(l).to_string()}</p>
+                                        <button class="ghost" on:click=move |_| {
+                                            td_show.update(|v| { if let Some(s) = v.get_mut(i) { *s = true; } });
+                                        }>{t(l, "Voir la réponse", "Show answer")}</button>
+                                        {move || td_show.get().get(i).copied().unwrap_or(false).then(|| view! {
+                                            <p class="ok">{answer.clone()}</p>
+                                            <p class="muted">{hint.clone()}</p>
+                                        })}
+                                    </div>
+                                }
+                            }).collect_view()}
+                            <p><strong>{t(l, "Récap : ", "Recap: ")}</strong>{lesson.recap.get(l).to_string()}</p>
+                            <button class="primary" on:click={
+                                let lid = lesson.id.clone();
+                                let xp = lesson.xp;
+                                move |_| {
+                                    progress.update(|p| p.complete_lesson(&lid, xp));
+                                    persist();
+                                    screen.set(Screen::Cours);
+                                }
+                            }>{t(l, "Leçon terminée", "Lesson complete")}</button>
+                        }.into_any()
+                    }}
+                }.into_any()
+            }}
+        </div>
+    }
+}
+
+fn lab_view(lang: Signal<Lang>) -> impl IntoView {
+    let volts = RwSignal::new(String::from("12"));
+    let amps = RwSignal::new(String::new());
+    let ohms = RwSignal::new(String::from("4"));
+    let result = RwSignal::new(String::new());
+    let meter = RwSignal::new(String::from("0.0 Ω"));
+    let mode = RwSignal::new(MeterMode::Resistance);
+
+    view! {
+        <div class="lab">
+            <div class="card">
+                <h2>{move || t(lang.get(), "Simulateur loi d'Ohm", "Ohm's law simulator")}</h2>
+                <p class="muted">{move || t(lang.get(), "Laisse une case vide : elle sera calculée.", "Leave one field empty: it will be solved.")}</p>
+                <p>"U / V " <input prop:value=move || volts.get() on:input=move |e| volts.set(event_value(&e)) /></p>
+                <p>"I / A " <input prop:value=move || amps.get() on:input=move |e| amps.set(event_value(&e)) /></p>
+                <p>"R / Ω " <input prop:value=move || ohms.get() on:input=move |e| ohms.set(event_value(&e)) /></p>
+                <button class="primary" on:click=move |_| {
+                    let parse = |s: String| s.replace(',', ".").parse::<f64>().ok();
+                    match solve_ohm(OhmTriple { volts: parse(volts.get()), amps: parse(amps.get()), ohms: parse(ohms.get()) }) {
+                        Ok(sol) => result.set(format!("U={:.3} V   I={:.3} A   R={:.3} Ω   P={:.3} W", sol.volts, sol.amps, sol.ohms, sol.watts)),
+                        Err(_) => result.set(t(lang.get(), "Il faut deux valeurs valides.", "Need two valid values.").into()),
+                    }
+                }>{move || t(lang.get(), "Calculer", "Solve")}</button>
+                <p class="ok">{move || result.get()}</p>
+            </div>
+            <div class="card">
+                <h2>{move || t(lang.get(), "Multimètre virtuel", "Virtual multimeter")}</h2>
+                <div class="fish">
+                    <div class="panel-title filter">"DMM"</div>
+                    <SevenSeg text=Signal::derive(move || meter.get()) tone="#88ff88" />
+                    <div class="mode-row">
+                        <button class="ghost" on:click=move |_| { mode.set(MeterMode::Resistance); meter.set("850.0 Ω".into()); }>"Ω"</button>
+                        <button class="ghost" on:click=move |_| { mode.set(MeterMode::Diode); meter.set("0.462 V".into()); }>"Diode"</button>
+                        <button class="ghost" on:click=move |_| { mode.set(MeterMode::Voltage); meter.set("12.10 V".into()); }>"V"</button>
+                    </div>
+                </div>
+                <p class="muted">{move || t(lang.get(),
+                    "En atelier, le même geste : hors tension pour Ω et diode, sous tension pour les volts.",
+                    "In the workshop, same habit: power off for Ω and diode, power on for volts.")}</p>
+            </div>
+        </div>
+    }
+}
+
+fn atelier_view(
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    case_id: RwSignal<String>,
+    session: RwSignal<Option<Session>>,
+    lang: Signal<Lang>,
+) -> impl IntoView {
+    view! {
+        <div class="card">
+            <h2>{move || t(lang.get(), "Atelier — 5 cas complets", "Workshop — 5 full cases")}</h2>
+            <p class="muted">{move || t(lang.get(),
+                "Jour 1 ouvre le premier cas. Ensuite chaque réparation débloque la suivante. Termine aussi le jour 2.",
+                "Day 1 opens the first case. Then each repair unlocks the next. Also finish day 2.")}</p>
+            <div class="grid cards">
+                {move || {
+                    let p = progress.get();
+                    cases().into_iter().map(|c| {
+                        let unlocked = case_unlocked(&p, &c.requires_lessons, &c.requires_cases);
+                        let done = p.case_done(&c.id);
+                        let id = c.id.clone();
+                        let gpu = gpu_catalog().into_iter().find(|g| g.id == c.gpu_id);
+                        let gpu_name = gpu.map(|g| format!("{} {}", g.vendor, g.model)).unwrap_or_default();
+                        view! {
+                            <button class="tile" disabled=!unlocked on:click={
+                                let id = id.clone();
+                                move |_| {
+                                    if let Some(case) = esr_core::case_by_id(&id) {
+                                        case_id.set(id.clone());
+                                        session.set(Some(Session::start(case)));
+                                        screen.set(Screen::Repair);
+                                    }
+                                }
+                            }>
+                                <span class=if done { "badge done" } else if unlocked { "badge" } else { "badge lock" }>
+                                    {if done { "OK" } else if unlocked { "CASE" } else { "LOCK" }}
+                                </span>
+                                <h3>{c.title.get(lang.get()).to_string()}</h3>
+                                <p class="muted">{gpu_name}</p>
+                            </button>
+                        }
+                    }).collect_view()
+                }}
+            </div>
+            <h3>{move || t(lang.get(), "Parc de cartes", "Board gallery")}</h3>
+            <div class="grid cards">
+                {gpu_catalog().into_iter().map(|g| view! {
+                    <div class="tile">
+                        <h3>{format!("{} {}", g.vendor, g.model)}</h3>
+                        <p class="muted">{format!("{} · {} W", g.year, g.tdp_w)}</p>
+                    </div>
+                }).collect_view()}
+            </div>
+        </div>
+    }
+}
+
+fn repair_view(
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    session: RwSignal<Option<Session>>,
+    lang: Signal<Lang>,
+    persist: impl Fn() + Copy + Send + 'static,
+) -> impl IntoView {
+    let hint = RwSignal::new(String::new());
+    let tutor = RwSignal::new(String::new());
+
+    let reading = Signal::derive(move || {
+        session
+            .get()
+            .and_then(|s| s.last_reading)
+            .unwrap_or_else(|| "----".into())
+    });
+    let amps = Signal::derive(move || session.get().map(|s| s.supply_amps()).unwrap_or(0.0));
+    let hot_temp = Signal::derive(move || session.get().map(|s| s.hot_temp_c).unwrap_or(380.0));
+    let hot_flow = Signal::derive(move || session.get().map(|s| s.hot_flow).unwrap_or(45.0));
+    let iron_temp = Signal::derive(move || session.get().map(|s| s.iron_temp_c).unwrap_or(350.0));
+    let inject_v = Signal::derive(move || session.get().map(|s| s.inject_volts).unwrap_or(1.0));
+    let title = Signal::derive(move || {
+        let l = lang.get();
+        session
+            .get()
+            .map(|s| s.case.title.get(l).to_string())
+            .unwrap_or_default()
+    });
+    let goal = Signal::derive(move || {
+        let l = lang.get();
+        session
+            .get()
+            .map(|s| s.case.goal.get(l).to_string())
+            .unwrap_or_default()
+    });
+    let ticket = Signal::derive(move || {
+        let l = lang.get();
+        session
+            .get()
+            .map(|s| s.case.ticket.get(l).to_string())
+            .unwrap_or_default()
+    });
+    let score = Signal::derive(move || session.get().map(|s| s.score).unwrap_or(0));
+    let powered = Signal::derive(move || session.get().map(|s| s.powered).unwrap_or(false));
+    let selected_temp = Signal::derive(move || {
+        session.get().and_then(|s| {
+            s.selected
+                .as_ref()
+                .map(|id| format!("{id} · {:.0} °C", s.temp_of(id)))
+        })
+    });
+    let log_lines = Signal::derive(move || {
+        let l = lang.get();
+        session
+            .get()
+            .map(|s| {
+                s.log
+                    .iter()
+                    .rev()
+                    .take(10)
+                    .map(|line| {
+                        let text = if l == Lang::Fr {
+                            line.fr.clone()
+                        } else {
+                            line.en.clone()
+                        };
+                        (line.kind.clone(), text)
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+    });
+
+    view! {
+        <div class="goalbar">
+            <strong>{move || title.get()}</strong>
+            <div class="muted">{move || ticket.get()}</div>
+            <div>{move || goal.get()}</div>
+            <div>{move || format!("{} {}", t(lang.get(), "Score", "Score"), score.get())}</div>
+        </div>
+        <div class="hud">
+            <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Quitter", "Leave")}</button>
+            <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.flip(); } })>{move || t(lang.get(), "Retourner la carte", "Flip board")}</button>
+            <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.overlay = !s.overlay; } })>{move || t(lang.get(), "Overlay schéma", "Schematic overlay")}</button>
+            <button class=move || if powered.get() { "danger" } else { "primary" } on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.toggle_power(); } })>
+                {move || if powered.get() { t(lang.get(), "Couper l'alim", "Power off") } else { t(lang.get(), "Mise sous tension", "Power on") }}
+            </button>
+            <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.stop_inject(); } })>{move || t(lang.get(), "Stop injection", "Stop injection")}</button>
+            <button class="ghost" on:click=move |_| {
+                let l = lang.get();
+                session.update(|slot| {
+                    if let Some(s) = slot {
+                        hint.set(s.use_hint().get(l).to_string());
+                    }
+                });
+            }>{move || t(lang.get(), "Indice", "Hint")}</button>
+            <button class="ghost" on:click=move |_| ask_tutor(progress, session, lang, tutor)>{move || t(lang.get(), "Tuteur IA", "AI tutor")}</button>
+        </div>
+        {move || (!hint.get().is_empty()).then(|| view! { <p class="ok">{hint.get()}</p> })}
+        {move || (!tutor.get().is_empty()).then(|| view! { <p class="muted">{tutor.get()}</p> })}
+        <div class="bench">
+            <div class="fish tools">
+                <div class="panel-title fx">"TOOLS"</div>
+                {tool_btn(session, Tool::Inspect, lang, "Inspecter", "Inspect")}
+                {tool_btn(session, Tool::Multimeter, lang, "Multimètre", "Multimeter")}
+                {tool_btn(session, Tool::BenchPsu, lang, "Alim de labo", "Bench PSU")}
+                {tool_btn(session, Tool::Thermal, lang, "Caméra thermique", "Thermal camera")}
+                {tool_btn(session, Tool::Microscope, lang, "Microscope", "Microscope")}
+                {tool_btn(session, Tool::Flux, lang, "Flux", "Flux")}
+                {tool_btn(session, Tool::Iron, lang, "Fer à souder", "Soldering iron")}
+                {tool_btn(session, Tool::HotAir, lang, "Air chaud", "Hot air")}
+                {tool_btn(session, Tool::Tweezers, lang, "Pince", "Tweezers")}
+                {tool_btn(session, Tool::Spare, lang, "Pièce neuve", "New part")}
+                {tool_btn(session, Tool::Reflow, lang, "Reflow GPU", "GPU reflow")}
+                {tool_btn(session, Tool::Reball, lang, "Reball", "Reball")}
+                {tool_btn(session, Tool::BiosClip, lang, "Clip BIOS", "BIOS clip")}
+            </div>
+            <div class="board-wrap">
+                <BoardCanvas session=session />
+            </div>
+            <div class="sidepanel">
+                <div class="fish">
+                    <div class="panel-title filter">"MULTIMETER"</div>
+                    <SevenSeg text=reading tone="#88ff88" />
+                    <div class="mode-row">
+                        <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.meter_mode = MeterMode::Resistance; } })>"Ω"</button>
+                        <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.meter_mode = MeterMode::Diode; } })>"Diode"</button>
+                        <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.meter_mode = MeterMode::Voltage; } })>"V"</button>
+                    </div>
+                </div>
+                <div class="fish">
+                    <div class="panel-title osc">"BENCH PSU"</div>
+                    <Ammeter amps=amps max=10.0 />
+                    <div class="deck">
+                        <Knob
+                            label=Signal::derive(move || t(lang.get(), "Tension", "Voltage").to_string())
+                            value=inject_v min=0.5 max=12.0 unit="V" accent="#ff99cc"
+                            on_change=Callback::new(move |v| session.update(|slot| { if let Some(s) = slot { s.inject_volts = v; } }))
+                        />
+                        <Knob
+                            label=Signal::derive(move || "I lim".to_string())
+                            value=Signal::derive(move || session.get().map(|s| s.inject_limit_a).unwrap_or(2.0))
+                            min=0.5 max=5.0 unit="A" accent="#ff99cc"
+                            on_change=Callback::new(move |v| session.update(|slot| { if let Some(s) = slot { s.inject_limit_a = v; } }))
+                        />
+                    </div>
+                </div>
+                <div class="fish">
+                    <div class="panel-title env">"HOT AIR / IRON"</div>
+                    <div class="deck">
+                        <Knob
+                            label=Signal::derive(move || t(lang.get(), "Air °C", "Air °C").to_string())
+                            value=hot_temp min=180.0 max=500.0 unit="°" accent="#f9a894"
+                            on_change=Callback::new(move |v| session.update(|slot| { if let Some(s) = slot { s.hot_temp_c = v; } }))
+                        />
+                        <Knob
+                            label=Signal::derive(move || t(lang.get(), "Débit", "Flow").to_string())
+                            value=hot_flow min=10.0 max=100.0 unit="%" accent="#f9a894"
+                            on_change=Callback::new(move |v| session.update(|slot| { if let Some(s) = slot { s.hot_flow = v; } }))
+                        />
+                        <Knob
+                            label=Signal::derive(move || t(lang.get(), "Fer", "Iron").to_string())
+                            value=iron_temp min=250.0 max=450.0 unit="°" accent="#99eeff"
+                            on_change=Callback::new(move |v| session.update(|slot| { if let Some(s) = slot { s.iron_temp_c = v; } }))
+                        />
+                    </div>
+                    <button class="heat-btn"
+                        on:pointerdown=move |_| session.update(|slot| { if let Some(s) = slot { s.start_heat(); } })
+                        on:pointerup=move |_| session.update(|slot| { if let Some(s) = slot { s.stop_heat(); } })
+                        on:pointerleave=move |_| session.update(|slot| { if let Some(s) = slot { s.stop_heat(); } })
+                    >{move || t(lang.get(), "Maintenir pour chauffer", "Hold to heat")}</button>
+                    <p class="muted">{move || selected_temp.get().unwrap_or_default()}</p>
+                </div>
+                <div class="log">
+                    {move || log_lines.get().into_iter().map(|(kind, text)| view! { <div class=kind>{text}</div> }).collect_view()}
+                </div>
+            </div>
+        </div>
+        {move || session.get().filter(|s| s.won).map(|s| {
+            let l = lang.get();
+            let debrief = s.case.debrief.get(l).to_string();
+            let practices = s.case.practices.get(l).to_string();
+            let stars = s.stars();
+            let score = s.score;
+            let cid = s.case.id.clone();
+            view! {
+                <div class="card">
+                    <h2>{t(l, "Carte réparée", "Board repaired")}</h2>
+                    <div class="stars">{ "★".repeat(stars as usize) }</div>
+                    <p>{format!("Score {score}")}</p>
+                    <p>{debrief}</p>
+                    <p><strong>{t(l, "Bonnes pratiques", "Good practices")}</strong></p>
+                    <p>{practices}</p>
+                    <button class="primary" on:click=move |_| {
+                        progress.update(|p| p.complete_case(&cid, score, stars));
+                        persist();
+                        screen.set(Screen::Atelier);
+                    }>{t(l, "Encaisser et continuer", "Collect and continue")}</button>
+                </div>
+            }
+        })}
+    }
+}
+
+fn tool_btn(
+    session: RwSignal<Option<Session>>,
+    tool: Tool,
+    lang: Signal<Lang>,
+    fr: &'static str,
+    en: &'static str,
+) -> impl IntoView {
+    view! {
+        <button class="tool" class:active=move || session.get().map(|s| s.tool == tool).unwrap_or(false)
+            on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.set_tool(tool); } })>
+            {move || t(lang.get(), fr, en)}
+        </button>
+    }
+}
+
+fn about_view(lang: Signal<Lang>) -> impl IntoView {
+    view! {
+        <div class="card">
+            <h2>"EastSideRepair"</h2>
+            <p>{move || t(lang.get(),
+                "Jeu d'apprentissage : électronique puis réparation de cartes graphiques. Marque Interchouette (ITC).",
+                "Learning game: electronics then graphics-card repair. Brand Interchouette (ITC).")}</p>
+            <p class="muted">"Gregory · FR/EN · Tauri 2 + Leptos + Rust"</p>
+        </div>
+    }
+}
+
+fn settings_view(
+    progress: RwSignal<Progress>,
+    lang: Signal<Lang>,
+    persist: impl Fn() + Copy + Send + 'static,
+) -> impl IntoView {
+    view! {
+        <div class="card">
+            <h2>{move || t(lang.get(), "Réglages", "Settings")}</h2>
+            <p>
+                <label>
+                    <input type="checkbox" prop:checked=move || progress.get().tutor_enabled
+                        on:change=move |e| {
+                            let checked = event_target_checked(&e);
+                            progress.update(|p| p.tutor_enabled = checked);
+                            persist();
+                        } />
+                    " "
+                    {move || t(lang.get(), "Activer le tuteur IA (désactivé par défaut)", "Enable AI tutor (off by default)")}
+                </label>
+            </p>
+            <p>
+                {move || t(lang.get(), "URL Ollama / LLM", "Ollama / LLM URL")}
+                <input prop:value=move || progress.get().tutor_url
+                    on:input=move |e| {
+                        progress.update(|p| p.tutor_url = event_value(&e));
+                        persist();
+                    } />
+            </p>
+        </div>
+    }
+}
+
+fn ask_tutor(
+    progress: RwSignal<Progress>,
+    session: RwSignal<Option<Session>>,
+    lang: Signal<Lang>,
+    tutor: RwSignal<String>,
+) {
+    let p = progress.get();
+    if !p.tutor_enabled {
+        tutor.set(
+            t(
+                lang.get(),
+                "Tuteur désactivé. Active-le dans Réglages.",
+                "Tutor off. Enable it in Settings.",
+            )
+            .into(),
+        );
+        return;
+    }
+    let Some(s) = session.get() else {
+        return;
+    };
+    let prompt = format!(
+        "You are a GPU repair tutor. Case: {}. Hint without spoiling the full fix. Last reading: {:?}. Language: {}.",
+        s.case.title.en,
+        s.last_reading,
+        lang.get().code()
+    );
+    let url = format!("{}/api/generate", p.tutor_url.trim_end_matches('/'));
+    tutor.set(t(lang.get(), "Le tuteur réfléchit…", "Tutor thinking…").into());
+    spawn_local(async move {
+        match post_json(
+            &url,
+            &serde_json::json!({"model":"llama3","prompt": prompt, "stream": false}),
+        )
+        .await
+        {
+            Ok(text) => tutor.set(text),
+            Err(err) => tutor.set(format!("Tutor: {err}")),
+        }
+    });
+}
+
+async fn post_json(url: &str, body: &serde_json::Value) -> Result<String, String> {
+    let opts = web_sys::RequestInit::new();
+    opts.set_method("POST");
+    opts.set_mode(web_sys::RequestMode::Cors);
+    opts.set_body(&wasm_bindgen::JsValue::from_str(&body.to_string()));
+    let req = web_sys::Request::new_with_str_and_init(url, &opts).map_err(|e| format!("{e:?}"))?;
+    req.headers()
+        .set("Content-Type", "application/json")
+        .map_err(|e| format!("{e:?}"))?;
+    let win = web_sys::window().ok_or("no window")?;
+    let resp_val = wasm_bindgen_futures::JsFuture::from(win.fetch_with_request(&req))
+        .await
+        .map_err(|e| format!("{e:?}"))?;
+    let resp: web_sys::Response = resp_val.dyn_into().map_err(|e| format!("{e:?}"))?;
+    let text = wasm_bindgen_futures::JsFuture::from(resp.text().map_err(|e| format!("{e:?}"))?)
+        .await
+        .map_err(|e| format!("{e:?}"))?;
+    let raw = text.as_string().unwrap_or_default();
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+        if let Some(r) = v.get("response").and_then(|x| x.as_str()) {
+            return Ok(r.to_string());
+        }
+    }
+    Ok(raw)
+}
+
+fn event_value(e: &leptos::ev::Event) -> String {
+    event_target_value(e)
+}
+
+#[allow(dead_code)]
+fn _keep_text(_: Text) {}

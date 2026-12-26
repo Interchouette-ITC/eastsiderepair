@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy core
+        run: cargo clippy -p esr-core --all-targets -- -D warnings
+      - name: Clippy UI (wasm)
+        run: cargo clippy -p esr-ui --target wasm32-unknown-unknown -- -D warnings
+      - name: Tests
+        run: cargo test -p esr-core
+      - name: Install Trunk
+        run: cargo install trunk --locked --version 0.21.8
+      - name: Web build
+        env:
+          NO_COLOR: "false"
+        run: trunk build --release --config crates/esr-ui/Trunk.toml

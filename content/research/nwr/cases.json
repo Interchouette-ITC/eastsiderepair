@@ -1,0 +1,3446 @@
+[
+  {
+    "case_id": "NWR-001",
+    "video_id": "FNO89k7qKVM",
+    "video_part": null,
+    "video_title": "Why did this Zotac 5090 emit smoke ?",
+    "video_url": "https://www.youtube.com/watch?v=FNO89k7qKVM",
+    "upload_date": "20261215",
+    "duration_s": 336,
+    "view_count": 46013,
+    "card_model": "Zotac RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "A émis de la fumée",
+    "diagnosis_steps": [
+      "Inspection au microscope : zone fondue/explosée, connecteur OK",
+      "Court-circuit franc sur le 12 V et court-circuit sur la mémoire",
+      "Injection de tension dans la bobine 12 V pour localiser le composant en court-circuit",
+      "Vérification des MOSFET mémoire à l'oscilloscope"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre (résistance)",
+      "injection de tension",
+      "oscilloscope"
+    ],
+    "key_measurements": [
+      "Court-circuit franc 12 V",
+      "Court-circuit sur le rail mémoire"
+    ],
+    "root_cause": "Un driver MOSFET en court-circuit, responsable à la fois du court-circuit 12 V et du court-circuit mémoire",
+    "fix": "Remplacement du driver MOSFET (les deux courts-circuits disparaissent) ; un MOSFET mémoire chauffant différemment remplacé par précaution ; condensateurs reposés",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Carte qui a fumé : composants brûlés, risque de court-circuit résiduel si on la remet sous tension sans vérifier"
+    ],
+    "tips": [
+      "Un seul driver MOSFET en court-circuit peut court-circuiter deux rails à la fois"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "FNO89k7qKVM | Zotac 5090 | smoked | connector OK; microscope: melted/exploded area; 12V dead short + short on memory; inject into 12V coil -> shorted driver MOSFET causing both; replaced driver MOSFET -> shorts gone; one memory MOSFET heating differently (oscilloscope OK) replaced preventively; posts; repopulated caps"
+  },
+  {
+    "case_id": "NWR-002",
+    "video_id": "4N5iT1xBfnk",
+    "video_part": null,
+    "video_title": "Asus Strix 3090 NO DETECT repair",
+    "video_url": "https://www.youtube.com/watch?v=4N5iT1xBfnk",
+    "upload_date": "20261206",
+    "duration_s": 619,
+    "view_count": 54112,
+    "card_model": "Asus ROG Strix RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Non détectée (no detect)",
+    "diagnosis_steps": [
+      "Carte déjà passée au four/reflow (autocollant jauni, cœur noirci)",
+      "Consomme un courant correct ; changer de BIOS n'aide pas",
+      "PEX 6 ohms : normal ; lectures en mode diode 0,8 : OK",
+      "Tension PEX absente alors que 1,8 V, 12 V, mémoire et cœur sont présents",
+      "Régulateur PEX GS9216 : enable (broche 2) 3,3 V, VCC 5 V, VIN 12 V, sortie 0, pas en court-circuit -> puce morte"
+    ],
+    "tools_used": [
+      "multimètre (résistance, mode diode, tension)",
+      "fer/air chaud pour remplacer la puce"
+    ],
+    "key_measurements": [
+      "PEX 6 ohms (normal)",
+      "Mode diode 0,8 (OK)",
+      "GS9216 : enable 3,3 V, VCC 5 V, VIN 12 V, sortie 0 V",
+      "Après remplacement : 1 V après la bobine"
+    ],
+    "root_cause": "Régulateur PEX GS9216 mort (pas en court-circuit, simplement sans sortie)",
+    "fix": "Remplacement du GS9216",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Reflow/four déjà tenté : soudures fragilisées"
+    ],
+    "tips": [
+      "Le reflow est la pire réparation pour les cartes modernes sans plomb",
+      "Une puce peut être morte sans être en court-circuit : vérifier enable, VCC, VIN puis la sortie"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "4N5iT1xBfnk | Asus Strix 3090 | no detect | previously baked/reflowed (yellowed sticker, dark core); draws adequate power; BIOS swap no help; PEX 6 ohm OK; diode mode readings 0.8 OK; missing PEX voltage, 1.8 present, 12V, memory, core present; PEX regulator GS9216: enable pin2 3.3V, VCC 5V, VIN 12V, output 0, not shorted -> chip dead; replaced GS9216 -> 1V after coil; posts. Tip: reflow worst fix for modern lead-free cards"
+  },
+  {
+    "case_id": "NWR-003",
+    "video_id": "BOA53YdTRM0",
+    "video_part": null,
+    "video_title": "ASUS TUF 4070Ti no display repair",
+    "video_url": "https://www.youtube.com/watch?v=BOA53YdTRM0",
+    "upload_date": "20261005",
+    "duration_s": 370,
+    "view_count": 32247,
+    "card_model": "Asus TUF RTX 4070 Ti",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Pas d'affichage, ne consomme pas de courant",
+    "diagnosis_steps": [
+      "Flaque de liquide sur la carte",
+      "Deux résistances 0 ohm (qui servent de fusibles, format 0603) grillées",
+      "Le 5 V ne passe pas à travers",
+      "Après remplacement : ~1 A, vérification des 4 étages d'alimentation à l'oscilloscope OK, PEX présent"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre",
+      "air chaud + flux",
+      "oscilloscope"
+    ],
+    "key_measurements": [
+      "~1 A après réparation",
+      "PEX présent"
+    ],
+    "root_cause": "Dégât liquide : deux résistances 0 ohm faisant office de fusibles grillées",
+    "fix": "Remplacement des deux résistances 0 ohm",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Résidus de liquide : corrosion"
+    ],
+    "tips": [
+      "Les résistances 0 ohm servent souvent de fusibles ; les vérifier quand un rail ne passe pas"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "BOA53YdTRM0 | ASUS TUF 4070 Ti | no display, pulls no power | puddle of liquid on board; two 0-ohm resistors (act as fuses, 0603) blown; 5V not passing across; replaced resistors with hot air + flux; ~1A draw; oscilloscope check of 4 power stages OK; PEX present; posts"
+  },
+  {
+    "case_id": "NWR-004",
+    "video_id": "Ikv48DAdIoo",
+    "video_part": null,
+    "video_title": "EVGA 980Ti Kingpin repair. PC wont power on with the GPU",
+    "video_url": "https://www.youtube.com/watch?v=Ikv48DAdIoo",
+    "upload_date": "20260624",
+    "duration_s": 312,
+    "view_count": 21833,
+    "card_model": "EVGA GTX 980 Ti Kingpin",
+    "card_family": "GTX 900 (Maxwell)",
+    "reported_symptom": "Le PC ne s'allume pas avec la carte ; 12 V en court-circuit au slot",
+    "diagnosis_steps": [
+      "Gouttes de soudure (tentative de shunt mod), résistance remplacée par une goutte de soudure",
+      "Injection de tension ; sortie du rail mise à la masse pour la protéger",
+      "Injection de plus de tension/courant -> driver MOSFET défectueux avec un petit trou",
+      "Image thermique : MOSFET chauffant inégalement ; bruit à l'oscilloscope, deux driver MOSFET ne fonctionnent pas",
+      "Tensions des doubleurs OK ; PWM du contrôleur 'moche'"
+    ],
+    "tools_used": [
+      "injection de tension",
+      "caméra thermique",
+      "oscilloscope",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "12 V en court-circuit au slot PCIe"
+    ],
+    "root_cause": "Driver MOSFET claqué (trou) ; contrôleur PWM avec soudures défaillantes",
+    "fix": "Remplacement du driver MOSFET ; reflow des broches du contrôleur -> signaux bons",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Shunt mod artisanal : gouttes de soudure pouvant court-circuiter"
+    ],
+    "tips": [
+      "Mettre la sortie du rail à la masse pendant l'injection protège les circuits en aval"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "Ikv48DAdIoo | EVGA 980Ti Kingpin | PC won't power on with GPU, 12V shorted at slot | solder blobs (attempted shunt mod), resistor replaced by blob; inject voltage; grounded output of rail to protect it, injected more V/A -> bad driver MOSFET with small hole; replaced; thermal image: driver MOSFETs heating unequally, oscilloscope noise, two driver MOSFETs not working; doublers voltages OK; PWM from controller ugly -> reflowed controller pins -> signals good; posts"
+  },
+  {
+    "case_id": "NWR-005",
+    "video_id": "0cA1hO7WV3E",
+    "video_part": null,
+    "video_title": "Asus capacitor plague is affecting not only laptops but  graphics cards too",
+    "video_url": "https://www.youtube.com/watch?v=0cA1hO7WV3E",
+    "upload_date": "20260728",
+    "duration_s": 822,
+    "view_count": 75493,
+    "card_model": "RTX 4090 (Asus, 'capacitor plague')",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Ne s'allume pas, 0,25 A",
+    "diagnosis_steps": [
+      "Court-circuit sur le 5 V",
+      "Injection dans la bobine 5 V -> condensateur en court-circuit (brun) repéré à la caméra thermique/macro",
+      "Condensateur retiré avec aide de l'air chaud",
+      "Court-circuit disparu, 1,8 A mais pas de PEX ; condensateur fissuré retiré",
+      "Troisième condensateur en court-circuit reliant le 12 V à la masse retiré",
+      "PEX toujours absent, pas de VIN -> fusible au dos grillé"
+    ],
+    "tools_used": [
+      "injection de tension",
+      "caméra thermique",
+      "air chaud",
+      "fer"
+    ],
+    "key_measurements": [
+      "0,25 A au départ",
+      "5 V en court-circuit",
+      "1,8 A après retrait du premier condensateur"
+    ],
+    "root_cause": "Condensateurs en court-circuit/fissurés (problème de condensateurs Asus) et fusible PEX au dos grillé",
+    "fix": "Retrait/remplacement des condensateurs défectueux (trois) ; remplacement du fusible PEX par un fusible 4 A",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Fer à 500 °C sur un condensateur relié à la masse : éviter, utiliser l'air chaud"
+    ],
+    "tips": [
+      "Un condensateur en court-circuit peut relier deux rails ; après avoir levé un court-circuit, revérifier tous les rails"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "0cA1hO7WV3E | 4090 (Asus capacitor plague; brand to verify) | does not power on, 0.25A | 5V short; inject into 5V coil -> shorted capacitor (brown) found with thermal/macro; removed cap with hot air assist (avoid 500C iron on grounded cap); short gone, 1.8A but no PEX; cracked cap removed; third shorted cap shorting 12V to ground removed; PEX still missing, no VIN; fuse on back blown -> replaced with 4A fuse; PEX back; posts"
+  },
+  {
+    "case_id": "NWR-006",
+    "video_id": "JMNjc7WkNBg",
+    "video_part": null,
+    "video_title": "RTX PRO 4000 repair. Sometimes it will post, sometimes it crashes",
+    "video_url": "https://www.youtube.com/watch?v=JMNjc7WkNBg",
+    "upload_date": "20260830",
+    "duration_s": 558,
+    "view_count": 47997,
+    "card_model": "Nvidia RTX PRO 4000 Blackwell",
+    "card_family": "RTX PRO Blackwell (pro)",
+    "reported_symptom": "Poste parfois, erreur 43, plantages/gels en test",
+    "diagnosis_steps": [
+      "Test mémoire : pas de problème mémoire",
+      "Soupçon de microfissure sous le cœur"
+    ],
+    "tools_used": [
+      "test mémoire (MODS/MATS)",
+      "station de reballing"
+    ],
+    "key_measurements": null,
+    "root_cause": "Microfissure suspectée sous le cœur (non confirmée visuellement dans la transcription)",
+    "fix": "Cœur retiré et rebillé",
+    "outcome": "partial",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Reballing : chaleur, pads arrachés"
+    ],
+    "tips": [
+      "Quand le test mémoire ne montre rien et que la carte poste par intermittence, suspecter le cœur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "JMNjc7WkNBg | RTX PRO 4000 Blackwell | intermittent post, error 43, crashes/freezes under test | memory test skipped/no memory problem; suspected micro crack under core; removed core and reballed it; posted after (memory training passed); final stress retest not stated"
+  },
+  {
+    "case_id": "NWR-007",
+    "video_id": "K46yfO3hbRs",
+    "video_part": null,
+    "video_title": "This GPU did not last 2 months",
+    "video_url": "https://www.youtube.com/watch?v=K46yfO3hbRs",
+    "upload_date": "20260925",
+    "duration_s": 786,
+    "view_count": 54017,
+    "card_model": "Asus Prime RTX 5070 Ti (transcrit « 570 Ti », incertain)",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Fuite d'eau ; pas d'alimentation, faible courant",
+    "diagnosis_steps": [
+      "Caméra thermique : buck converter 5 V qui chauffe à cause d'une résistance corrodée sur l'enable",
+      "Rail 5 V en court-circuit",
+      "Injection ~1,3 V -> puce de séquence UP0132Q qui brille",
+      "Retrait avec préchauffage par le dessous (gros plan de masse)",
+      "Corrosion sur une broche de driver MOSFET -> reflow avec flux"
+    ],
+    "tools_used": [
+      "caméra thermique",
+      "injection de tension",
+      "préchauffeur",
+      "air chaud",
+      "flux"
+    ],
+    "key_measurements": [
+      "Rail 5 V en court-circuit",
+      "Injection ~1,3 V"
+    ],
+    "root_cause": "Dégât d'eau/corrosion : puce de séquence UP0132Q en court-circuit, résistance d'enable corrodée",
+    "fix": "Remplacement de la UP0132Q ; reflow de la broche corrodée du driver MOSFET ; 1,2 V et PEX reviennent",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Corrosion : peut réapparaître ; préchauffage pour ne pas arracher les pads"
+    ],
+    "tips": [
+      "Carte sœur : buck converter 1,2 V en court-circuit, remplacé"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "K46yfO3hbRs | Asus Prime RTX 5070 Ti? (\"570 Ti\") water leaked | no power, low amperage | thermal camera: 5V buck converter warming due to corroded resistor on enable; 5V rail shorted; inject ~1.3V -> sequence chip UP0132Q glowing; removed with backside preheat (big ground plane); replaced; corrosion on driver MOSFET pin -> reflowed with flux; checked rails; thermal camera phases OK; 1.2V and PEX present; posts. Sister card: shorted 1.2V buck converter replaced"
+  },
+  {
+    "case_id": "NWR-008",
+    "video_id": "6SsCilVBFc8",
+    "video_part": null,
+    "video_title": "RTX A6000 and RTX 6000 Ada common problem",
+    "video_url": "https://www.youtube.com/watch?v=6SsCilVBFc8",
+    "upload_date": "20260819",
+    "duration_s": 755,
+    "view_count": 20947,
+    "card_model": "RTX A6000 (HP) + RTX 6000 Ada",
+    "card_family": "RTX pro (Ampere/Ada)",
+    "reported_symptom": "A6000 non détectée ; RTX 6000 Ada qui scintille",
+    "diagnosis_steps": [
+      "Les deux cartes fonctionnent sur son banc",
+      "A6000 à 0,16 A au début parce que le câble d'alimentation n'était pas bien branché (mauvais diagnostic)",
+      "Testeur de lignes de données : toutes présentes",
+      "Soupçonne des risers défectueux"
+    ],
+    "tools_used": [
+      "testeur de lignes de données",
+      "alimentation de banc"
+    ],
+    "key_measurements": [
+      "0,16 A avec câble mal branché"
+    ],
+    "root_cause": "Aucune panne trouvée sur les cartes ; câble d'alimentation mal branché / risers suspects",
+    "fix": "Aucune réparation ; conseil d'essayer un autre PC/riser",
+    "outcome": "no_fault_found",
+    "difficulty_1_5": 1,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Pads collants : démonter la carte peut arracher des composants"
+    ],
+    "tips": [
+      "Avant d'envoyer une carte, tester sur un autre PC ou avec un autre riser et vérifier les câbles"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "6SsCilVBFc8 | RTX A6000 (HP) no detect + RTX 6000 Ada flickering | both cards worked fine on his bench; A6000 initially 0.16A because power cable not fully connected (misdiagnosis); data line tester all present; suspects faulty risers; tip: try another PC/riser before shipping; sticky pads make disassembly dangerous. NOT a fault case -> exclude or 'no fault found'"
+  },
+  {
+    "case_id": "NWR-009",
+    "video_id": "MOp596LwYOI",
+    "video_part": null,
+    "video_title": "How can RTX 4080 get damaged like this ?",
+    "video_url": "https://www.youtube.com/watch?v=MOp596LwYOI",
+    "upload_date": "20261203",
+    "duration_s": 864,
+    "view_count": 48789,
+    "card_model": "Gigabyte RTX 4080",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Condensateur arraché selon le client ; pas d'alimentation, juste un petit pic",
+    "diagnosis_steps": [
+      "5 V absent",
+      "Bobine 5 V arrachée et plusieurs condensateurs arrachés (820 µF 2,5 V x3, 270 µF 16 V) : quelque chose a été enfoncé entre le refroidisseur et la carte",
+      "Pas de court-circuit (PEX 30 ohms, mémoire 120-140)"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "PEX 30 ohms",
+      "Mémoire 120-140",
+      "1,7 A après réparation"
+    ],
+    "root_cause": "Dommage physique : bobine 5 V et condensateurs arrachés",
+    "fix": "Remplacement de la bobine et des condensateurs ; 1,8 V/mémoire/cœur présents",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Chambre à vapeur défaillante (écart de 20 °C) : surchauffe"
+    ],
+    "tips": [
+      "Problème secondaire : chambre à vapeur à remplacer"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "MOp596LwYOI | Gigabyte 4080 | customer: knocked off capacitor; no power, small spike only | 5V missing; found 5V coil ripped and several caps knocked off (820uF 2.5V x3, 270uF 16V) - something got shoved between cooler and board; no shorts (PEX 30 ohm, memory 120-140); replaced coil + caps; 1.7A; 1.8/memory/core present; posts. Secondary: vapor chamber failed (20C delta) -> needs new vapor chamber"
+  },
+  {
+    "case_id": "NWR-010",
+    "video_id": "Wcx5F9WKeAE",
+    "video_part": null,
+    "video_title": "Is it possible for every memory chip die on a graphics card ?",
+    "video_url": "https://www.youtube.com/watch?v=Wcx5F9WKeAE",
+    "upload_date": "20260915",
+    "duration_s": 918,
+    "view_count": 41991,
+    "card_model": "Asus Strix (modèle non précisé dans la transcription)",
+    "card_family": null,
+    "reported_symptom": "Erreurs au test mémoire sur TOUS les canaux",
+    "diagnosis_steps": [
+      "Après changement de refroidissement/pads par le propriétaire (pads trop épais, pads manquants)",
+      "Microscope : résistance de strap arrachée (pull-down 100k qui configure capacité et marque de la mémoire)",
+      "Résistance abîmée près d'un trou de fixation = 10k power-good du 5 V"
+    ],
+    "tools_used": [
+      "microscope",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "Strap 100k",
+      "10k power-good 5 V"
+    ],
+    "root_cause": "Résistance de strap arrachée (configuration mémoire) et résistance power-good 5 V abîmée",
+    "fix": "Remplacement des deux résistances (aide à l'air chaud)",
+    "outcome": "unknown",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Pads trop épais : mauvais contact, flexion"
+    ],
+    "tips": [
+      "Inspecter autour des trous de fixation : composants souvent arrachés (dégâts de waterblock)"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "Wcx5F9WKeAE | Asus Strix (model not stated in transcript; 50-series era) | memory test errors on EVERY channel | after owner changed cooling/pads (wrong/too thick pads, missing pads); microscope: knocked-off strap resistor (100k pull-down configuring memory capacity & brand) -> replaced; also damaged resistor near mounting hole = 10k power-good for 5V -> replaced (hot air assist); tip: inspect around mounting holes for ripped components (waterblock damage). Outcome: not explicitly stated in transcript"
+  },
+  {
+    "case_id": "NWR-011",
+    "video_id": "fJwvEIgEkFQ",
+    "video_part": null,
+    "video_title": "3080Ti with a hidden capacitor problem",
+    "video_url": "https://www.youtube.com/watch?v=fJwvEIgEkFQ",
+    "upload_date": "20260730",
+    "duration_s": 505,
+    "view_count": 18707,
+    "card_model": "RTX 3080 Ti",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Venue pour changer un ventilateur ; sous charge le PCIe Gen3 tombe en Gen1, puis non détectée sur une carte mère (Maximus) mais détectée sur des cartes plus anciennes",
+    "diagnosis_steps": [
+      "Détectée via riser x1 mais PAS via riser inversé -> 16e ligne de données",
+      "Lignes de données/condensateurs mesurés OK (chute de tension, capacité)"
+    ],
+    "tools_used": [
+      "riser x1 / riser inversé",
+      "multimètre"
+    ],
+    "key_measurements": null,
+    "root_cause": "Condensateur défectueux sur la 16e ligne de données PCIe",
+    "fix": "Remplacement du condensateur -> fonctionne en x16 Gen3",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Tester dans un slot x8, avec un riser x1 ou un riser inversé pour isoler les lignes de données"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "fJwvEIgEkFQ | 3080Ti (hidden capacitor problem) | came for fan replacement; under load PCIe Gen3 drops to Gen1, later no detect on one motherboard (Maximus) but detects on older boards; detects via x1 riser but NOT via reversed riser -> 16th data line; data lines/caps measured OK (voltage drop, capacity); replaced the capacitor on that line -> runs x16 Gen3. Tip: test in x8 slot or x1 riser / reversed riser to isolate data lines"
+  },
+  {
+    "case_id": "NWR-012",
+    "video_id": "eAIKS9Sle0s",
+    "video_part": null,
+    "video_title": "Nvidia CMP-170HX no detect repair",
+    "video_url": "https://www.youtube.com/watch?v=eAIKS9Sle0s",
+    "upload_date": "20261128",
+    "duration_s": 865,
+    "view_count": 45999,
+    "card_model": "Nvidia CMP 170HX (minage/datacenter, HBM)",
+    "card_family": "Datacenter / mining (Ampere)",
+    "reported_symptom": "Non détectée",
+    "diagnosis_steps": [
+      "0,5 A (trop bas) ; déjà ouverte, marques X orange",
+      "Résistances : bobines plusieurs kohms, 800 ohms, mémoire ~3,2 ohms",
+      "Sous tension : tension cœur absente (mémoire 1,2 V HBM présente, 5 V présent)",
+      "Rayure au dos -> U-gate qui active le cœur arraché"
+    ],
+    "tools_used": [
+      "multimètre",
+      "microscope",
+      "caméra thermique"
+    ],
+    "key_measurements": [
+      "0,5 A",
+      "Mémoire ~3,2 ohms",
+      "Après réparation 1,46 A"
+    ],
+    "root_cause": "U-gate d'activation du cœur arraché",
+    "fix": "Remplacement du U-gate (référence différente, même fonction) ; tous les étages fonctionnent",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Un courant très faible avec tension cœur absente : chercher le signal d'activation (U-gate)"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "eAIKS9Sle0s | Nvidia CMP 170HX (mining/datacenter, HBM) | no detect | 0.5A draw (too low); previously opened, orange X marks; resistance: coils several kohm, 800 ohm, memory ~3.2 ohm; powered: missing core voltage (memory 1.2V HBM present, 5V present); scratch on back -> knocked-off U-gate enabling core; replaced U-gate (different part number, same function); thermal camera: all power stages running, 1.46A; detected in Windows, memory test running"
+  },
+  {
+    "case_id": "NWR-013",
+    "video_id": "p5-XHB6m-PY",
+    "video_part": null,
+    "video_title": "Rare and easy to fix reason for your GPU not posting (Error code 43)",
+    "video_url": "https://www.youtube.com/watch?v=p5-XHB6m-PY",
+    "upload_date": "20261122",
+    "duration_s": 858,
+    "view_count": 52131,
+    "card_model": "MSI RTX 3080",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Erreur 43 / erreurs mémoire sur B0 (puce du milieu)",
+    "diagnosis_steps": [
+      "Comparer les résistances de la puce suspecte avec ses voisines : voisines 360 ohms, la mauvaise 6K"
+    ],
+    "tools_used": [
+      "multimètre",
+      "fer à petite panne",
+      "soudure au plomb"
+    ],
+    "key_measurements": [
+      "Voisines 360 ohms",
+      "Résistance défectueuse 6K"
+    ],
+    "root_cause": "Résistance défectueuse associée à la puce mémoire B0",
+    "fix": "Remplacement de la résistance",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Silicone des pads qui s'infiltre par les perforations : le reflow aggrave"
+    ],
+    "tips": [
+      "Puces du milieu : vérifier les résistances avant de reballer ; puces de coin : souvent reball",
+      "Cas précédent MSI 3070 Ti : résistances de détection de masse (normalement 100 ohms) à ~0 ; canal désactivé"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "p5-XHB6m-PY | MSI 3080 | error code 43 / memory errors on B0 (middle-side chip) | compare resistors of suspect chip with neighbour: neighbours 360 ohm, bad one 6K; replaced resistor (leaded solder, tiny tip); posts. Lesson: middle chips -> check resistors before reballing; corner chips -> usually reball core/chip. Prior MSI 3070Ti: A1 corner error, reball core+chip no help, ground-sense resistors (should be 100 ohm) read ~0 -> replaced + controller side, still intermittent cold/warm -> disabled channel. Silicone from pads seeps through perforations -> reflow worsens"
+  },
+  {
+    "case_id": "NWR-014",
+    "video_id": "sSk1jMhqd7w",
+    "video_part": null,
+    "video_title": "I fixed a RTX 4090 on Thanks Giving. What did you do, eat a turkey ?",
+    "video_url": "https://www.youtube.com/watch?v=sSk1jMhqd7w",
+    "upload_date": "20261126",
+    "duration_s": 954,
+    "view_count": 38848,
+    "card_model": "Inno3D iChill RTX 4090 (waterblock d'usine)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Morte",
+    "diagnosis_steps": [
+      "Pads silicone qui fuient, résidu/corrosion sur le buck converter 1,8 V au dos",
+      "Résistances : PEX 35, mémoire/NVVDD/MSVDD/5 V/12 V/3,3 V bonnes"
+    ],
+    "tools_used": [
+      "multimètre",
+      "préchauffeur",
+      "air chaud",
+      "nettoyant contact + brosse"
+    ],
+    "key_measurements": [
+      "PEX 35",
+      "1,5 A après réparation"
+    ],
+    "root_cause": "Buck converter 1,8 V AOZ2261N au dos corrodé/défaillant",
+    "fix": "Remplacement du AOZ2261N avec préchauffage d'une grande zone ; résidu silicone empêchant l'étamage nettoyé",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Silicone des pads : empêche l'étamage et s'infiltre sous les puces"
+    ],
+    "tips": [
+      "Le flux aide le transfert de chaleur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "sSk1jMhqd7w | Inno3D iChill 4090 (factory waterblock) | dead | leaky silicone pads, goo/corrosion on 1.8V buck converter on back; resistances: PEX 35, memory/NVVDD/MSVDD/5V/12V/3.3 good; replaced 1.8V buck converter AOZ2261N, preheating large area; silicone residue prevented pads tinning -> cleaned with contact cleaner + brush; flux helps heat transfer; 1.5A, PEX present; posts. Memory test utility with 2GB chunks, low load, passive cooler"
+  },
+  {
+    "case_id": "NWR-015",
+    "video_id": "vkSna4cbLwg",
+    "video_part": null,
+    "video_title": "Two repair shops failed to fix this 5090",
+    "video_url": "https://www.youtube.com/watch?v=vkSna4cbLwg",
+    "upload_date": "20260811",
+    "duration_s": 616,
+    "view_count": 60603,
+    "card_model": "RTX 5090 (Gigabyte, mastic thermique)",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Écran noir, deux ateliers ont échoué",
+    "diagnosis_steps": [
+      "~3,16 A (alimentation OK)",
+      "Test mémoire : erreurs D1, E, F2",
+      "Client mentionne du métal liquide",
+      "Excès de mastic thermique"
+    ],
+    "tools_used": [
+      "couteau plat/cure-dent dentaire",
+      "bain de kérosène",
+      "brosse",
+      "air comprimé",
+      "bain à ultrasons",
+      "nettoyant contact"
+    ],
+    "key_measurements": [
+      "~3,16 A"
+    ],
+    "root_cause": "Mastic thermique en excès ; après nettoyage, switch BIOS encrassé empêchant le post",
+    "fix": "Nettoyage du mastic (kérosène, ultrasons) ; nettoyage/actionnement du switch BIOS -> poste sur les deux positions",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Kérosène : inflammable ; métal liquide conducteur"
+    ],
+    "tips": [
+      "Selon lui, ~80 % des réparations sont liées à la mémoire",
+      "Un switch BIOS sale peut empêcher le post"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "vkSna4cbLwg | 5090 (Gigabyte putty) | black screen, two repair shops failed | pulls ~3.16A (power OK); memory test errors D1, E, F2; customer mentioned liquid metal; excessive thermal putty -> scraped with flat knife/dental pick, kerosene bath, brushing, compressed air, ultrasonic; after cleaning did not post, BIOS-like beeps -> BIOS switch dirty, moved switch/cleaned with cleaner -> posts on both positions. Says ~80% of repairs are memory related"
+  },
+  {
+    "case_id": "NWR-016",
+    "video_id": "LVakanQD9gc",
+    "video_part": null,
+    "video_title": "EVGA 3090 KINGPIN repair (does not post)",
+    "video_url": "https://www.youtube.com/watch?v=LVakanQD9gc",
+    "upload_date": "20261102",
+    "duration_s": 1143,
+    "view_count": 38595,
+    "card_model": "EVGA RTX 3090 Kingpin",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Ne poste pas, ne consomme presque rien",
+    "diagnosis_steps": [
+      "Vis d'usine trop serrée, backplate abîmée",
+      "Vérification 12 V, shunts, fusible -> fusible grillé",
+      "Puis court-circuit sur le 12 V",
+      "Injection dans le shunt + caméra thermique -> condensateur claqué",
+      "Ensuite testeur de lignes de données : pas toutes les LED -> condensateurs arrachés en bas (backplate retirée sans enlever une vis cachée)"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension",
+      "caméra thermique",
+      "capacimètre",
+      "testeur de lignes de données"
+    ],
+    "key_measurements": [
+      "Fusible 8 A d'origine",
+      "Condensateurs 22 µF x4, 100 nF, 1 µF",
+      "2,4 A après réparation"
+    ],
+    "root_cause": "Fusible grillé puis condensateur claqué en court-circuit ; condensateurs de lignes de données arrachés",
+    "fix": "Fusible remplacé (par un 10 A) ; condensateurs rouillés/oxydés remplacés depuis un donneur EVGA ; condensateurs de lignes de données remplacés",
+    "outcome": "partial",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Vis cachées : arracher la backplate peut arracher des composants"
+    ],
+    "tips": [
+      "Mesurer la valeur des condensateurs donneurs au capacimètre"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "LVakanQD9gc | EVGA 3090 Kingpin | does not post / pulls nearly no amps | factory screw overtightened stripped backplate; checked 12V, shunt resistors, fuse -> fuse blown (8A rated, replaced with 10A); then short on 12V; inject voltage into shunt + thermal camera -> blown capacitor; rusted/oxidised caps replaced (22uF x4, 100nF, 1uF) from EVGA donor, values measured with capacitance meter; short gone; 2.4A; posts; then data line tester: not all LEDs -> knocked-off caps at bottom (backplate ripped off without removing hidden screw) -> replaced from donor, small reflow. Final x16 result not stated"
+  },
+  {
+    "case_id": "NWR-017",
+    "video_id": "bBLaPBWTyfc",
+    "video_part": null,
+    "video_title": "RTX 3090 EVGAs finest point of failure fixed (as usual)",
+    "video_url": "https://www.youtube.com/watch?v=bBLaPBWTyfc",
+    "upload_date": "20261208",
+    "duration_s": 1214,
+    "view_count": 35841,
+    "card_model": "EVGA RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Mod en cuivre ; fumée blanche selon le client",
+    "diagnosis_steps": [
+      "Mod cuivre retiré (pâte sèche)",
+      "Résistances mémoire/1,8/PEX/5 V/12 V/fusibles OK",
+      "Puce grillée trouvée (origine de la fumée)",
+      "3,3 V à 32 ohms",
+      "Puce grillée retirée (emporte une piste), 3,3 V toujours bas",
+      "Injection 3,3 V + caméra thermique -> microcontrôleur LED/ventilateurs grillé aussi"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension",
+      "caméra thermique",
+      "air chaud",
+      "outil de flash MCU EVGA"
+    ],
+    "key_measurements": [
+      "3,3 V 32 ohms avant",
+      "3,3 V 3,5 kohms après"
+    ],
+    "root_cause": "Puce grillée et microcontrôleur LED/ventilateurs grillé",
+    "fix": "Remplacement des deux puces ; piste réparée par fil ; flash MCU échoue avec puces neuves suspectées fausses -> contrôleur d'un donneur EVGA 3060 Ti ; reset des défauts Precision X",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Puces firmware : ne pas surchauffer ; puces neuves possiblement fausses"
+    ],
+    "tips": [
+      "Un rail à résistance anormalement basse sans court-circuit franc : injecter et regarder à la caméra thermique"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "bBLaPBWTyfc | EVGA 3090 | copper mod; customer mentioned white smoke | removed copper mod (dried paste); resistances memory/1.8/PEX/5V/12V/fuses OK; blown chip found (origin of smoke); 3.3V reads 32 ohm; removed blown chip (took a trace with it), 3.3V still low; inject 3.3V + thermal camera -> LED/fan controller (MCU) also toast; replaced both chips (leaded solder, flux, hot air; don't overheat firmware chips), repaired trace with jumper wire; 3.3V now 3.5k; PEX & RAM present; posts; all LEDs red, fans not working -> EVGA MCU tool flash failed -> new chips suspected fake/bad -> replaced with controller from EVGA 3060Ti donor -> flash OK, reset Precision X defaults; memory test"
+  },
+  {
+    "case_id": "NWR-018",
+    "video_id": "dr3ynNJgHTo",
+    "video_part": null,
+    "video_title": "Why this Zephyr RTX 4070 died so soon ?",
+    "video_url": "https://www.youtube.com/watch?v=dr3ynNJgHTo",
+    "upload_date": "20261117",
+    "duration_s": 1507,
+    "view_count": 47616,
+    "card_model": "Zephyr RTX 4070 (rose)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Ventilateurs à 100 %, bip d'erreur mémoire",
+    "diagnosis_steps": [
+      "Pré-vérification courts-circuits : broches 12 V PCIe, 3,3 V (4e broche à gauche de l'encoche), bobines : rien",
+      "~1,2 A",
+      "Test mémoire : erreurs sur la puce C1 (milieu, pas un coin)",
+      "Microscope propre, pas de reflow ni métal liquide"
+    ],
+    "tools_used": [
+      "multimètre",
+      "test mémoire",
+      "air chaud",
+      "support de carte",
+      "flux"
+    ],
+    "key_measurements": [
+      "~1,2 A",
+      "Résistance mémoire 50-80 (OK)"
+    ],
+    "root_cause": "Puce mémoire C1 défectueuse (puces Micron GDDR6X D8BZC de 2 Go notées comme mourant sur les 40)",
+    "fix": "Remplacement de la puce mémoire C1",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Air chaud : composants voisins"
+    ],
+    "tips": [
+      "Règle des pads : cuivre du refroidisseur et métal autour sur le même plan -> pads 2 mm ; driver MOSFET 0,25 mm plus bas -> 2,25 mm"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "dr3ynNJgHTo | Zephyr RTX 4070 (pink) | fan 100%, memory error beep | pre-check shorts: 12V PCIe pins, 3.3V (4th pin left of notch), coils - no shorts; ~1.2A; memory test errors on chip C1 (middle, not corner); microscope clean, no reflow/liquid metal; 2GB Micron GDDR6X D8BZC chips noted dying on 40 series; replaced memory chip C1 (hot air, board holder, flux); memory resistance 50-80 OK; posts. Pad rule: cooler copper and surrounding metal same plane -> 2mm pads; driver MOSFETs 0.25mm lower -> 2.25mm"
+  },
+  {
+    "case_id": "NWR-019",
+    "video_id": "6UzehYqv7n0",
+    "video_part": null,
+    "video_title": "AMD 7900xtx dropped and no longer works",
+    "video_url": "https://www.youtube.com/watch?v=6UzehYqv7n0",
+    "upload_date": "20260913",
+    "duration_s": 1215,
+    "view_count": 99523,
+    "card_model": "Sapphire RX 7900 XTX Gaming OC",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Tombée, morte",
+    "diagnosis_steps": [
+      "Pic ~0,4-0,5 A",
+      "Caméra thermique : rien ne brille à l'avant",
+      "Fusibles OK, rail 0,75 V en court-circuit",
+      "Injection 1 V (2 A) + caméra thermique au dos -> condensateur qui chauffe",
+      "3 composants arrachés au dos"
+    ],
+    "tools_used": [
+      "alimentation de banc",
+      "injection de tension",
+      "caméra thermique",
+      "fer petite panne",
+      "flux"
+    ],
+    "key_measurements": [
+      "~0,4-0,5 A",
+      "Rail 0,75 V en court-circuit",
+      "Après réparation 0,75 V à 40-50 ohms"
+    ],
+    "root_cause": "Chute : condensateur en court-circuit et composants arrachés au dos",
+    "fix": "Retrait du condensateur en court-circuit ; petits condensateurs remplacés depuis un donneur ; tensions 0,75, VPP, 1,8, SoC, mémoire, VDDC présentes",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Le cœur derrière absorbe la chaleur : difficile de souder"
+    ],
+    "tips": [
+      "Plus tard bloquée en x4 : testeur de lignes OK -> riser défectueux"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "6UzehYqv7n0 | Sapphire 7900 XTX Gaming OC (AMD RDNA3) | dropped, dead | spike ~0.4-0.5A; thermal camera nothing glowing on front; resistances: fuses OK, 0.75V rail short; inject 1V (2A) + thermal camera on back -> heating capacitor; 3 components knocked off on back; removed shorted cap -> 1A; replaced tiny caps from donor (small tip, Black Horse flux; MG Chemicals 8341 evaporated too fast; core behind soaks heat); 0.75V now 40-50 ohm; voltages 0.75, VPP, 1.8, SoC, memory, VDDC present; posts. Later stuck x4: data line tester all LEDs -> bad riser"
+  },
+  {
+    "case_id": "NWR-020",
+    "video_id": "6zL6HVc_2JA",
+    "video_part": null,
+    "video_title": "RTX A6000 sent to the wrong repair shop to do more damage",
+    "video_url": "https://www.youtube.com/watch?v=6zL6HVc_2JA",
+    "upload_date": "20261027",
+    "duration_s": 984,
+    "view_count": 52043,
+    "card_model": "Nvidia RTX A6000",
+    "card_family": "RTX pro (Ampere)",
+    "reported_symptom": "Atelier précédent n'arrivait pas à lire le VBIOS ; non détectée, la carte mère se plaint du BIOS",
+    "diagnosis_steps": [
+      "Mal emballée pour l'expédition",
+      "~1,7-1,8 A",
+      "Nombreuses résistances arrachées près de la puce BIOS (probablement en ouvrant la carte)",
+      "Valeurs mesurées sur une carte donneuse : 33 ohms, 33 ohms, 2,2k"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre",
+      "carte donneuse",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "~1,7-1,8 A",
+      "33 ohms, 33 ohms, 2,2k"
+    ],
+    "root_cause": "Résistances arrachées près de la puce BIOS",
+    "fix": "Remplacement des résistances",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Chambre à vapeur décollée, hotspot monte lentement à 100 °C"
+    ],
+    "tips": [
+      "Les pads qui fuient du silicone causent des problèmes de connexion sous les puces mémoire nécessitant un reball"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "6zL6HVc_2JA | RTX A6000 | previous shop couldn't read VBIOS; no detect, motherboard complains about BIOS | poorly shipped; ~1.7-1.8A; many knocked-off resistors near BIOS chip (likely from opening card); measured values on donor board: 33 ohm, 33 ohm, 2.2k; replaced with hot air; posts. Secondary: vapor chamber layer separation/coating eaten, hotspot slowly climbs to 100C -> needs replacement cooler. Tip: silicone-leaking pads cause connection issues under memory chips needing reball"
+  },
+  {
+    "case_id": "NWR-021",
+    "video_id": "9VmZVgqWtzQ",
+    "video_part": null,
+    "video_title": "MSI 2080Ti Lightning repair gone wrong",
+    "video_url": "https://www.youtube.com/watch?v=9VmZVgqWtzQ",
+    "upload_date": "20261014",
+    "duration_s": 1331,
+    "view_count": 87805,
+    "card_model": "MSI RTX 2080 Ti Lightning",
+    "card_family": "RTX 20 (Turing)",
+    "reported_symptom": "Artefacts",
+    "diagnosis_steps": [
+      "~2 A avec ventilateurs/LCD",
+      "Test mémoire : erreurs C0 et F0 (constantes)",
+      "Mémoire Samsung ; traces de reflow/reball précédent, flux sous le cœur",
+      "Une puce brunie/gonflée (cuite à mort)",
+      "Reball du cœur et des puces, puce morte remplacée",
+      "L'erreur revient sur C0 (suit la puce)",
+      "Switch BIOS oxydé -> plainte BIOS, puces mémoire ne brillent pas à la caméra thermique -> switch actionné",
+      "Comparaison des résistances : attendu 120 ohms, une pull-down à ~800 ohms"
+    ],
+    "tools_used": [
+      "test mémoire",
+      "station de reballing",
+      "caméra thermique",
+      "multimètre"
+    ],
+    "key_measurements": [
+      "~2 A",
+      "Pull-down attendu 120 ohms, mesuré ~800 ohms"
+    ],
+    "root_cause": "Puce mémoire morte et résistance pull-down défectueuse ; switch BIOS oxydé",
+    "fix": "Reball, remplacement de la puce Samsung 1 Go, remplacement de la résistance par 120 ohms ; test mémoire réussi",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Reflow/cuisson : puces mémoire abîmées"
+    ],
+    "tips": [
+      "Si l'erreur suit la puce quand on la déplace, c'est la puce"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "9VmZVgqWtzQ | MSI 2080 Ti Lightning | artifacting | ~2A with fans/LCD; memory test errors on C0 and F0 (consistent -> not reball-by-default); Samsung memory (not early Micron); signs of previous reflow/reball, flux under core; one chip browned/bulged (baked to death); dull lead-free-looking balls; reballed core and chips, replaced dead chip with 1GB Samsung BC HC14; errors came back on C0 (followed chip); BIOS switch oxidised -> motherboard BIOS complaint, memory chips not glowing on thermal camera -> toggled switch; still errors on same chip; compared resistors: expected 120 ohm, found one at ~800 ohm (pull-down) -> replaced with 120; memory chips glow again; memory test passed"
+  },
+  {
+    "case_id": "NWR-022",
+    "video_id": "2Q2-MpMRYuA",
+    "video_part": null,
+    "video_title": "Yet Another RTX 6000 PRO killed by waterblock",
+    "video_url": "https://www.youtube.com/watch?v=2Q2-MpMRYuA",
+    "upload_date": "20261008",
+    "duration_s": 1212,
+    "view_count": 36198,
+    "card_model": "Nvidia RTX PRO 6000 Blackwell",
+    "card_family": "RTX PRO Blackwell (pro)",
+    "reported_symptom": "Tuée par un waterblock ; bobine arrachée selon le client",
+    "diagnosis_steps": [
+      "Bobine cassée (pattes cassées)",
+      "Deux condensateurs de filtrage arrachés avec pads abîmés",
+      "Résistances : mémoire 4,5, 12 V, 3,3, 1,8, 1,2, PEX, 5 V OK",
+      "Caméra thermique : toutes les bobines/étages fonctionnent"
+    ],
+    "tools_used": [
+      "microscope",
+      "préchauffeur",
+      "multimètre",
+      "caméra thermique",
+      "ultrasons/kérosène"
+    ],
+    "key_measurements": [
+      "Mémoire 4,5 ohms"
+    ],
+    "root_cause": "Pression du waterblock : bobine et condensateurs arrachés",
+    "fix": "Bobine remplacée (préchauffage par le dessous), condensateurs remplacés depuis un donneur",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Beaucoup de cuivre : préchauffer"
+    ],
+    "tips": [
+      "Ensuite ~90 °C / hotspot ~100 °C, mémoire arrière plus chaude -> nouveaux pads"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "2Q2-MpMRYuA | RTX 6000 Pro Blackwell | killed by waterblock; customer: something knocked off (coil) | coil broken off (legs broken) -> replaced, preheating from back (lots of copper); two filtering caps knocked off with damaged pads -> replaced from donor; cleaned with ultrasonic/kerosene; resistances: memory 4.5, 12V, 3.3, 1.8, 1.2, PEX, 5V OK; thermal camera: all coils/power stages working; posts, no error 43. Later: temps ~90C/hotspot ~100C, back memory chips hotter -> re-pad; previous day's 6000 Pro had dead core (unrepairable)"
+  },
+  {
+    "case_id": "NWR-023",
+    "video_id": "8gYMsbAeQq8",
+    "video_part": null,
+    "video_title": "Nvidia A40 TESLA repair",
+    "video_url": "https://www.youtube.com/watch?v=8gYMsbAeQq8",
+    "upload_date": "20261101",
+    "duration_s": 1862,
+    "view_count": 57511,
+    "card_model": "Nvidia A40 (Tesla, 48 Go)",
+    "card_family": "Datacenter / mining (Ampere)",
+    "reported_symptom": "Le système ne démarre pas avec la carte branchée ; pas d'alimentation",
+    "diagnosis_steps": [
+      "Dégât d'expédition/physique ; pas de fusibles 12 V",
+      "Résistances : 1,8 OK, PEX 3 ohms, mémoire 6 ohms (Samsung normal), 5/12/3,3 OK",
+      "Lignes de données vérifiées",
+      "1,8 présent avec power good, mais PEX, mémoire et cœur absents",
+      "Soupçon de driver MOSFET à moitié mort faisant couper le contrôleur",
+      "Contrôleur MPS 2886B lu via fils soudés + dongle MPS : alertes de surchauffe, aucune phase identifiée",
+      "Driver MOSFET déconnectés un par un de la résistance TMON -> la caméra thermique révèle un driver MOSFET défectueux"
+    ],
+    "tools_used": [
+      "multimètre",
+      "testeur de lignes de données",
+      "caméra thermique",
+      "dongle MPS",
+      "oscilloscope"
+    ],
+    "key_measurements": [
+      "PEX 3 ohms",
+      "Mémoire 6 ohms",
+      "~2 A après réparation"
+    ],
+    "root_cause": "Driver MOSFET défectueux provoquant l'arrêt du contrôleur",
+    "fix": "Remplacement du driver MOSFET ; signal propre à l'oscilloscope ; détectée",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Pads collants : chauffer la carte pour séparer"
+    ],
+    "tips": [
+      "Isoler un driver MOSFET défaillant en le déconnectant de la ligne TMON un par un"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "8gYMsbAeQq8 | Nvidia A40 (Tesla, 48GB) | system won't boot with card plugged in; no power | shipping damage/physical abuse; no 12V fuses on board; warmed board to separate sticky pads; resistances: 1.8 OK, PEX 3 ohm, memory 6 ohm (Samsung normal), 5/12/3.3 OK; data lines checked; thermal camera; 1.8 present with power good, but missing PEX, memory, core voltages; suspected half-dead driver MOSFET causing controller shutdown; MPS controller (MPS 2886B) read via soldered wires + MPS dongle: over-temperature alerts, no phase identified; disconnected driver MOSFETs from TMON resistor one by one -> thermal camera revealed one faulty driver MOSFET; replaced; ~2A; oscilloscope signal clean; detected in Windows/server, memory test OK. Saved BIOS to TechPowerUp"
+  },
+  {
+    "case_id": "NWR-024",
+    "video_id": "IqRT_ApVlx4",
+    "video_part": null,
+    "video_title": "What killed this MSI 5090 Vanguard ?",
+    "video_url": "https://www.youtube.com/watch?v=IqRT_ApVlx4",
+    "upload_date": "20260901",
+    "duration_s": 1611,
+    "view_count": 138283,
+    "card_model": "MSI RTX 5090 Vanguard",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Ne fonctionne pas, pas d'alimentation (~0,5 A)",
+    "diagnosis_steps": [
+      "Un an en waterblock, métal liquide mentionné",
+      "Résistances : fusibles, bobines, PEX, mémoire, 5 V, 12 V, 3,3 V OK ; lignes de données OK",
+      "Broche abîmée dans le connecteur d'alimentation -> connecteur remplacé, toujours pas d'alimentation",
+      "Enable du buck converter tiré à la masse",
+      "Séquence suivie avec boardview : power good absent, séquence 3,3 V absente",
+      "Power good isolé en soulevant une résistance ; injection 1 V + caméra thermique",
+      "Puce de séquence 3,3 V foncée (a chauffé) -> défectueuse"
+    ],
+    "tools_used": [
+      "multimètre",
+      "boardview",
+      "injection de tension",
+      "caméra thermique",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "~0,5 A",
+      "Injection 1 V"
+    ],
+    "root_cause": "Puce de séquence 3,3 V défectueuse (et connecteur abîmé)",
+    "fix": "Connecteur remplacé ; puce de séquence 3,3 V remplacée depuis un donneur Gigabyte (soudure au plomb) ; power good, mémoire, 1,2/cœur reviennent",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Métal liquide conducteur"
+    ],
+    "tips": [
+      "Pas de schémas pour les MSI série 50"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "IqRT_ApVlx4 | MSI 5090 Vanguard | not working, no power (~0.5A) | ran a year in waterblock, liquid metal mentioned; resistances: fuses, coils, PEX, memory, 5V, 12V, 3.3 OK; data lines OK; loose wire/dirty riser replaced; damaged pin in power connector -> replaced connector, still no power; buck converter enable pulled low; traced power sequence with board view: missing power good, missing 3.3V sequence; isolated power good by lifting resistor; inject 1V + thermal camera; 3.3V sequence chip looked dark (ran hot) -> faulty; replaced from Gigabyte donor (leaded solder); power good back, memory, 1.2/core present; posts. Note: no schematics for MSI 50 series"
+  },
+  {
+    "case_id": "NWR-025",
+    "video_id": "eefe7j0TWqk",
+    "video_part": null,
+    "video_title": "How to repair cracked graphics card",
+    "video_url": "https://www.youtube.com/watch?v=eefe7j0TWqk",
+    "upload_date": "20260914",
+    "duration_s": 1285,
+    "view_count": 44871,
+    "card_model": "RTX 5070 Ti",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "PCB fissuré, la carte ne s'allume pas",
+    "diagnosis_steps": [
+      "Seul le 5 V présent, 1,8, 1,2 et PEX absents",
+      "Fissure visible des deux côtés",
+      "Meulage couche par couche, capture d'écran de chaque couche pour reconstruire les pistes coupées"
+    ],
+    "tools_used": [
+      "meule/grattoir",
+      "masque UV",
+      "fils de pontage 35/40 AWG",
+      "microscope",
+      "caméra thermique"
+    ],
+    "key_measurements": [
+      "Courts-circuits vérifiés : 1,8, 1,2, 5, 12, 3,3, PEX OK",
+      "0,1 A au début puis s'allume"
+    ],
+    "root_cause": "Pistes internes coupées par la fissure du PCB",
+    "fix": "Reconstruction des pistes par fils de pontage (35 AWG alimentation, 40 AWG signal), masque UV pour isoler les plans internes ; image ; test à froid au réfrigérateur OK",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Poussière de cuivre conductrice ; alcool comme fluide de coupe"
+    ],
+    "tips": [
+      "Photographier chaque couche pour savoir quelles pistes reconnecter"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "eefe7j0TWqk | 5070 Ti (from South Africa) | cracked PCB, board not powering on | only 5V present, missing 1.8, 1.2, PEX; crack visible both sides; method: grind/remove layers one at a time, screenshot each layer to reconstruct cut traces; UV solder mask to insulate inner planes; jumper wires (35 gauge power traces, 40 gauge signal), burn insulation off wire ends in solder; mask between layers; alcohol as cutting fluid; board tilted on posts so copper dust drains; checked shorts (1.8, 1.2, 5, 12, 3.3, PEX) OK; thermal camera on power-up; initially 0.1A then powered on; picture; cold test in refrigerator OK"
+  },
+  {
+    "case_id": "NWR-026",
+    "video_id": "gas6Vbbhcpg",
+    "video_part": null,
+    "video_title": "Asus 5090 half fixed from another shop",
+    "video_url": "https://www.youtube.com/watch?v=gas6Vbbhcpg",
+    "upload_date": "20261020",
+    "duration_s": 1450,
+    "view_count": 47937,
+    "card_model": "Asus RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "À moitié réparée par un autre atelier : carte d'origine fissurée, cœur transplanté sur une carte donneuse, puces mémoire retirées et envoyées en vrac",
+    "diagnosis_steps": [
+      "Cœur pas en court-circuit (MSVDD/NVVDD), mémoire, PEX, 1,8, 1,2 OK",
+      "Pads arrachés sous la mémoire",
+      "Détectée, erreurs mémoire sur tous les canaux (pas de puces)"
+    ],
+    "tools_used": [
+      "microscope",
+      "réparation de pads",
+      "masque",
+      "caméra thermique",
+      "station de reballing",
+      "ultrasons"
+    ],
+    "key_measurements": [
+      "~7 A"
+    ],
+    "root_cause": "Pads arrachés sous la mémoire et puces mémoire retirées",
+    "fix": "Réparation des pads ; puces mémoire nettoyées/rebillées et ressoudées ; poste ; panne ultérieure -> reflow + ultrasons ; problème de switch BIOS -> actionné, poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Ultrasons peuvent révéler des soudures à moitié faites"
+    ],
+    "tips": [
+      "Vérifier la continuité d'un pad vers la masse pour savoir s'il est arraché"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "gas6Vbbhcpg | Asus 5090 | half fixed by another shop: original board cracked, core transplanted to donor board, memory chips removed and sent loose | core not short (MSVDD/NVVDD), memory, PEX, 1.8, 1.2 OK; ripped pads under memory -> pad repair (scrape, check pad continuity to ground, rebuild, mask); thermal camera normal, ~7A; detected, memory test errors on every channel (no chips); cleaned/reballed memory chips (previously reballed, leaded), soldered them back; posts; later failed -> reflow + ultrasonic; BIOS switch issue -> toggled, posts. Ultrasonic can reveal half-soldered joints"
+  },
+  {
+    "case_id": "NWR-027",
+    "video_id": "kXWbkr2lqCQ",
+    "video_part": null,
+    "video_title": "Asus HEROSHIMA",
+    "video_url": "https://www.youtube.com/watch?v=kXWbkr2lqCQ",
+    "upload_date": "20260917",
+    "duration_s": 2857,
+    "view_count": 75149,
+    "card_model": "Asus ROG Strix RTX 2080",
+    "card_family": "RTX 20 (Turing)",
+    "reported_symptom": "Pas d'alimentation, ~0,25 A ; déjà massacrée (flux partout)",
+    "diagnosis_steps": [
+      "Puce remplacée au dos (« steering chip »)",
+      "Piste abîmée réparée avec kit de réparation de pistes",
+      "Court-circuit sur une broche -> injection -> diode qui brille -> retirée, comparée à la voisine, remplacée depuis un donneur (vérifiée en mode diode)",
+      "Court-circuit disparu mais 0,2 A, tensions absentes",
+      "Injection -> puce de séquence 3,3 V UP132Q qui brille, séquence en court-circuit",
+      "Plus tard la carte consomme et révèle un driver MOSFET mort",
+      "Plus tard bloquée à 300 MHz"
+    ],
+    "tools_used": [
+      "injection de tension",
+      "caméra thermique",
+      "mode diode",
+      "kit réparation de pistes",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "~0,25 A",
+      "Après retrait UP132Q ~20k",
+      "1,8 V ~370 ohms (bas)",
+      "~1 A après réparation"
+    ],
+    "root_cause": "Plusieurs défauts : diode en court-circuit, puce de séquence 3,3 V en court-circuit, driver MOSFET mort, puis puces de monitoring d'alimentation mortes",
+    "fix": "Diode, UP132Q (donneur 2080 Ti Strix) et driver MOSFET remplacés ; poste, test mémoire réussi ; ensuite les deux puces de monitoring au dos remplacées -> fréquence normale",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Puces donneuses elles-mêmes défectueuses"
+    ],
+    "tips": [
+      "Fuir les ateliers qui font du reflow"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "kXWbkr2lqCQ | Asus Strix 2080 (previously butchered, flux everywhere) | no power, ~0.25A | replaced a chip (\"steering chip\") on back; damaged trace repaired with trace repair kit; short on a pin -> inject -> diode glowing -> removed, compared with neighbour, replaced diode from donor (checked in diode mode); short gone but 0.2A, missing voltages; inject -> 3.3V sequence chip UP132Q glowing, sequence shorted -> removed -> ~20k; replaced from 2080 Ti Strix donor; 5V and 1.8 back, 1.8 resistance ~370 ohm low; later board drew amps and revealed dead driver MOSFET -> replaced (rare part); ~1A, memory, core, PEX present; posts; memory test passed. Later stuck at 300 MHz (low power mode) -> BIOS switch, DDU no change; replaced both power monitoring chips on back (donor chips also bad) -> clock normal. Tip: run away from shops that reflow"
+  },
+  {
+    "case_id": "NWR-028",
+    "video_id": "lyZFIBEY_1k",
+    "video_part": null,
+    "video_title": "Datacenter GPU V100 TESLA 32GB repair",
+    "video_url": "https://www.youtube.com/watch?v=lyZFIBEY_1k",
+    "upload_date": "20260725",
+    "duration_s": 1573,
+    "view_count": 61955,
+    "card_model": "Nvidia Tesla V100 32 Go (HBM2)",
+    "card_family": "Datacenter / mining (Volta)",
+    "reported_symptom": "Connecteur d'alimentation manquant/retiré après manipulation précédente",
+    "diagnosis_steps": [
+      "Identification du connecteur 8 broches type EPS/CPU en repérant la rangée de masse au multimètre",
+      "Piste de la broche sense vers le shunt cassée",
+      "Non détectée tant que branchée directement et 4G decoding activé ; erreur 10 jusqu'à désactivation du CSM"
+    ],
+    "tools_used": [
+      "multimètre",
+      "soudure basse température",
+      "préchauffeur",
+      "fil de pontage",
+      "résine/masque UV"
+    ],
+    "key_measurements": [
+      "~1,8 A",
+      "Mémoire 1,37 V, 5, 12, 1,8, PEX 1 V"
+    ],
+    "root_cause": "Connecteur d'alimentation absent et piste sense cassée",
+    "fix": "Fils soudés directement dans les trous ; piste sense réparée par fil ; résine UV pour fixer et isoler ; réglages BIOS 4G decoding / CSM",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Fer à 500 °C : préférer le préchauffage"
+    ],
+    "tips": [
+      "Une carte peut ne pas être détectée à cause d'un réglage BIOS (CSM, 4G decoding)"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "lyZFIBEY_1k | Nvidia Tesla V100 32GB (HBM2) | power connector missing/removed after previous tampering | identified CPU-type (EPS) 8-pin by locating ground row with multimeter; low-melt solder to clean holes; broken sense-pin trace to shunt -> jumper wire; no replacement connector available -> soldered wires directly into holes (preheat board rather than 500C iron); UV resin/mask to secure and insulate from backplate; no shorts; powered ~1.8A, voltages present (memory 1.37, 5, 12, 1.8, PEX 1V); not detected until plugged directly and enabled 4G decoding in BIOS; error code 10 until CSM disabled / UEFI Windows; detected 32GB, LuxMark load OK"
+  },
+  {
+    "case_id": "NWR-029",
+    "video_id": "m8LOHRg81F0",
+    "video_part": null,
+    "video_title": "5090 astral, killed by EXTREME OVERCLOCKING ?",
+    "video_url": "https://www.youtube.com/watch?v=m8LOHRg81F0",
+    "upload_date": "20261107",
+    "duration_s": 835,
+    "view_count": 88444,
+    "card_model": "RTX 5090 Astral (titre) ; la transcription dit Asrock",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Tuée par overclocking extrême selon le client ; shunt mods, fils, époxy",
+    "diagnosis_steps": [
+      "Mods retirés pour tester en stock",
+      "Pas de court-circuit ; caméra thermique saine, ~5-6 A",
+      "Ne poste pas ; test mémoire erreur A0",
+      "Reball de la puce A0, erreur persiste sur le même canal -> reball du cœur, pad arraché trouvé dans un coin"
+    ],
+    "tools_used": [
+      "test mémoire",
+      "station de reballing",
+      "caméra thermique",
+      "boardview"
+    ],
+    "key_measurements": [
+      "~5-6 A"
+    ],
+    "root_cause": "Pad arraché dans un coin sous le cœur",
+    "fix": "Reball du cœur ; poste après avoir rebranché les câbles (oxydation après cycle thermique) ; Heaven OK ; diode de protection surchauffe manquante sous l'époxy remplacée depuis un donneur",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Oxydation des contacts après chauffe"
+    ],
+    "tips": [
+      "Si l'erreur reste sur le même canal après reball de la puce mémoire, regarder sous le cœur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "m8LOHRg81F0 | 5090 (transcript says Asrock; title says Astral) | overclocked to death (customer); shunt mods, wires, epoxy | removed mods to test stock; no shorts; thermal camera healthy, ~5-6A; does not post; memory test error on A0; something under chip -> reballed memory chip A0, error persisted on same channel -> reballed core, found ripped pad in corner; posted after reseating cables (oxidation after heat cycle); light load Heaven OK, clocks high. Later: missing diode (over-temp protection) under epoxy -> identified via board view, replaced from donor"
+  },
+  {
+    "case_id": "NWR-030",
+    "video_id": "oR_U9jW2c54",
+    "video_part": null,
+    "video_title": "EVGA 3090 repair under warranty. What failed this time ?",
+    "video_url": "https://www.youtube.com/watch?v=oR_U9jW2c54",
+    "upload_date": "20260827",
+    "duration_s": 1782,
+    "view_count": 89840,
+    "card_model": "EVGA RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Retour sous garantie ; perd l'alimentation par intermittence ; le 1,8 V se perdait",
+    "diagnosis_steps": [
+      "Zone 5 V qui chauffe -> perte du 5 V",
+      "Tapoter la bobine -> perte de tension",
+      "Bobine remplacée ; perd encore l'alimentation sous charge/à chaud",
+      "Buck converter 5 V remplacé ; plus tard sortie 5 V seulement 2,5 V, pas de power good",
+      "VIN 12 V et résistances du diviseur de feedback vérifiés (dessoudées pour mesurer : 40k, ~14-16k) OK"
+    ],
+    "tools_used": [
+      "multimètre",
+      "air chaud",
+      "fer"
+    ],
+    "key_measurements": [
+      "Sortie 5 V à 2,5 V",
+      "Diviseur 40k et ~14-16k"
+    ],
+    "root_cause": "Bobine défaillante puis buck converter 5 V défectueux",
+    "fix": "Bobine remplacée ; buck converter remplacé par un neuf (chaleur douce) ; sortie 5 V",
+    "outcome": "partial",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Buck converter sensible à la chaleur"
+    ],
+    "tips": [
+      "Dessouder les résistances pour les mesurer hors circuit"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "oR_U9jW2c54 | EVGA 3090 | warranty return; previously rust repair + core reball, 1.8V kept getting lost | intermittent: loses power; warming 5V area -> loses 5V; tapping coil -> lost voltage; replaced coil from EVGA donor; still loses power under load/when board warms; replaced 5V buck converter; later 5V output only 2.5V, no power good; checked VIN 12V, feedback divider resistors (desoldered to measure: 40k, ~14-16k) OK -> buck converter faulty; replaced with brand-new buck (gentle heat, heat-sensitive); output 5V. Final long-run result not stated. Hardware Info per-chip memory temps used; backplate arch -> bulge pads"
+  },
+  {
+    "case_id": "NWR-031",
+    "video_id": "oZlkXi1oAD8",
+    "video_part": null,
+    "video_title": "OEM RTX 4080 Super with a factory defect",
+    "video_url": "https://www.youtube.com/watch?v=oZlkXi1oAD8",
+    "upload_date": "20261125",
+    "duration_s": 1897,
+    "view_count": 40745,
+    "card_model": "RTX 4080 Super OEM (Dell/HP)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Ne s'allume pas (pic puis rien)",
+    "diagnosis_steps": [
+      "Était en waterblock -> inspecter les trous de fixation",
+      "Dos : condensateur de filtrage cassé (pas en court-circuit, reposé)",
+      "Bosse dans le PCB près de la puce de monitoring US5650Q",
+      "Résistances 12 V Mohms, 5 V 2,7, cœur 0,3 ohm OK",
+      "5 V, 1,2, 1,8 présents, pas de cœur",
+      "Caméra thermique : point qui brille dans la fissure",
+      "Creusé couche par couche avec captures, pistes internes brûlées",
+      "Driver-on tiré à la masse ; chaîne d'enable suivie ; injection 1,3 V sur l'enable",
+      "Piste cassée en surface par un condensateur arraché"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre",
+      "caméra thermique",
+      "meulage",
+      "fil 0,02 mm",
+      "masque",
+      "injection de tension"
+    ],
+    "key_measurements": [
+      "12 V Mohms",
+      "5 V 2,7",
+      "Cœur 0,3 ohm",
+      "Injection 1,3 V -> ~1 A"
+    ],
+    "root_cause": "Pistes internes brûlées (défaut d'usine selon lui) et piste de surface cassée",
+    "fix": "Réparation des pistes internes au fil 0,02 mm + masque ; pontage ; réparation de la piste/pad de surface ; PEX revient",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Creuser le PCB peut couper d'autres pistes"
+    ],
+    "tips": [
+      "Inspecter les trous de fixation sur les cartes qui ont eu un waterblock"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "oZlkXi1oAD8 | OEM RTX 4080 Super (Dell/HP) | does not power on (spike then nothing) | was in waterblock -> inspect mounting holes; back: busted filtering cap (not short, reattached); bump in PCB near power monitoring chip US5650Q; resistances 12V Mohm, 5V 2.7, core 0.3 ohm OK; 5V, 1.2, 1.8 present, no core; thermal camera: spot glowing in crack; dug into PCB layer by layer with screenshots, found burnt inner traces; repaired with 0.02mm wire, mask; still no core, driver-on pulled low; traced enable chain; injected 1.3V into enable pin -> board pulled ~1A, ran jumper; still no PEX; found trace broken on top surface by knocked capacitor -> pad/trace repair; PEX back; posts. Called it factory defect (trace too thin)"
+  },
+  {
+    "case_id": "NWR-032",
+    "video_id": "v5r8ZbcRgK8",
+    "video_part": null,
+    "video_title": "Lets fix RTX A2000 and try for gaming",
+    "video_url": "https://www.youtube.com/watch?v=v5r8ZbcRgK8",
+    "upload_date": "20260329",
+    "duration_s": 243,
+    "view_count": 16515,
+    "card_model": "Nvidia RTX A2000",
+    "card_family": "RTX pro (Ampere)",
+    "reported_symptom": "Non détectée",
+    "diagnosis_steps": [
+      "Résistances rien d'anormal au début ; 0,07 A (ventilateur seulement)",
+      "PEX ~7 ohms, 1,8 ~1k, 5 V ~10k, mémoire ~50, cœur en court-circuit franc",
+      "5 V et 1,8 présents, cœur 0, six bips",
+      "Vue en angle au microscope du contrôleur multiphase au dos révèle une diode manquante (3,3 sur un pad)"
+    ],
+    "tools_used": [
+      "multimètre",
+      "microscope (vue en angle)",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "0,07 A",
+      "Cœur en court-circuit franc",
+      "PEX ~7 ohms"
+    ],
+    "root_cause": "Diode manquante près du contrôleur multiphase",
+    "fix": "Diode remplacée depuis un donneur ; cœur, mémoire, PEX présents",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Regarder les composants sous un angle pour voir une pièce manquante"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "v5r8ZbcRgK8 | RTX A2000 | not detected | resistance measurements nothing abnormal initially; 0.07A (fan only); PEX ~7 ohm, 1.8 ~1k, 5V ~10k, memory ~50, core dead short; 5V and 1.8 present, core 0, six beeps; angled microscope view of multiphase controller on back revealed missing diode (3.3 on one pad); replaced diode from donor; core, memory, PEX present; memory test; ~90 FPS 1080p gaming"
+  },
+  {
+    "case_id": "NWR-033",
+    "video_id": "QoWOYNPwqwE",
+    "video_part": null,
+    "video_title": "Nvidia RTX 4090 killed by energy drink",
+    "video_url": "https://www.youtube.com/watch?v=QoWOYNPwqwE",
+    "upload_date": "20260323",
+    "duration_s": 459,
+    "view_count": 25754,
+    "card_model": "MSI RTX 4090",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Tuée par une boisson énergisante (liquide renversé)",
+    "diagnosis_steps": [
+      "Courts-circuits sur 12 V et 5 V principal",
+      "Caméra thermique -> driver MOSFET mémoire en court-circuit",
+      "5 V toujours en court -> caméra au dos : composants abîmés, trou brûlé -> creusé",
+      "12 V toujours en court -> autre MOSFET remplacé ; point chaud = condensateur retiré",
+      "Doigts PCIe rongés par la corrosion",
+      "12 V encore 6 ohms -> via en court-circuit",
+      "Pas d'alimentation, pas de 5 V : le buck 5 V n'a pas de 12 V en entrée ; bobine (depuis le slot) grillée servant de fusible"
+    ],
+    "tools_used": [
+      "caméra thermique",
+      "multimètre",
+      "microscope",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "12 V à 6 ohms (encore en court)"
+    ],
+    "root_cause": "Liquide : corrosion et courts-circuits multiples (MOSFET, condensateur, via, bobine)",
+    "fix": "Remplacement des MOSFET, condensateur, composants abîmés ; cratère rebouché ; doigts PCIe restaurés et redorés ; via réparé ; bobine et autre driver MOSFET remplacés",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Corrosion : dégâts cachés dans les couches internes"
+    ],
+    "tips": [
+      "Après chaque réparation, revérifier les courts-circuits : il peut y en avoir plusieurs"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "QoWOYNPwqwE | MSI RTX 4090 | killed by energy drink (liquid spill) | shorts on 12V and main 5V; thermal camera -> shorted memory driver MOSFET replaced; 5V still short -> thermal camera back: damaged components, one burned hole -> excavated, 5V short gone; 12V still short -> another MOSFET replaced; hotspot = capacitor removed -> resistance normal; replaced damaged components, patched crater; PCIe gold fingers traces eaten by corrosion -> restored connections, re-gold-plated fingers; 12V still 6 ohm -> dug further, via causing short -> short gone; no power, no 5V: 5V buck converter has no 12V on input leg; coil (from slot) blown acting as fuse -> replaced; another blown driver MOSFET replaced; posts"
+  },
+  {
+    "case_id": "NWR-034",
+    "video_id": "-2x0fYSSmbc",
+    "video_part": null,
+    "video_title": "You wont believe how easy it was to fix this broken Gigabyte 5090",
+    "video_url": "https://www.youtube.com/watch?v=-2x0fYSSmbc",
+    "upload_date": "20260407",
+    "duration_s": 584,
+    "view_count": 38000,
+    "card_model": "Gigabyte RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Dommage physique (chute ?) ; refroidisseur cassé, backplate tordue, RMA refusée",
+    "diagnosis_steps": [
+      "Mémoire en court-circuit franc (<1 ohm, devrait être 4-5)",
+      "PEX 27-31",
+      "Sous tension 2 A, caméra thermique : puce mémoire qui brille"
+    ],
+    "tools_used": [
+      "multimètre",
+      "caméra thermique",
+      "kérosène",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "Mémoire <1 ohm (normal 4-5)",
+      "PEX 27-31",
+      "2 A"
+    ],
+    "root_cause": "Puce mémoire en court-circuit",
+    "fix": "Mastic nettoyé au kérosène ; puce mémoire qui brillait remplacée ; une autre puce cassée en deux ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Kérosène inflammable"
+    ],
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "-2x0fYSSmbc | Gigabyte 5090 | physical damage (dropped?), cooler bust, backplate bent, RMA denied | memory dead short (<1 ohm, should be 4-5); PEX 27-31; powered 2A, thermal camera: memory chip glowing; cleaned putty with kerosene bath; replaced glowing memory chip; another chip cracked in half; memory resistance good; thermal camera OK; posted with single memory chip replacement; donor boards not needed (donor baked)"
+  },
+  {
+    "case_id": "NWR-035",
+    "video_id": "cHOFRilFcSM",
+    "video_part": null,
+    "video_title": "Gigabyte 5090 NO SIGN OF LIFE repair",
+    "video_url": "https://www.youtube.com/watch?v=cHOFRilFcSM",
+    "upload_date": "20260602",
+    "duration_s": 536,
+    "view_count": 39399,
+    "card_model": "Gigabyte RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Aucun signe de vie (atelier précédent)",
+    "diagnosis_steps": [
+      "Résistances mémoire/1,8/PEX OK, MSVDD/NVVDD ~0,5/0,15 ohm pas de court",
+      "Aucun courant ; 12 V entre mais ne sort pas",
+      "Fusible d'apparence OK mais intermittent : toucher/ponter le fusible -> alimentation"
+    ],
+    "tools_used": [
+      "multimètre",
+      "test mémoire",
+      "station de reballing"
+    ],
+    "key_measurements": [
+      "MSVDD/NVVDD ~0,5/0,15 ohm"
+    ],
+    "root_cause": "Fusible fissuré à l'intérieur (flexion/choc) ; puis puce mémoire A1",
+    "fix": "Fusible remplacé ; erreur mémoire A1 -> puce A1 rebillée",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Un fusible peut être fissuré sans paraître grillé : le ponter pour tester"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "cHOFRilFcSM | Gigabyte 5090 | no sign of life (previous shop) | resistances memory/1.8/PEX OK, MSVDD/NVVDD ~0.5/0.15 ohm no short; no amps; 12V in but not out; fuse looked OK but intermittent: touching/shorting fuse -> power; fuse cracked inside (board flex/impact) -> replaced fuse; power but six beeps, no post; memory test error A1; reballed memory chip A1; posts"
+  },
+  {
+    "case_id": "NWR-036",
+    "video_id": "Sv6uuTFfm6I",
+    "video_part": null,
+    "video_title": "MSI RTX 4090 repair (crashing)",
+    "video_url": "https://www.youtube.com/watch?v=Sv6uuTFfm6I",
+    "upload_date": "20260422",
+    "duration_s": 655,
+    "view_count": 24618,
+    "card_model": "MSI RTX 4090 Gaming Trio",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Plante dans certaines conditions (~45 % TDP) ; sur le banc ne poste pas",
+    "diagnosis_steps": [
+      "2,2 A",
+      "Test mémoire passe la première fois, erreur A1 au deuxième passage",
+      "Vis manquantes"
+    ],
+    "tools_used": [
+      "test mémoire",
+      "station de reballing"
+    ],
+    "key_measurements": [
+      "2,2 A"
+    ],
+    "root_cause": "Problème mémoire A1 (puce de coin)",
+    "fix": "Reball (cœur, déduit de A1 en coin)",
+    "outcome": "unknown",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Relancer le test mémoire plusieurs fois : une erreur peut n'apparaître qu'au second passage"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "Sv6uuTFfm6I | MSI RTX 4090 Gaming Trio | customer: crashing under certain conditions (~45% TDP); on bench did not post | 2.2A; memory test first passed, second run error A1; missing screws; reballed (core, inferred from A1 corner); resistances after reball OK. Outcome not explicitly stated"
+  },
+  {
+    "case_id": "NWR-037",
+    "video_id": "L6w8SIss8H0",
+    "video_part": null,
+    "video_title": "Repairing \"WORKING\" Gigabyte 4060",
+    "video_url": "https://www.youtube.com/watch?v=L6w8SIss8H0",
+    "upload_date": "20260420",
+    "duration_s": 642,
+    "view_count": 33634,
+    "card_model": "Gigabyte RTX 4060 (sans backplate)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Signalée sans image / ne poste pas",
+    "diagnosis_steps": [
+      "Inspecter le dos pour composants arrachés (pas de backplate) ; résistance rayée",
+      "Pas de court-circuit (12 V, 3,3, mémoire, fusibles, 5 V)",
+      "0,7 A",
+      "Poste et fonctionne sous FurMark ; TDP 0 car pas de monitoring d'alimentation",
+      "Pads manquants sur la mémoire ; corrosion sous les billes d'une puce mémoire"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre",
+      "FurMark"
+    ],
+    "key_measurements": [
+      "0,7 A"
+    ],
+    "root_cause": "Aucune panne électrique ; pads manquants et corrosion sous une puce mémoire",
+    "fix": "Pads remplacés ; puce mémoire rebillée par précaution",
+    "outcome": "no_fault_found",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Corrosion sous les billes"
+    ],
+    "tips": [
+      "Sans backplate, inspecter le dos de la carte"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "L6w8SIss8H0 | Gigabyte 4060 (no backplate) | reported no video / does not post | inspect back for knocked-off components (no backplate); scratched/shaved resistor; resistances 12V, 3.3, memory, fuses, 5V no shorts; 0.7A; posts and works in FurMark; TDP reports 0 because card has no power monitoring; missing pads on memory -> replaced; corrosion under balls of one memory chip -> reballed preventively"
+  },
+  {
+    "case_id": "NWR-038",
+    "video_id": "a_0s5TYqsgk",
+    "video_part": null,
+    "video_title": "How your motherboard can damage 7900xtx graphics card",
+    "video_url": "https://www.youtube.com/watch?v=a_0s5TYqsgk",
+    "upload_date": "20260606",
+    "duration_s": 750,
+    "view_count": 55336,
+    "card_model": "AMD RX 7900 XTX",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Non détectée",
+    "diagnosis_steps": [
+      "Le dissipateur du slot NVMe de la carte mère, juste au-dessus du slot PCIe x16, se coince sous le capot arrière et pousse un transistor (U-gate) au dos"
+    ],
+    "tools_used": [
+      "microscope",
+      "fer",
+      "fil de pontage",
+      "résine UV"
+    ],
+    "key_measurements": null,
+    "root_cause": "U-gate au dos arraché par le dissipateur NVMe de la carte mère",
+    "fix": "U-gate remplacé, pad arraché ponté par un fil ; condensateur entaillé reflué ; rampe de résine UV devant le transistor pour dévier le dissipateur",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Insertion dans la carte mère peut arracher des composants au dos"
+    ],
+    "tips": [
+      "Même panne vue deux fois sur la carte d'un autre client"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "a_0s5TYqsgk | AMD 7900 XTX | not detected | motherboard NVMe slot heatsink directly above PCIe x16 slot wedges under back cover and pushes off a transistor (U-gate) on back; busted U-gate replaced, one ripped pad -> jumper wire; nicked capacitor reflowed; added UV resin ramp in front of transistor to deflect heatsink; posts. Same failure seen twice on another customer's card"
+  },
+  {
+    "case_id": "NWR-039",
+    "video_id": "xtOweXVaHQc",
+    "video_part": null,
+    "video_title": "Rare find. Asrock 7900 xtx hidden defect from factory",
+    "video_url": "https://www.youtube.com/watch?v=xtOweXVaHQc",
+    "upload_date": "20260530",
+    "duration_s": 740,
+    "view_count": 31053,
+    "card_model": "ASRock RX 7900 XTX",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Défaut d'usine caché (symptôme non clairement indiqué)",
+    "diagnosis_steps": [
+      "Driver MOSFET (MPS MP87997) partiellement soulevé",
+      "Dessous : résistance/condensateur debout, non soudé d'usine"
+    ],
+    "tools_used": [
+      "microscope",
+      "oscilloscope",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "1,2 A",
+      "GFX absent (normal avant démarrage)"
+    ],
+    "root_cause": "Composant non soudé d'usine sous le driver MOSFET",
+    "fix": "Driver MOSFET remplacé ; driver MOSFET fonctionne à l'oscilloscope ; image, charge légère sans artefacts",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "xtOweXVaHQc | Asrock 7900 XTX | hidden factory defect (symptom not clearly stated) | driver MOSFET (MPS MP87997) partially lifted; underneath a resistor/capacitor standing on end, not soldered from factory; replaced driver MOSFET; 1.2A; memory, VDDCI present, no GFX (normal until boot); oscilloscope: driver MOSFET working; image; light load no artifacts"
+  },
+  {
+    "case_id": "NWR-040",
+    "video_id": "1alAiTouG_Y",
+    "video_part": 1,
+    "video_title": "Another AMD 7900xtx died. Why you should stick to Nvidia ?",
+    "video_url": "https://www.youtube.com/watch?v=1alAiTouG_Y",
+    "upload_date": "20260603",
+    "duration_s": 684,
+    "view_count": 40339,
+    "card_model": "XFX RX 7900 XTX",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Seulement 0,8 A",
+    "diagnosis_steps": [
+      "Problème 12 V 360 ohms",
+      "Courts-circuits francs sur les rails 0,75, 1,8, 1,3 (reliés au cœur)",
+      "Injection 1 V (0,5 A) + caméra thermique : coin du cœur qui s'allume",
+      "Court 1,8 au buck converter, court 1,3 à l'intérieur du cœur"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension",
+      "caméra thermique"
+    ],
+    "key_measurements": [
+      "0,8 A",
+      "Courts-circuits 0,75 / 1,8 / 1,3 V"
+    ],
+    "root_cause": "Cœur mort",
+    "fix": "Aucune (irréparable)",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "1alAiTouG_Y#1 | XFX 7900 XTX | only 0.8A | 12V 360 ohm problem; dead shorts on 0.75, 1.8, 1.3 rails (connected to core); inject 1V (0.5A) + thermal: corner of GPU core lights up; 1.8 short at buck converter, 1.3 short inside core -> dead core, no fix"
+  },
+  {
+    "case_id": "NWR-041",
+    "video_id": "1alAiTouG_Y",
+    "video_part": 2,
+    "video_title": "Another AMD 7900xtx died. Why you should stick to Nvidia ?",
+    "video_url": "https://www.youtube.com/watch?v=1alAiTouG_Y",
+    "upload_date": "20260603",
+    "duration_s": 684,
+    "view_count": 40339,
+    "card_model": "ASRock RX 7900 XTX",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Pas d'alimentation/rien à l'écran ; détectée, pas d'image",
+    "diagnosis_steps": [
+      "Test mémoire : erreurs F0 (près du crochet PCIe, zone de flexion)",
+      "Puce déjà remplacée par le RMA (sans plomb)",
+      "Puce retirée, pas de pads arrachés"
+    ],
+    "tools_used": [
+      "test mémoire",
+      "station de reballing",
+      "soudure au plomb"
+    ],
+    "key_measurements": null,
+    "root_cause": "Puce mémoire F0 défaillante (zone de flexion)",
+    "fix": "Reball avec soudure au plomb, reflow des puces voisines",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Flexion/sag de la carte"
+    ],
+    "tips": [
+      "Soutenir la carte contre l'affaissement ; ne pas overclocker AMD"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "1alAiTouG_Y#2 | ASRock 7900 XTX | no power/nothing on screen; detected, no image | memory test errors on F0 (near PCIe hook, flex area); chip previously replaced by RMA (lead-free); removed chip, no ripped pads; reballed with leaded solder, reflowed neighbour chips; posts. Tip: support GPU against sag; don't overclock AMD"
+  },
+  {
+    "case_id": "NWR-042",
+    "video_id": "lzKnpMOzWAY",
+    "video_part": null,
+    "video_title": "Common problem with Asus STRIX 3090 (screw of death)",
+    "video_url": "https://www.youtube.com/watch?v=lzKnpMOzWAY",
+    "upload_date": "20260426",
+    "duration_s": 884,
+    "view_count": 39618,
+    "card_model": "Asus ROG Strix RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "« Screw of death » : vis trop longue enfoncée dans les couches du PCB après changement de pads",
+    "diagnosis_steps": [
+      "Court-circuit 12 V, driver MOSFET gonflé/brûlé",
+      "Remplacé, pistes réparées ; toujours en court",
+      "Caméra thermique signature faible (~3 A) -> deuxième driver MOSFET (bille de soudure de claquage sur le côté)",
+      "Sous tension avec caméra -> d'autres driver MOSFET semblent défaillants",
+      "Contrôleur remplacé (monté tourné de 90° une fois)",
+      "Broche PWM en court-circuit ; résistance soulevée pour isoler contrôleur ou MOSFET -> court côté MOSFET"
+    ],
+    "tools_used": [
+      "multimètre",
+      "caméra thermique",
+      "air chaud",
+      "microscope"
+    ],
+    "key_measurements": [
+      "Court-circuit 12 V",
+      "~3 A en injection"
+    ],
+    "root_cause": "Vis trop longue ayant percé le PCB : 3 driver MOSFET et le contrôleur de phases détruits",
+    "fix": "Remplacement des driver MOSFET et du contrôleur de phases ; cœur survécu",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Vis trop longues ; pas de fusibles 12 V sur Asus"
+    ],
+    "tips": [
+      "Soulever une résistance pour savoir si le court vient du contrôleur ou du MOSFET"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "lzKnpMOzWAY | Asus Strix 3090 | screw of death: too-long screw drilled into PCB layers after pad replacement | short on 12V, driver MOSFET bulged/burned; replaced driver MOSFET, fixed traces; still short; thermal camera faint signature (~3A) -> second driver MOSFET (visible blowout solder ball on side); short gone; powered with thermal camera -> more driver MOSFETs acting failed; replaced controller (rotated 90 wrongly once); PWM pin shorted; lifted resistor to isolate controller vs MOSFET -> short on MOSFET side; replaced faulty driver MOSFET; thermal camera phases; posts. Killed 3 driver MOSFETs + phase controller, core survived. No 12V fuses on Asus"
+  },
+  {
+    "case_id": "NWR-043",
+    "video_id": "eXlVnZHgVgU",
+    "video_part": null,
+    "video_title": "Another graphics card failed due to missing temperature data",
+    "video_url": "https://www.youtube.com/watch?v=eXlVnZHgVgU",
+    "upload_date": "20260416",
+    "duration_s": 813,
+    "view_count": 25282,
+    "card_model": "Gigabyte (modèle non précisé ; RMA refusée pour dommage de coin)",
+    "card_family": null,
+    "reported_symptom": "Poste mais sous FurMark ventilateurs à fond, extinction à pleine charge",
+    "diagnosis_steps": [
+      "Carte très voilée/tordue (affaissement, non soutenue)",
+      "Pâte à moitié sèche sur le cœur",
+      "Pas de température hotspot rapportée -> surchauffe du hotspot invisible alors que le cœur semble OK"
+    ],
+    "tools_used": [
+      "FurMark",
+      "règle/planéité",
+      "pâte thermique"
+    ],
+    "key_measurements": [
+      "FurMark 1080p ~100 % TDP, ventilateurs ~32 %"
+    ],
+    "root_cause": "Carte voilée et pâte sèche ; surchauffe du hotspot",
+    "fix": "Carte remise à plat, pâte remplacée ; plus de plantage",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Surchauffe"
+    ],
+    "tips": [
+      "Surveiller la température hotspot, pas seulement celle du cœur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "eXlVnZHgVgU | Gigabyte (model not stated; RMA denied for corner damage) | posts but under FurMark fans go max, blackout at full load | board extremely warped/bent (sag, unsupported); half-dry paste on core; no hotspot temperature reported -> hotspot overheating unnoticed while core temp OK; flattened board, replaced paste; FurMark 1080p ~100% TDP, fans ~32%, no crash"
+  },
+  {
+    "case_id": "NWR-044",
+    "video_id": "uAxUqMkU9fk",
+    "video_part": null,
+    "video_title": "MSI 5090 SUPRIM repair. does MSI make good 5090 ?",
+    "video_url": "https://www.youtube.com/watch?v=uAxUqMkU9fk",
+    "upload_date": "20260617",
+    "duration_s": 836,
+    "view_count": 48295,
+    "card_model": "MSI RTX 5090 SUPRIM",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Ventilateurs tournent mais seulement ~1 A",
+    "diagnosis_steps": [
+      "Résistances : mémoire 4 ohms, 1,2, PEX, 12, 5, 3,3 OK",
+      "5 V, 1,8, 1,2 présents ; PEX, mémoire, MSVDD, NVVDD absents",
+      "Inspection : résistance à moitié cassée près du DisplayPort au dos (pads cassés), lit encore 1k"
+    ],
+    "tools_used": [
+      "multimètre",
+      "microscope",
+      "fer"
+    ],
+    "key_measurements": [
+      "~1 A",
+      "Mémoire 4 ohms",
+      "Résistance lit 1k"
+    ],
+    "root_cause": "Résistance à moitié cassée au dos près du DisplayPort",
+    "fix": "Résistance remplacée ; cœur, MSVDD, mémoire, PEX reviennent",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "5090 sans cœur/mémoire/PEX mais autres rails présents -> vérifier cette résistance",
+      "Pas de fusibles sur les MSI série 50"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "uAxUqMkU9fk | MSI 5090 SUPRIM | fans spin but pulls only ~1A | resistances: memory 4 ohm, 1.2, PEX, 12, 5, 3.3 OK; 5V, 1.8, 1.2 present; no PEX, no memory, no MSVDD, no NVVDD; visual: half-broken resistor near display port on back (pads broken), still reads 1k; replaced resistor; core, MSVDD, memory, PEX back; posts. Tip: 5090 with no core/memory/PEX but other rails present -> check that resistor. No fuses on MSI 50 series"
+  },
+  {
+    "case_id": "NWR-045",
+    "video_id": "F0rjLXrDq68",
+    "video_part": 1,
+    "video_title": "What you get by sending RTX 4090 to the wrong place or repair",
+    "video_url": "https://www.youtube.com/watch?v=F0rjLXrDq68",
+    "upload_date": "20260520",
+    "duration_s": 773,
+    "view_count": 66485,
+    "card_model": "RTX 4090 (passée par un autre atelier)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Plante à l'initialisation des pilotes ; cœur à 100 °C même pendant le test mémoire",
+    "diagnosis_steps": [
+      "Pads épais empilés, pads manquants (pads déplacés du dos vers l'avant) -> flexion de la carte"
+    ],
+    "tools_used": [
+      "pads thermiques",
+      "pâte thermique"
+    ],
+    "key_measurements": [
+      "Cœur 100 °C"
+    ],
+    "root_cause": "Pads mal remontés par un autre atelier",
+    "fix": "Pads (2 mm mémoire) et pâte (GD2) remplacés",
+    "outcome": "unknown",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Surchauffe 100 °C"
+    ],
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "F0rjLXrDq68#1 | 4090 (previously at another shop) | crashes when drivers initialize; overheating core 100C even on memory test | stacked thick pads, missing pads (pads moved from back to front) -> board flex; replaced pads (2mm memory) and paste (GD2). Final test result not explicitly stated"
+  },
+  {
+    "case_id": "NWR-046",
+    "video_id": "F0rjLXrDq68",
+    "video_part": 2,
+    "video_title": "What you get by sending RTX 4090 to the wrong place or repair",
+    "video_url": "https://www.youtube.com/watch?v=F0rjLXrDq68",
+    "upload_date": "20260520",
+    "duration_s": 773,
+    "view_count": 66485,
+    "card_model": "MSI RTX 4080",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Alimentation du PC a explosé, la carte ne marchait plus",
+    "diagnosis_steps": [
+      "12 V pas en court-circuit ; limite de courant ; ~1,5 A",
+      "Poste, fonctionne, fréquences/TDP/lignes de données bons"
+    ],
+    "tools_used": [
+      "multimètre",
+      "testeur de lignes de données"
+    ],
+    "key_measurements": [
+      "~1,5 A"
+    ],
+    "root_cause": "Aucune panne trouvée",
+    "fix": "Aucune",
+    "outcome": "no_fault_found",
+    "difficulty_1_5": 1,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "F0rjLXrDq68#2 | MSI 4080 | power supply exploded, GPU would not work | 12V not short; current limit; ~1.5A; posts, works, clocks/TDP/data lines good -> no fault found"
+  },
+  {
+    "case_id": "NWR-047",
+    "video_id": "KvsvqIGQaVA",
+    "video_part": null,
+    "video_title": "Early 4090 Founders edition have this weird problem",
+    "video_url": "https://www.youtube.com/watch?v=KvsvqIGQaVA",
+    "upload_date": "20260419",
+    "duration_s": 1003,
+    "view_count": 48431,
+    "card_model": "RTX 4090 Founders Edition (première révision)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Ne poste pas, non détectée",
+    "diagnosis_steps": [
+      "Pas de court-circuit (mémoire, PEX, 5, 12, 3,3 OK)",
+      "Broches du connecteur 12VHPWR pliées/enfoncées",
+      "~1,5 A (bas) ; 1,2, 1,8, 5, mémoire, cœur présents ; six bips",
+      "Caméra thermique : tous les étages fonctionnent ; PEX présent",
+      "Test mémoire : PCI device not found",
+      "Sortie du U-gate de détection PCIe OK ; testeur de lignes toutes LED ; signal de l'oscillateur flou",
+      "Reball du cœur : rien ; connecteur remplacé : rien",
+      "Continuité oscillateur-cœur vérifiée en soulevant une résistance/coupant une piste -> connecté",
+      "Caméra thermique : petite puce près du buck mémoire à 84 °C (seulement sur cette révision)"
+    ],
+    "tools_used": [
+      "multimètre",
+      "caméra thermique",
+      "test mémoire",
+      "testeur de lignes de données",
+      "station de reballing"
+    ],
+    "key_measurements": [
+      "~1,5 A",
+      "Petite puce à 84 °C",
+      "Après remplacement résistances de broches en kohms, 1,8 A"
+    ],
+    "root_cause": "Petite puce près du buck converter mémoire défectueuse",
+    "fix": "Puce remplacée depuis un donneur Gigabyte ; signal oscillateur bon",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Broches de connecteur pliées"
+    ],
+    "tips": [
+      "Une puce anormalement chaude à la caméra thermique peut être la coupable"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "KvsvqIGQaVA | RTX 4090 Founders Edition (early revision) | does not post | no shorts (memory, PEX, 5, 12, 3.3 OK); 12VHPWR connector pins bent/pushed out; ~1.5A (low); 1.2, 1.8, 5, memory, core present; six beeps; thermal camera all power stages operating; PEX present; memory test: PCI device not found; PCIe detection U-gate output OK; data line tester all LEDs; oscillator signal fuzzy; reballed core -> no help; replaced connector -> no help; checked oscillator-to-core continuity by lifting resistor/cutting trace -> connected; thermal camera: tiny chip next to memory buck converter at 84C (only on this revision, absent on donor 4090s); replaced chip from Gigabyte donor; pin resistances now kohm; 1.8A; oscillator signal good; posts"
+  },
+  {
+    "case_id": "NWR-048",
+    "video_id": "tklaBHjFcyw",
+    "video_part": null,
+    "video_title": "Almost every EVGA graphics card has this problem Part 2",
+    "video_url": "https://www.youtube.com/watch?v=tklaBHjFcyw",
+    "upload_date": "20261015",
+    "duration_s": 1129,
+    "view_count": 67490,
+    "card_model": "EVGA RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Voyant rouge",
+    "diagnosis_steps": [
+      "Fusible lit ~440k (grillé) contre une montée normale vers ~20k",
+      "Mémoire, 1,8, PEX OK",
+      "Fusible grillé, court-circuit après le fusible",
+      "Injection + caméra thermique -> driver MOSFET mort (AL00)",
+      "Court disparu mais résistance 12 V encore basse (~350-640 ohms contre plusieurs kohms)",
+      "Caméra thermique : puce de monitoring (PMIC) à l'avant qui chauffe ~30-39 °C ; lectures de broches en mode diode"
+    ],
+    "tools_used": [
+      "multimètre (mode diode)",
+      "injection de tension",
+      "caméra thermique",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "Fusible ~440k",
+      "12 V ~350-640 ohms",
+      "PMIC ~30-39 °C"
+    ],
+    "root_cause": "Driver MOSFET mort + fusible grillé ; PMIC dégradé",
+    "fix": "Driver MOSFET et fusible remplacés ; PMIC remplacé par précaution -> ne chauffe plus, résistance 12 V normalisée",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Puces fausses/d'occasion venues de Chine"
+    ],
+    "tips": [
+      "Presque toujours, quand un fusible grille, le PMIC est abîmé",
+      "Pré-étamer les puces neuves"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "tklaBHjFcyw | EVGA 3090 | red light (easy fix expected) | fuse reads ~440k (blown) vs normal climbing to ~20k; memory, 1.8, PEX OK; blown fuse, short after fuse; inject voltage + thermal camera -> dead driver MOSFET (AL00); replaced driver MOSFET (pre-tin new chips; warns about fake/used chips from China) and fuse; short gone but 12V resistance still low (~350-640 ohm vs several kohm); thermal camera: power monitoring chip (PMIC) on front glowing ~30-39C; diode mode pin readings; posts; replaced PMIC preventively -> no longer heats, 12V resistance normalized. Almost always when fuse blows, PMIC goes bad"
+  },
+  {
+    "case_id": "NWR-049",
+    "video_id": "PapmaDM8AII",
+    "video_part": null,
+    "video_title": "Can BAKING your graphics card fix it ?",
+    "video_url": "https://www.youtube.com/watch?v=PapmaDM8AII",
+    "upload_date": "20260615",
+    "duration_s": 1317,
+    "view_count": 55132,
+    "card_model": "RTX 4090",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Superposition ne se lance pas, test mémoire plante après ~3 itérations, FurMark gèle après quelques secondes, Windows ~5 FPS ; pas de surchauffe",
+    "diagnosis_steps": [
+      "Cœur déjà rebillé (a marché temporairement), mémoire refluée",
+      "Expérience : cœur retiré, cuit sur une plaque pour recoller la puce au substrat, rebillé, ressoudé"
+    ],
+    "tools_used": [
+      "benchmarks (Superposition, FurMark, Steel Nomad)",
+      "station de reballing",
+      "plaque chauffante"
+    ],
+    "key_measurements": null,
+    "root_cause": "Cœur mort (zone spécifique sollicitée par Steel Nomad)",
+    "fix": "Aucune : cuisson sans effet",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Cuisson/reflow : n'arrange pas les cœurs modernes"
+    ],
+    "tips": [
+      "Un reball qui marche puis retombe indique souvent un cœur mort"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "PapmaDM8AII | 4090 | Superposition won't run, memory test crashes after ~3 iterations, FurMark freezes after seconds, Windows ~5 FPS; no overheating | previously reballed core (worked temporarily), reflowed memory; experiment: removed core, baked on heater to re-attach die to substrate, reballed, resoldered; posts but Superposition/Steel Nomad still fail -> dead core, no fix. Lesson: baking/reflow doesn't fix modern cores"
+  },
+  {
+    "case_id": "NWR-050",
+    "video_id": "t0Nq_AwsiDc",
+    "video_part": null,
+    "video_title": "Zotac 3080Ti",
+    "video_url": "https://www.youtube.com/watch?v=t0Nq_AwsiDc",
+    "upload_date": "20260320",
+    "duration_s": 1293,
+    "view_count": 38553,
+    "card_model": "Zotac RTX 3080 Ti",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Quelque chose a brûlé/fumé",
+    "diagnosis_steps": [
+      "Pas de court-circuit (1,8, mémoire, PEX, 12 V, 3,3, 5 V)",
+      "Les deux connecteurs d'alimentation PCIe 8 broches fondus (câbles probablement mal enfoncés)",
+      "1,78 A ; PEX, mémoire, cœur, MSVDD, 1,8 présents ; poste"
+    ],
+    "tools_used": [
+      "multimètre",
+      "soudure basse température",
+      "tresse/pompe à dessouder"
+    ],
+    "key_measurements": [
+      "1,78 A"
+    ],
+    "root_cause": "Connecteurs d'alimentation fondus (mauvais branchement probable)",
+    "fix": "Remplacement des deux connecteurs (crochets plastiques cassés en les serrant ; respecter l'orientation/encoche, donneur Zotac) ; pads 2 mm remplacés",
+    "outcome": "fixed",
+    "difficulty_1_5": 2,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Connecteurs fondus : risque d'incendie ; Zotac série 30 sans fusibles 12 V sur les connecteurs"
+    ],
+    "tips": [
+      "Règle des pads mémoire : mémoire au niveau ou sous le hotspot (hotspot-cœur 10-15 °C sur Nvidia)",
+      "Backplate chaude après 5 min de FurMark = elle évacue bien la chaleur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "t0Nq_AwsiDc | Zotac 3080 Ti | something burned/smoked | no shorts (1.8, memory, PEX, 12V, 3.3, 5V); both 8-pin PCIe power connectors melted (cables probably not fully plugged); 1.78A; PEX, memory, core, MSVDD, 1.8 present; posts; replaced both connectors (low-melt solder, wick/desolder pump, squeeze plastic hooks; match connector orientation/notch, donor Zotac); replaced 2mm pads (memory temp rule). Notes: Zotac 30 series lacks 12V fuses on connectors; beeper-mode multimeter that detects pulled-low signals"
+  },
+  {
+    "case_id": "NWR-051",
+    "video_id": "EzqlYgpisPk",
+    "video_part": null,
+    "video_title": "What happens when capacitors go bad on an EVGA 3090 ?",
+    "video_url": "https://www.youtube.com/watch?v=EzqlYgpisPk",
+    "upload_date": "20260507",
+    "duration_s": 1310,
+    "view_count": 25773,
+    "card_model": "EVGA RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Tous les rails 12 V en court-circuit sauf celui du slot PCIe ; tous les fusibles grillés",
+    "diagnosis_steps": [
+      "Injection + caméra thermique, courant augmenté -> condensateurs en court-circuit qui brillent (plusieurs)",
+      "Condensateurs retirés un par un jusqu'à disparition des courts",
+      "Fusibles remplacés ; un autre condensateur en court retiré ; ~2,5 A ; poste",
+      "GPU-Z : capteurs d'alimentation incohérents (~400 W par broche, 200 % TDP) -> problème de gestion d'alimentation",
+      "Comparaison des tensions de broches des PMIC avant/arrière : une broche à 11,2 V contre 11,8-11,9"
+    ],
+    "tools_used": [
+      "injection de tension",
+      "caméra thermique",
+      "soudure basse température",
+      "pompe à dessouder Hakko",
+      "multimètre"
+    ],
+    "key_measurements": [
+      "~2,5 A",
+      "PMIC : 11,2 V contre 11,8-11,9 V"
+    ],
+    "root_cause": "Plusieurs condensateurs 12 V en court-circuit ; PMIC défectueux",
+    "fix": "Condensateurs en court retirés ; tous les condensateurs électrolytiques 12 V remplacés (16 V, 270 µF) ; fusibles remplacés ; PMIC remplacé ; TDP normal",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Condensateurs vieillis"
+    ],
+    "tips": [
+      "L'autre 3090 hybride du même client avait des artefacts = cœur mort"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "EzqlYgpisPk | EVGA 3090 | every 12V rail shorted except PCIe slot rail; all fuses blown | inject voltage + thermal camera, increased amps -> shorted capacitors glowing (several); removed shorted caps one by one until shorts gone; replaced fuses; another shorted cap removed; ~2.5A; posts; GPU-Z power sensors gibberish (~400W on pins, 200% TDP) -> power management problem; replaced all 12V electrolytic caps (16V, 270uF) using low-melt + Hakko desolder pump; compared PMIC pin voltages front/back: one pin 11.2V vs 11.8-11.9 -> PMIC bad -> replaced; readings normal; TDP normal. Same customer's other 3090 hybrid had artifacts = dead core"
+  },
+  {
+    "case_id": "NWR-052",
+    "video_id": "aKn7wkcGPhM",
+    "video_part": null,
+    "video_title": "AMD 7900xtx killed by motherboard ? AGAIN ?",
+    "video_url": "https://www.youtube.com/watch?v=aKn7wkcGPhM",
+    "upload_date": "20260523",
+    "duration_s": 1041,
+    "view_count": 38607,
+    "card_model": "Sapphire RX 7900 XTX",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Non détectée ; cassée une deuxième fois de la même façon après une réparation précédente",
+    "diagnosis_steps": [
+      "U-gate (transistor) au dos arraché lors de l'insertion dans la carte mère/le riser, quelque chose passe sous le capot arrière"
+    ],
+    "tools_used": [
+      "microscope",
+      "fer",
+      "fils de pontage",
+      "résine UV"
+    ],
+    "key_measurements": null,
+    "root_cause": "U-gate au dos arraché",
+    "fix": "U-gate remplacé ; pads arrachés pontés par fils (brûler le vernis du fil) ; résine UV transparente pour que l'objet glisse dessus",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Note : GDDR7 Samsung sur 5090 perd des pads VCC/masse plutôt que des pads de données"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "aKn7wkcGPhM | Sapphire 7900 XTX | no detect; broken a second time same way after previous repair | U-gate (transistor) on back ripped off when inserted into motherboard/riser, something gets under back cover; replaced U-gate; ripped pads -> jumper wires (burn coating off wire); clear UV resin over area so impacting object glides over; posts. Side note: Samsung GDDR7 on 5090 losing VCC/ground pads rather than data pads"
+  },
+  {
+    "case_id": "NWR-053",
+    "video_id": "GJCYav0RzOA",
+    "video_part": null,
+    "video_title": "Here is why it takes forever to repair 5090 founders edition",
+    "video_url": "https://www.youtube.com/watch?v=GJCYav0RzOA",
+    "upload_date": "20261201",
+    "duration_s": 2329,
+    "view_count": 82565,
+    "card_model": "RTX 5090 Founders Edition",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Pas d'alimentation, presque aucun courant ; métal liquide sur le cœur ; connecteur abîmé déjà remplacé sans effet",
+    "diagnosis_steps": [
+      "Pas de court-circuit (mémoire OK, cœur ~0,1 ohm)",
+      "5 V et 12 V présents, autres tensions absentes",
+      "Puce de séquence 3,3 V sans enable",
+      "Activation forcée des rails en injectant ~1,3 V sur les broches enable pour voir quels rails démarrent",
+      "Buck converter avec sortie mais sans power good"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension sur enable",
+      "air chaud",
+      "fer petite panne"
+    ],
+    "key_measurements": [
+      "Cœur ~0,1 ohm",
+      "Injection ~1,3 V sur enable"
+    ],
+    "root_cause": "Buck converter défectueux (sortie présente mais pas de power good)",
+    "fix": "Buck converter remplacé ; 1,2, séquence 3,3, mémoire, cœur reviennent",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Métal liquide ; design très serré, broches faciles à court-circuiter"
+    ],
+    "tips": [
+      "Forcer l'enable d'un rail pour tester s'il peut fonctionner"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "GJCYav0RzOA | RTX 5090 Founders Edition | no power, hardly any amps; liquid metal on core; damaged connector replaced earlier, problem persisted | no shorts (memory OK, core ~0.1 ohm); 5V and 12V present, missing other voltages; 3.3V sequence chip no enable; force-enabled rails by injecting ~1.3V into enable pins to see which rails wake; buck converter had output but no power good -> replaced buck converter; 1.2, 3.3 sequence, memory, core back; posts. Cramped design, no board view"
+  },
+  {
+    "case_id": "NWR-054",
+    "video_id": "erwFSfK6Ibk",
+    "video_part": null,
+    "video_title": "$10K RTX PRO 6000 Blackwell repair",
+    "video_url": "https://www.youtube.com/watch?v=erwFSfK6Ibk",
+    "upload_date": "20260618",
+    "duration_s": 2121,
+    "view_count": 132284,
+    "card_model": "Nvidia RTX PRO 6000 Blackwell (format FE)",
+    "card_family": "RTX PRO Blackwell (pro)",
+    "reported_symptom": "Dommage physique au connecteur ; pas d'affichage",
+    "diagnosis_steps": [
+      "Broche de l'adaptateur PCIe de travers, redressée",
+      "Détectée sous Linux/Windows mais disparaît du gestionnaire de périphériques après installation du pilote",
+      "Soupçon de dommage sous le cœur -> reball du cœur ; caméra thermique OK",
+      "Bobine arrachée trouvée au microscope",
+      "Toujours pas d'affichage -> connecteur de nappe d'affichage abîmé (traces d'usure du loquet)"
+    ],
+    "tools_used": [
+      "microscope",
+      "station de reballing",
+      "caméra thermique",
+      "testeur de lignes de données",
+      "test mémoire"
+    ],
+    "key_measurements": null,
+    "root_cause": "Bobine arrachée et probablement dommage sous le cœur ; nappe/adaptateur d'affichage abîmé",
+    "fix": "Reball du cœur ; bobine remplacée depuis un donneur ; adaptateur d'affichage/refroidisseur du donneur monté ; test mémoire sans erreur",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Design FE peu réparable"
+    ],
+    "tips": [
+      "FE 3090 : mémoire Micron sensible à la chaleur peut se mettre en court après un reball du cœur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "erwFSfK6Ibk | RTX PRO 6000 Blackwell (FE-like) | physical damage to connector (customer); no display | PCIe adapter pin crooked, straightened; detected in Linux/Windows but disappears from device manager after driver install; suspected damage under core -> reballed core; thermal camera OK; knocked-off coil found under microscope -> replaced from donor; detected, GPU-Z sensors, light Heaven OK; memory test no errors; still no display -> display ribbon connector damaged (latch wear marks) -> swapped display adapter/cooler from donor. FE 3090 note: heat-sensitive Micron memory can short after core reball"
+  },
+  {
+    "case_id": "NWR-055",
+    "video_id": "PIt_02rTgx0",
+    "video_part": null,
+    "video_title": "Another RTX 6000 PRO killed by waterblock",
+    "video_url": "https://www.youtube.com/watch?v=PIt_02rTgx0",
+    "upload_date": "20261006",
+    "duration_s": 2604,
+    "view_count": 180649,
+    "card_model": "Nvidia RTX PRO 6000 Blackwell",
+    "card_family": "RTX PRO Blackwell (pro)",
+    "reported_symptom": "Tuée par un waterblock ; pas d'alimentation",
+    "diagnosis_steps": [
+      "Inspection visuelle bords/trous de fixation/bobines",
+      "Seul le 5 V (avec power good) ; buck 1,2 sans enable ; enable du buck 1,8 tiré à la masse",
+      "Adaptateur d'alimentation Nvidia ne tirant pas la broche sense à la masse -> adaptateur aftermarket -> s'allume (3-5 A)",
+      "Ne poste pas ; détectée ; MODS boot reported failure, erreur 43 can't read BIOS",
+      "Puce BIOS retirée/reflashée, sans changement ; reball du cœur",
+      "Ensuite plus d'alimentation : rail 1,8 V en court-circuit (apparu après reball)",
+      "Injection 1 V puis 1,8 V + caméra thermique -> condensateur suspecté, retiré, toujours en court ; reball d'une puce mémoire lève le court",
+      "MODS 'PEX device manager not initialized' (vu sur 5080 = BIOS ou reball) ; BIOS d'origine remis, sans changement"
+    ],
+    "tools_used": [
+      "multimètre",
+      "boardview",
+      "caméra thermique",
+      "injection de tension",
+      "programmateur BIOS",
+      "station de reballing",
+      "MODS"
+    ],
+    "key_measurements": [
+      "3-5 A",
+      "Rail 1,8 V en court-circuit"
+    ],
+    "root_cause": "Adaptateur d'alimentation, puis problème sous le cœur/mémoire (waterblock) ; puce mémoire en court-circuit sur le 1,8 V",
+    "fix": "Adaptateur aftermarket ; reball cœur et mémoire ; reflow du cœur avec flux -> poste, GPU-Z x16, 98 Go ; ensuite surchauffe ~15-20 °C de plus -> chambre à vapeur suspectée ; câble d'affichage sale/oxydé causant absence d'image",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Waterblock : tension mécanique ; reball peut créer de nouveaux courts-circuits"
+    ],
+    "tips": [
+      "Un adaptateur d'alimentation peut empêcher la mise sous tension",
+      "Si la carte poste en basse résolution mais pas au-delà : problème de connexion d'affichage"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "PIt_02rTgx0 | RTX PRO 6000 Blackwell | killed by waterblock; no power | visual inspection edges/mounting holes/coils; only 5V (with power good); 1.2 buck no enable; 1.8 buck enable pulled low; Nvidia power adapter not pulling sense pin to ground -> aftermarket adapter -> powers on (3-5A); not posting; detected; MODS boot reported failure, error 43 can't read BIOS; BIOS chip removed/reflashed, no change; reballed core; afterwards no power: 1.8V rail shorted (appeared after reball); injected 1V then 1.8V + thermal camera -> capacitor suspected, removed, still short; reballing a memory chip cleared the short; MODS 'PEX device manager not initialized' (seen on 5080 = BIOS or reball); original BIOS flashed back no change; reflowed core with flux -> posted, GPU-Z x16, 98GB; later overheating ~15-20C hotter than same card before, hotspot delta <10C -> suspected failed vapor chamber; dirty/oxidised display cable caused no image. Says repair succeeded, no reball needed? (says 'simple reflow of the two chips')"
+  },
+  {
+    "case_id": "NWR-056",
+    "video_id": "uLMzGwvoOuc",
+    "video_part": null,
+    "video_title": "Another Graphics card not working after cleaning with an air duster",
+    "video_url": "https://www.youtube.com/watch?v=uLMzGwvoOuc",
+    "upload_date": "20230716",
+    "duration_s": 530,
+    "view_count": 3897445,
+    "card_model": "EVGA RTX 2080 Super",
+    "card_family": "RTX 20 (Turing)",
+    "reported_symptom": "Morte après nettoyage à l'air comprimé",
+    "diagnosis_steps": [
+      "Pas de court-circuit ; testeur de lignes de données (aussi pour repérer de mauvaises soudures sous le cœur)",
+      "Presque pas de courant ; une des trois bobines 12 V a un fusible grillé",
+      "~2 A ; alimentation mémoire et cœur OK ; phases OK ; test mémoire réussi",
+      "Sous Windows cœur bloqué à 300 MHz, TDP > 200 %",
+      "Petite puce remplacée depuis un donneur 1070",
+      "<500 ohms sur le rail 12 V du slot (trop bas) ; injection 12 V dans le fusible -> puce de limitation de puissance qui brille"
+    ],
+    "tools_used": [
+      "multimètre",
+      "testeur de lignes de données",
+      "injection de tension",
+      "caméra thermique",
+      "EVGA Precision X"
+    ],
+    "key_measurements": [
+      "<500 ohms sur 12 V du slot",
+      "Plusieurs kohms après réparation"
+    ],
+    "root_cause": "Fusible grillé puis puce de limitation de puissance défectueuse ; réglage ventilateurs",
+    "fix": "Fusible remplacé ; puce de limitation remplacée ; reset des défauts Precision X -> -15 °C",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Un logiciel de réglage peut brider les ventilateurs"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "uLMzGwvoOuc | EVGA 2080 Super | died after cleaning with compressed air | no shorts; data line tester checked data lines/bad joints under core; almost no power; one of three 12V coils had blown fuse -> replaced; ~2A; memory and core power OK; phases OK; memory test passed; in Windows core stuck at 300 MHz, TDP over 200%; replaced small IC from 1070 donor; <500 ohm on 12V rail from slot (too low); injected 12V into fuse -> power limiting IC glowing -> replaced with new one; several kilo-ohms like other two; works; temperatures high, two fans slower -> EVGA Precision X reset to default -> 15C drop; fixed"
+  },
+  {
+    "case_id": "NWR-057",
+    "video_id": "iY1X1_GXxaE",
+    "video_part": null,
+    "video_title": "PNY 4080 from paper weight to working 4080",
+    "video_url": "https://www.youtube.com/watch?v=iY1X1_GXxaE",
+    "upload_date": "20260206",
+    "duration_s": 315,
+    "view_count": 18092,
+    "card_model": "PNY RTX 4080",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "« Presse-papier » selon le client ; ne poste pas",
+    "diagnosis_steps": [
+      "Résistances mesurées, microscope : rien d'arraché",
+      "~1 A",
+      "Test mémoire : erreurs pointant une puce loin de la zone dangereuse -> soupçon sous le cœur"
+    ],
+    "tools_used": [
+      "multimètre",
+      "microscope",
+      "test mémoire",
+      "station de reballing"
+    ],
+    "key_measurements": [
+      "~1 A"
+    ],
+    "root_cause": "Problème sous le cœur (soupçonné)",
+    "fix": "Reball du cœur et de cette puce mémoire ; quelques condensateurs morts à cause de la chaleur remplacés ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Chaleur du reball : condensateurs voisins"
+    ],
+    "tips": [
+      "Une erreur mémoire sur une puce loin de la zone de danger peut venir du cœur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "iY1X1_GXxaE | PNY 4080 | customer calls it paperweight; no post | resistances measured, microscope no knocked-off parts; ~1A; memory test errors pointing at one chip far from danger zone -> suspected under core; reballed core and that memory chip; replaced a couple of capacitors that died from heat; resistances same, ~1A; posted"
+  },
+  {
+    "case_id": "NWR-058",
+    "video_id": "vkb0buscnxc",
+    "video_part": null,
+    "video_title": "5090 TUF repair",
+    "video_url": "https://www.youtube.com/watch?v=vkb0buscnxc",
+    "upload_date": "20260130",
+    "duration_s": 560,
+    "view_count": 45782,
+    "card_model": "Asus TUF RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Courant instable 3-4 A ; déjà modifiée/ouverte",
+    "diagnosis_steps": [
+      "Cinq condensateurs arrachés d'un côté avec leurs pads",
+      "Pas de court-circuit (mémoire, PEX, 1,8, 12 V, 5 V)",
+      "Poste quand même ; note du client : condensateurs cassés"
+    ],
+    "tools_used": [
+      "multimètre",
+      "caméra thermique",
+      "préchauffeur",
+      "grattoir"
+    ],
+    "key_measurements": [
+      "Courant instable 3-4 A"
+    ],
+    "root_cause": "Condensateurs arrachés avec pads de masse",
+    "fix": "Condensateurs 270 µF 16 V remplacés depuis un donneur Asus ; pads de masse arrachés : gratté jusqu'à la couche de masse interne et soudé directement",
+    "outcome": "partial",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Condensateurs électrolytiques sensibles à la chaleur : préchauffer"
+    ],
+    "tips": [
+      "Préchauffer réduit le choc thermique sur les composants"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "vkb0buscnxc | Asus TUF 5090 | current unstable 3-4A; previously modded/opened | five capacitors ripped off one end with pads; no shorts (memory, PEX, 1.8, 12V, 5V); posts anyway; note said broken capacitors; replaced 270uF 16V caps from Asus donor; ripped ground pads: scraped down to inner ground layer and soldered directly (alternative jumper wire); preheater to minimise heat on electrolytic caps; final test not shown"
+  },
+  {
+    "case_id": "NWR-059",
+    "video_id": "iKhBmLbaoJQ",
+    "video_part": null,
+    "video_title": "Gigabyte 5090 just randomly quit",
+    "video_url": "https://www.youtube.com/watch?v=iKhBmLbaoJQ",
+    "upload_date": "20260315",
+    "duration_s": 1165,
+    "view_count": 54117,
+    "card_model": "Gigabyte RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "A lâché d'un coup, morte ; avait un waterblock, sans pads, cœur sec",
+    "diagnosis_steps": [
+      "Ventilateurs à 100 % = signe de cœur détaché de la carte",
+      "~3-4 A ; pas de court-circuit (mémoire, 5, 12, PEX, 1,2, 1,8) ; six bips",
+      "Testeur de lignes OK",
+      "Caméra thermique : seule la moitié des puces mémoire chauffe ; comportement change à chaud",
+      "Reball du cœur ; milliohmmètre 0,23 / 0,458 ohm sous le cœur ; ventilateurs ne s'emballent plus ; toujours pas d'image",
+      "Puce BIOS lue : un seul mot ('configuration'), vide"
+    ],
+    "tools_used": [
+      "multimètre",
+      "milliohmmètre",
+      "testeur de lignes de données",
+      "caméra thermique",
+      "station de reballing",
+      "programmateur BIOS",
+      "ultrasons"
+    ],
+    "key_measurements": [
+      "~3-4 A",
+      "~2,3 A",
+      "0,23 / 0,458 ohm"
+    ],
+    "root_cause": "Cœur détaché (reball nécessaire) et BIOS corrompu/vide ; switch BIOS suspecté",
+    "fix": "Reball du cœur ; BIOS reflashé ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Waterblock"
+    ],
+    "tips": [
+      "Ventilateurs à 100 % peuvent indiquer un cœur détaché"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "iKhBmLbaoJQ | Gigabyte 5090 | randomly quit, dead; had waterblock, no pads/putty, core dry | fans at 100% = sign core detached from board (PWM logic); ~3-4A; no shorts (memory, 5, 12, PEX, 1.2, 1.8); six beeps; data line tester OK; thermal camera: only half the memory chips warming; behaviour changed when warm; BIOS switch no change; reballed core; milli-ohm meter 0.23 / 0.458 ohm under core; fans no longer max; still no image; BIOS chip read only one word ('configuration'), blank -> reflashed BIOS; posts (switch position confusion). Concludes reball needed (fans) + BIOS"
+  },
+  {
+    "case_id": "NWR-060",
+    "video_id": "rjt0DYx9al4",
+    "video_part": null,
+    "video_title": "MSI 5090 restoration could have been easier",
+    "video_url": "https://www.youtube.com/watch?v=rjt0DYx9al4",
+    "upload_date": "20261225",
+    "duration_s": 1372,
+    "view_count": 33961,
+    "card_model": "MSI RTX 5090 (restauration)",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Carte reçue comme donneuse de Chine, cœur/mémoire retirés sans soin, condensateurs électrolytiques gonflés/surchauffés",
+    "diagnosis_steps": [
+      "Condensateurs repeuplés, bobine ressoudée, cœur et puces mémoire transplantés",
+      "Courts-circuits : mémoire 2,3 ohms, PEX 1,85, cœur 0,4/0,1 ohm",
+      "S'allume ; ne poste pas ; détectée ; erreur mémoire A1",
+      "Résistance manquante près de A1, comparée aux voisines"
+    ],
+    "tools_used": [
+      "multimètre",
+      "test mémoire",
+      "microscope",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "Mémoire 2,3 ohms",
+      "PEX 1,85",
+      "Cœur 0,4/0,1 ohm"
+    ],
+    "root_cause": "Résistance manquante près de la puce A1 (arrachée lors du démontage du donneur)",
+    "fix": "Résistance remplacée depuis un donneur ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Carte sœur Zotac 5090 : canal mémoire E0 intermittent jusqu'au ressoudage de quelques résistances au dos"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "rjt0DYx9al4 | MSI 5090 (restoration) | board came as donor from China, core/memory removed carelessly, bulged/overheated electrolytic caps | repopulated capacitors, resoldered coil, transplanted core and memory chips; checked shorts: memory 2.3 ohm, PEX 1.85, core 0.4/0.1 ohm; powers on; not posting; detected; memory error A1; missing resistor near A1 compared with neighbours -> replaced from donor; posts. Zotac 5090 sister board: intermittent memory channel E0 until resoldered a couple of resistors on back"
+  },
+  {
+    "case_id": "NWR-061",
+    "video_id": "k77kSkw9H2Q",
+    "video_part": null,
+    "video_title": "Will \"Budget\" 4090 from Gigabyte survive shipping damage ?",
+    "video_url": "https://www.youtube.com/watch?v=k77kSkw9H2Q",
+    "upload_date": "20260222",
+    "duration_s": 1953,
+    "view_count": 46603,
+    "card_model": "Gigabyte RTX 4090 Windforce V2",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Dégât d'expédition ; RMA refusée (pad PCB perdu)",
+    "diagnosis_steps": [
+      "Condensateurs arrachés côté PCIe, U-gate manquant (séquence 3,3 V), résistance manquante, pistes/pads arrachés",
+      "Comparaison avec boardview et carte intacte",
+      "Après reball du cœur : ne poste pas ; erreur d'entraînement mémoire A1"
+    ],
+    "tools_used": [
+      "microscope",
+      "boardview",
+      "pads de remplacement",
+      "masque UV",
+      "station de reballing",
+      "testeur de lignes de données"
+    ],
+    "key_measurements": [
+      "Cœur 0,3 ohm"
+    ],
+    "root_cause": "Dommage physique d'expédition + pads arrachés sous mémoire/cœur",
+    "fix": "U-gate et composants remplacés ; pads restaurés avec pads et queues de pads ; masque UV ; condensateurs 1 pF de lignes de données depuis un donneur Asus ; reball cœur puis puce mémoire A1 ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Carte vrillée"
+    ],
+    "tips": [
+      "Ne jamais reflower un cœur qu'on n'a pas rebillé (vrillage de la carte)",
+      "Les fusibles protègent les cartes"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "k77kSkw9H2Q | Gigabyte 4090 Windforce V2 | shipping damage; RMA denied (PCB lost pad) | knocked-off capacitors near PCIe end, missing U-gate (3.3V sequence), missing resistor, ripped traces/pads; compared with boardview and intact board; replaced U-gate and components; restored pads with replacement pads and tails (jumper-like), UV solder mask to secure; 1pF data-line capacitors from Asus donor; reballed core; not posting; memory training error A1; reballed memory chip A1, ripped pads under it, board twist; data lines checked; core 0.3 ohm; posts. Notes: never reflow a core you haven't reballed (board twist); fuses protect boards"
+  },
+  {
+    "case_id": "NWR-062",
+    "video_id": "ecMrQzIn3b8",
+    "video_part": null,
+    "video_title": "Your EVGA 3090 will soon break  Now to fix it properly",
+    "video_url": "https://www.youtube.com/watch?v=ecMrQzIn3b8",
+    "upload_date": "20260216",
+    "duration_s": 885,
+    "view_count": 31661,
+    "card_model": "EVGA RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Voyant rouge ; passée au moins 3 fois en RMA (autocollants empilés)",
+    "diagnosis_steps": [
+      "Continuité : un rail 12 V sans bip = fusible grillé (les autres bipent avec courbe montante pendant la charge des condensateurs)",
+      "Microscope : driver MOSFET avec billes de soudure sur le côté",
+      "Injection après le fusible + caméra thermique -> driver MOSFET défectueux (voisin de celui suspecté)",
+      "Marquages non d'origine sur certains MOSFET"
+    ],
+    "tools_used": [
+      "multimètre (continuité)",
+      "microscope",
+      "injection de tension",
+      "caméra thermique",
+      "oscilloscope"
+    ],
+    "key_measurements": [
+      "Limite 4 A"
+    ],
+    "root_cause": "Driver MOSFET défectueux et fusible grillé",
+    "fix": "Fusible et deux driver MOSFET remplacés ; courts disparus ; phases régulières à l'oscilloscope ; poste ; Heaven fréquence max, relevés de puissance à peu près corrects",
+    "outcome": "partial",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Sur EVGA, des driver MOSFET liés : un défectueux peut tuer son voisin",
+      "90-99 % des cas de driver MOSFET grillé ont aussi des problèmes de gestion d'alimentation"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "ecMrQzIn3b8 | EVGA 3090 | red light; RMA'd at least 3 times (stacked stickers) | continuity: one 12V rail no beep = blown fuse (other rails beep with rising graph as caps charge); microscope: driver MOSFET with solder balls on side; injected voltage after fuse + thermal camera -> faulty driver MOSFET (neighbour of suspected one); EVGA linked driver MOSFETs: one bad can kill neighbour; non-original markings on some MOSFETs; replaced crispy fuse and two driver MOSFETs; shorts gone; 4A limit; oscilloscope phases even; thermal camera good; posts; Heaven clock max, power reporting roughly correct. Final full-load test not shown; 90-99% of blown driver MOSFET cases also get power management issues"
+  },
+  {
+    "case_id": "NWR-063",
+    "video_id": "FqImiDAprJk",
+    "video_part": null,
+    "video_title": "The 4090 that didnt let me sleep",
+    "video_url": "https://www.youtube.com/watch?v=FqImiDAprJk",
+    "upload_date": "20260225",
+    "duration_s": 1781,
+    "view_count": 58854,
+    "card_model": "RTX 4090",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Dommage physique : doigts PCIe abîmés/délaminés, PCB fissuré",
+    "diagnosis_steps": [
+      "Doigt délaminé recollé à la cyanoacrylate + air chaud ; pad de doigt manquant remplacé par un pad prélevé sur un donneur (Asus)",
+      "Via fissuré -> goutte de soudure",
+      "Pas d'alimentation : 12 V du PCIe n'arrive pas, fusible fissuré en deux (pas de court)",
+      "Ne poste pas ; test mémoire A1",
+      "Plus tard bloquée à 210 MHz = signe de carte fissurée",
+      "Creusé les couches de la fissure, pistes coupées réparées",
+      "Toujours fréquence basse, relevés de puissance faux (150 W annoncés sur le slot)",
+      "Connexion de mesure du shunt coupée par la fissure : 44 ohms au lieu de ~0"
+    ],
+    "tools_used": [
+      "microscope",
+      "colle cyanoacrylate",
+      "lame de rasoir",
+      "ruban Kapton",
+      "multimètre",
+      "test mémoire",
+      "station de reballing",
+      "testeur de lignes de données",
+      "fil de pontage"
+    ],
+    "key_measurements": [
+      "1,2 A",
+      "44 ohms au lieu de ~0"
+    ],
+    "root_cause": "Dommages physiques : doigts, fusible fissuré, puce mémoire A1, pistes coupées par la fissure dont la mesure du shunt",
+    "fix": "Doigts réparés ; fusible remplacé ; puce A1 rebillée, pads réparés ; pistes réparées ; fil de pontage sur la mesure du shunt",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "La chaleur décolle la cyanoacrylate"
+    ],
+    "tips": [
+      "Bloquée à 210 MHz : chercher une fissure/piste coupée liée au monitoring d'alimentation"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "FqImiDAprJk | 4090 | physical damage: PCIe gold fingers damaged/delaminated, cracked PCB | glued delaminated finger with superglue + hot air; replaced missing gold-finger pad with pad shaved from donor (Asus); Kapton tape; cracked via -> solder blob; no power: 12V from PCIe not coming in, fuse cracked in half (no short) -> replaced fuse; 1.2A; not posting; memory test A1; reballed memory chip A1, fixed ripped pads; posts; data lines checked; later stuck at 210 MHz = cracked board sign; dug into crack layers, repaired cut traces; still low clock, power reporting wrong (150W on PCIe slot reported falsely, low on 16-pin); power monitoring chip pins OK; shunt resistor sense connection broken by crack: 44 ohm where should be ~0 -> jumper wire; fixed"
+  },
+  {
+    "case_id": "NWR-064",
+    "video_id": "HSTWmQMkZEw",
+    "video_part": null,
+    "video_title": "AMD chiplet GPU 7900 XTX starting to fail",
+    "video_url": "https://www.youtube.com/watch?v=HSTWmQMkZEw",
+    "upload_date": "20260228",
+    "duration_s": 1943,
+    "view_count": 69781,
+    "card_model": "PowerColor RX 7900 XTX",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Plante ; ne poste pas",
+    "diagnosis_steps": [
+      "Détectée ; test mémoire passe mais lentement (signal d'alerte)",
+      "Reball des puces mémoire (sous compound, peuvent donner un faux succès) et du cœur",
+      "Mémoire 12 ohms, Samsung VCI 9 ohms, pas de court",
+      "Toujours pas de post ; erreur 43 sous Windows ; pas de pads abîmés"
+    ],
+    "tools_used": [
+      "test mémoire",
+      "station de reballing",
+      "multimètre"
+    ],
+    "key_measurements": [
+      "Mémoire 12 ohms",
+      "VCI 9 ohms"
+    ],
+    "root_cause": "Cœur mort (chiplets)",
+    "fix": "Aucune (abandon)",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Reballer un cœur 7900 XTX avec des billes de 0,5 mm et cogner la puce peut court-circuiter le 3,3 V",
+      "Test mémoire lent mais réussi : BIOS, reball cœur ou reball de toutes les mémoires"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "HSTWmQMkZEw | AMD 7900 XTX (PowerColor) | crashing; not posting | detected; memory test passes but runs slowly (red flag); reballed memory chips (under compound, can give false pass) and core; memory 12 ohm, Samsung VCI 9 ohm, no shorts; still not posting; error 43 in Windows; no damaged pads; concludes dead core (chiplet), no fix, bad news to customer. Tip: reballing 7900 XTX cores with 0.5mm balls and bumping chip can short 3.3V"
+  },
+  {
+    "case_id": "NWR-065",
+    "video_id": "mOgiWhhzQbA",
+    "video_part": null,
+    "video_title": "Why AMD 7900 XTX is dying ?",
+    "video_url": "https://www.youtube.com/watch?v=mOgiWhhzQbA",
+    "upload_date": "20260919",
+    "duration_s": 3372,
+    "view_count": 242330,
+    "card_model": "ASRock RX 7900 XTX Phantom Gaming",
+    "card_family": "AMD RX 7000 (RDNA3)",
+    "reported_symptom": "Pas d'affichage ; déjà manipulée/refluée",
+    "diagnosis_steps": [
+      "Pas de court-circuit ; ~1,7 A ; détectée ; test mémoire rapide sans canal en défaut ; pas d'image HDMI ni DP",
+      "Flux inondant sous le cœur (reflow précédent)",
+      "Puce BIOS retirée (non détectée en circuit), reflashée, sans changement",
+      "Tensions 0,75, mémoire, VDDCI, VPP, SOC, USR présentes, GFX absent",
+      "Windows dit fonctionne correctement mais GPU-Z 0 Mo sans capteurs = erreur 43",
+      "Reball du cœur ; puces mémoire du bas avec nombreux pads arrachés sur les puces (non détectées, pas d'erreurs) -> remplacées depuis un donneur",
+      "Toujours pas de post ; puce BIOS remplacée, sans changement ; toutes les mémoires retirées, pas de dommage",
+      "Cœur transplanté sur carte donneuse : même comportement"
+    ],
+    "tools_used": [
+      "multimètre",
+      "test mémoire",
+      "programmateur BIOS (T76)",
+      "station de reballing",
+      "microscope"
+    ],
+    "key_measurements": [
+      "~1,7 A"
+    ],
+    "root_cause": "Cœur mort (chiplets suspectés séparés) ; puces mémoire abîmées",
+    "fix": "Aucune (cœur mort confirmé par transplantation)",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Cœurs AMD fragiles : une grosse panne de tresse peut arracher un pad"
+    ],
+    "tips": [
+      "Puces mémoire avec pads arrachés peuvent ne donner aucune erreur car non détectées"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "mOgiWhhzQbA | ASRock 7900 XTX Phantom Gaming | no display; previously tampered/reflowed | no shorts; ~1.7A; detected; memory test quick/no failed channels; no image on HDMI or DP; flux flooded under core (previous reflow); BIOS chip removed (not detected in-circuit), reflashed with downloaded version, no change; voltages 0.75, memory, VDDCI, VPP, SOC, USR present, GFX not present; Windows says working properly but GPU-Z 0 MB no sensors = error 43; reballed core; bottom memory chips had many ripped pads on chips (not registering, no errors) -> replaced memory chips from donor; still no post, slow memory test no failed channels; replaced BIOS chip, no change; removed all memory chips, no damage; transplanted core to donor board: same behaviour -> core dead (chiplets suspected separated), no fix. Tip: AMD cores fragile, large chisel wick can rip a pad"
+  },
+  {
+    "case_id": "NWR-066",
+    "video_id": "MGFoto5VBk0",
+    "video_part": null,
+    "video_title": "The curse of owning EVGA graphics card",
+    "video_url": "https://www.youtube.com/watch?v=MGFoto5VBk0",
+    "upload_date": "20260221",
+    "duration_s": 2095,
+    "view_count": 33919,
+    "card_model": "EVGA (3090 probable, « cursed EVGA »)",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Voyant rouge, retour sous garantie",
+    "diagnosis_steps": [
+      "Historique : perte d'alimentation, V-mon power good absent, puce de monitoring remplacée plusieurs fois, BIOS corrompu reflashé, reflow du cœur, séquence 3,3 V sortant 4,3 V (diode près du connecteur ventilateur externe), erreurs mémoire E1 rebillées ; plus tard LED, driver MOSFET, fusible grillés ; bloquée à 70 % TDP",
+      "Maintenant : ligne ouverte sur un rail 12 V = fusible grillé ; court sur ce rail",
+      "Injection + caméra thermique ~2,5 A -> driver MOSFET qui chauffe",
+      "MOSFET voisin avec marquage différent (non d'origine) suspecté",
+      "Ensuite relevé de puissance bloqué à 1 W ; autre PC identique"
+    ],
+    "tools_used": [
+      "multimètre (mode diode)",
+      "injection de tension",
+      "caméra thermique"
+    ],
+    "key_measurements": [
+      "~2,5 A",
+      "1 W relevé"
+    ],
+    "root_cause": "Driver MOSFET et fusible ; puce de monitoring avant défectueuse",
+    "fix": "Driver MOSFET et fusible remplacés ; puce de monitoring avant remplacée par celle du dos ; mise sous tension contrôlée avec caméra thermique ; rails 12 V identiques en mode diode ; relevés équilibrés ~12 W/9 W/12 W",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Puce soudée à l'envers = court-circuit à la mise sous tension"
+    ],
+    "tips": [
+      "Comparer les rails 12 V en mode diode (courbes)",
+      "EVGA partage le PWM entre phases"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "MGFoto5VBk0 | EVGA (3090 implied, 'cursed EVGA') | red light, warranty return | history: lost power, missing V-mon power good, power monitoring chip replaced several times, BIOS corrupted reflashed, reflowed core, 3.3V sequence outputting 4.3V (diode near external fan connector), memory errors E1 reballed; later blown LED, driver MOSFET, fuse; stuck 70% TDP, LED chip replaced, all lights red, 13.6V readings, 210 MHz, PMIC replaced again. Now: open line on one 12V rail = blown fuse; short on that rail; injected voltage + thermal camera ~2.5A -> driver MOSFET warming; replaced driver MOSFET and fuse; neighbouring MOSFET with different marking (non-original) suspected; EVGA shares PWM across phases; then power reporting stuck at 1W; tried other PC same; replaced front power monitoring chip with chip from back; controlled power-on with thermal camera (chip soldered upside down would short); diode-mode comparison of 12V rails identical; power readings balanced ~12W/9W/12W; fixed"
+  },
+  {
+    "case_id": "NWR-067",
+    "video_id": "ubwtPi07wak",
+    "video_part": null,
+    "video_title": "This is why it takes so long to fix EVGA graphics cards",
+    "video_url": "https://www.youtube.com/watch?v=ubwtPi07wak",
+    "upload_date": "20261115",
+    "duration_s": 2657,
+    "view_count": 48163,
+    "card_model": "EVGA RTX 3090",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Non détectée, voyant rouge sur le connecteur d'alimentation, pas d'alimentation ; déjà réparée (condensateurs électrolytiques 12 V en court-circuit)",
+    "diagnosis_steps": [
+      "Pas de court-circuit (mémoire, 1,8, PEX) ; tente de démarrer une demi-seconde",
+      "12 V et 5 V présents, 1,8 absent ; enable 1,8 absent mais pas tiré à la masse ; séquence 3,3 présente",
+      "Broche DRVON du contrôleur NCP81610 tirée à la masse (~50 ohms) sous tension",
+      "Diode de protection thermique retirée, sans changement",
+      "Injection 1,3-1,8 V sur broche du U-gate + caméra thermique, DRVON forcé, phases bizarres",
+      "Contrôleur arrière remplacé (neuf) ; s'allume et poste ; retombe en panne",
+      "Contrôleur remplacé à nouveau, U-gate remplacé, sans changement",
+      "Chaîne BS_OK / power good suivie jusqu'à un MOSFET d'enhancement ; ensuite MOSFET Q9 et Q7 remplacés"
+    ],
+    "tools_used": [
+      "multimètre",
+      "boardview",
+      "datasheet",
+      "injection de tension",
+      "caméra thermique",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "DRVON ~50 ohms sous tension",
+      "DRVON plusieurs kohms (37K, 100K)"
+    ],
+    "root_cause": "Contrôleur tirant DRVON à la masse, puis MOSFET Q9/Q7 partiellement défaillants",
+    "fix": "Contrôleur, U-gate, Q9 et Q7 remplacés ; après Q7 démarrage instantané et constant",
+    "outcome": "fixed",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Suivre la chaîne d'activation (DRVON, U-gate, diode) avec le boardview"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "ubwtPi07wak | EVGA 3090 | no detect, red light on power connector, no power; previously repaired (shorted 12V electrolytic caps) | no shorts (memory, 1.8, PEX); tries to power half a second; 12V and 5V present, missing 1.8; 1.8 enable missing but not pulled low; 3.3V sequence present; DRVON pin of controller NCP81610 pulled low (~50 ohm) when powered; removed thermal protection diode, no change; injected 1.3-1.8V into U-gate pin + thermal camera, forced DRVON, phases acting strange; replaced back controller (new); powered on and posted; failed again same symptom; replaced controller again, replaced U-gate, no change; traced BS_OK / power-good monitor chain to enhancement MOSFET; later replaced MOSFETs Q9 and Q7; after Q7 consistent instant power-up; fixed (conclusion)"
+  },
+  {
+    "case_id": "NWR-068",
+    "video_id": "YQbbBSp5jis",
+    "video_part": null,
+    "video_title": "Nvidia H200 NVL repair (does not power on)",
+    "video_url": "https://www.youtube.com/watch?v=YQbbBSp5jis",
+    "upload_date": "20251225",
+    "duration_s": 767,
+    "view_count": 65496,
+    "card_model": "Nvidia H200 NVL",
+    "card_family": "Datacenter / mining (Hopper)",
+    "reported_symptom": "Ne s'allume pas ; broches sense S3/S4 du connecteur 12 V haute puissance court-circuitées ensemble et pliées",
+    "diagnosis_steps": [
+      "Broches du connecteur reconstruites avec des broches d'autres connecteurs, taillées, maintenues alignées avec du masque, fils soudés avec flux corrosif à basse température",
+      "Fils permutés ; toujours pas d'alimentation",
+      "Broches sense : 3,3 V sur certaines, une devrait être ~4,7k vers la masse ; brancher le câble faisait perdre le 3,3 V"
+    ],
+    "tools_used": [
+      "microscope",
+      "masque",
+      "flux corrosif",
+      "multimètre",
+      "caméra thermique"
+    ],
+    "key_measurements": [
+      "~4,7k vers la masse",
+      "~3 A après modification"
+    ],
+    "root_cause": "Broches sense du connecteur abîmées ; problème de détection du câble",
+    "fix": "Broches reconstruites ; une résistance retirée pour déconnecter la broche du power good et tromper la carte -> s'allume ; ses systèmes donnent erreur 12, renvoyée au client pour vérification",
+    "outcome": "unknown",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Flux corrosif"
+    ],
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "YQbbBSp5jis | Nvidia H200 NVL | does not power on; 12V high-power connector sense pins S3/S4 shorted together and bent | rebuilt connector pins using pins pulled from other connectors, trimmed/shaped, held aligned with solder mask, soldered wires with corrosive flux at low heat; swapped wires; still no power; sense pins: 3.3V on some, one should be ~4.7k to ground; plugging cable lost 3.3V; removed one resistor disconnecting that pin from power good to trick card -> ~3A, powers on; his systems give error 12 (resource), needs specialised motherboard; sent back for customer to verify. Outcome unverified"
+  },
+  {
+    "case_id": "NWR-069",
+    "video_id": "xRsEug7vwcY",
+    "video_part": null,
+    "video_title": "Radeon W7800 Pro repair intermittent display loss",
+    "video_url": "https://www.youtube.com/watch?v=xRsEug7vwcY",
+    "upload_date": "20251129",
+    "duration_s": 794,
+    "view_count": 25786,
+    "card_model": "AMD Radeon Pro W7800",
+    "card_family": "AMD Radeon Pro (RDNA3)",
+    "reported_symptom": "Perte d'affichage intermittente (note d'abord lue comme pas d'affichage)",
+    "diagnosis_steps": [
+      "Pas de court-circuit ; lignes de données vérifiées ; ~1 A",
+      "Poste sur tous les DP ; écran noir jusqu'au chargement des pilotes (comportement AMD)",
+      "Surchauffe hotspot, écart cœur 15 °C+ -> nouveaux pads (0,75 mm) et pâte",
+      "Écran noir reproduit, système réactif ; mémoire Samsung sensible à l'affaissement"
+    ],
+    "tools_used": [
+      "multimètre",
+      "testeur de lignes de données",
+      "station de reballing"
+    ],
+    "key_measurements": [
+      "~1 A",
+      "Écart hotspot 15 °C+"
+    ],
+    "root_cause": "Microfissure/pads sous les puces mémoire du bas (Samsung)",
+    "fix": "Reball des deux puces mémoire du bas ; poste même en pliant la carte",
+    "outcome": "partial",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Surchauffe"
+    ],
+    "tips": [
+      "AMD peut afficher au boot puis écran noir jusqu'aux pilotes"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "xRsEug7vwcY | AMD Radeon Pro W7800 | intermittent display loss (note misread as no display at first) | no shorts; data lines checked; ~1A; posts on all DP ports; black screen until drivers load (AMD behaviour); hotspot overheating, core delta 15C+ -> new pads (0.75mm) and paste; reread note: intermittent display loss on old ports; reproduced black screen, system responsive; Samsung memory sensitive to sag; reballed two bottom memory chips; posts even while bending card. Final long test not shown"
+  },
+  {
+    "case_id": "NWR-070",
+    "video_id": "QqEw7wYhEqU",
+    "video_part": null,
+    "video_title": "Another victim of EKWB. This time its RTX 5090 FE",
+    "video_url": "https://www.youtube.com/watch?v=QqEw7wYhEqU",
+    "upload_date": "20260123",
+    "duration_s": 858,
+    "view_count": 48929,
+    "card_model": "RTX 5090 Founders Edition",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "Détruite par un waterblock EK : vis enfoncée dans la carte près de la zone des connecteurs d'affichage",
+    "diagnosis_steps": [
+      "Trou dans le PCB, pistes coupées, pistes en court-circuit entre elles",
+      "Trou nettoyé ; courts-circuits vérifiés (mémoire ~4 ohms)",
+      "Pas d'alimentation ; caméra thermique : une puce chauffe"
+    ],
+    "tools_used": [
+      "microscope",
+      "multimètre",
+      "caméra thermique",
+      "fils de pontage"
+    ],
+    "key_measurements": [
+      "Mémoire ~4 ohms"
+    ],
+    "root_cause": "Vis du waterblock ayant percé le PCB et coupé des pistes",
+    "fix": "Fils de pontage pour les pistes coupées ; alimentation revient ; poste ; un DisplayPort perdu / image basse résolution",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Vis trop longues"
+    ],
+    "tips": [
+      "Pas de boardview/schémas pour cette carte"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "QqEw7wYhEqU | RTX 5090 Founders Edition | destroyed by EK waterblock: screw drilled into board near display connector area | hole in PCB, cut traces, traces shorted together; cleaned hole; checked shorts (memory ~4 ohm); no power; thermal camera one chip warming; ran jumper wires for cut traces; power back (thermal camera); posts; one DisplayPort lost / gives low-resolution image. No boardview/schematics"
+  },
+  {
+    "case_id": "NWR-071",
+    "video_id": "YRG0CkS4p0k",
+    "video_part": null,
+    "video_title": "MSI 4080 regular gamer what can go wrong ?",
+    "video_url": "https://www.youtube.com/watch?v=YRG0CkS4p0k",
+    "upload_date": "20251212",
+    "duration_s": 797,
+    "view_count": 201479,
+    "card_model": "MSI RTX 4080",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Plante ; pas d'affichage sur aucun port ; détectée ; test mémoire passe ; fonctionne en secondaire ; tourne en x8",
+    "diagnosis_steps": [
+      "Testeur de lignes : toutes OK ; broches nettoyées",
+      "Dans le slot ventilateurs 100 %, plus détectée ; sur riser fonctionne, FurMark OK",
+      "Affaissement simulé en tirant la carte -> ventilateurs à fond, système gelé",
+      "Soupçon de pads arrachés sous le cœur (straps coin bas gauche, contrôle ventilateurs coin bas droit)",
+      "Cœur soulevé ; ~9-10 pads arrachés sous le cœur"
+    ],
+    "tools_used": [
+      "testeur de lignes de données",
+      "riser",
+      "station de reballing",
+      "multimètre"
+    ],
+    "key_measurements": [
+      "1,6 A"
+    ],
+    "root_cause": "Pads arrachés sous le cœur (affaissement/flexion)",
+    "fix": "Pads réparés, cœur rebillé ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Affaissement de la carte"
+    ],
+    "tips": [
+      "Le testeur de lignes ne montre que la continuité, pas la qualité du signal"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "YRG0CkS4p0k | MSI 4080 | crashing; no display on any port; detected; memory test passes; runs as secondary; runs x8 | data line tester all lines OK; cleaned pins; in slot fans 100%, no longer detected; on riser works, FurMark OK; simulated sag by pulling card -> fans max, system froze; suspected ripped pads under core (straps lower-left corner, fan control lower-right); lifted core; ~9-10 ripped pads under core; repaired pads, reballed core; no shorts; 1.6A; posts. Tip: data line tester only shows continuity, not signal quality"
+  },
+  {
+    "case_id": "NWR-072",
+    "video_id": "rM1hAbNIvw4",
+    "video_part": null,
+    "video_title": "What liquid metal does to 5090 ?",
+    "video_url": "https://www.youtube.com/watch?v=rM1hAbNIvw4",
+    "upload_date": "20260110",
+    "duration_s": 1202,
+    "view_count": 102706,
+    "card_model": "Asus ROG Astral RTX 5090",
+    "card_family": "RTX 50 (Blackwell)",
+    "reported_symptom": "A cessé de fonctionner après waterblock ; métal liquide partout sur la carte, sous les puces mémoire, autour du cœur",
+    "diagnosis_steps": [
+      "Mémoire 4-5 ohms normal ; pas de court-circuit ; s'allume ; écran noir",
+      "Test mémoire (MODS) 'PCI device not found' alors que lspci détecte",
+      "Switch BIOS sans changement ; métal liquide nettoyé à l'alcool et aspiré",
+      "Puce BIOS retirée et seconde puce flashée, sans changement",
+      "Reball du cœur et de toutes les puces mémoire (métal liquide sous une puce)"
+    ],
+    "tools_used": [
+      "multimètre",
+      "MODS",
+      "programmateur BIOS",
+      "station de reballing",
+      "caméra thermique"
+    ],
+    "key_measurements": [
+      "Mémoire 4-5 ohms",
+      "Cœur MSVDD 0,575 / 0,175 ohm",
+      "3-4 A"
+    ],
+    "root_cause": "Métal liquide (soupçonné) ; cause exacte non établie",
+    "fix": "Aucune : même erreur MODS après reball",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Métal liquide conducteur"
+    ],
+    "tips": [
+      "Retirer la puce BIOS pour la flasher (protection surintensité du programmateur refuse en circuit)",
+      "MODS ne voit pas la carte mais lspci oui : mauvais signe selon lui"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "rM1hAbNIvw4 | Asus ROG Astral 5090 | stopped working after waterblock; liquid metal everywhere on board, under memory chips, around core | memory 4-5 ohm normal; no shorts; powers; black screen; memory test (MODS) 'PCI device not found' though lspci detects; BIOS switch no change; cleaned liquid metal with alcohol and suction; removed BIOS chip and flashed second chip, no change; reballed core and all memory chips (liquid metal under one chip); core MSVDD 0.575 / 0.175 ohm not shorted; 3-4A; still no image, same MODS error -> no fix. Tip: remove BIOS chip to flash (programmer overcurrent protection refuses in-circuit)"
+  },
+  {
+    "case_id": "NWR-073",
+    "video_id": "o_6HaUzr0uI",
+    "video_part": null,
+    "video_title": "Almost every EVGA graphics card has this problem",
+    "video_url": "https://www.youtube.com/watch?v=o_6HaUzr0uI",
+    "upload_date": "20251222",
+    "duration_s": 1766,
+    "view_count": 111609,
+    "card_model": "EVGA RTX 3080",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "L'alimentation du PC se coupe = court-circuit ; note client mentionnant une résistance de mesure",
+    "diagnosis_steps": [
+      "Shunt lit 0 ; un fusible grillé ; 5 V, mémoire, PEX, 1,8, 3,3, 12 V slot OK",
+      "Injection 1 V puis plus puis 12 V dans le shunt + caméra thermique, rien au début",
+      "Tension maintenue : deux condensateurs 270 µF 16 V qui chauffent -> en court-circuit",
+      "Après réparation : GPU-Z ~8 V au lieu de 12 V sur les broches PCIe -> problème de monitoring typique EVGA 30 après court 12 V",
+      "PMIC arrière broches OK, remplacé quand même, sans changement",
+      "PMIC avant : broche 11,4 V contre 12,1 V de part et d'autre d'une résistance 100 ohms (résistance OK)"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension",
+      "caméra thermique",
+      "soudure basse température",
+      "oscilloscope",
+      "GPU-Z"
+    ],
+    "key_measurements": [
+      "Shunt 0",
+      "PMIC 11,4 V vs 12,1 V",
+      "Après réparation : plusieurs kohms sur le 12 V du slot"
+    ],
+    "root_cause": "Deux condensateurs 12 V en court-circuit, fusible grillé ; PMIC avant défectueux",
+    "fix": "Condensateurs et fusible remplacés ; shunt ressoudé ; PMIC avant remplacé par la puce du dos ; tensions OK, TDP ~98 % ; fusible et shunt remplacés depuis un donneur 4090, TDP 100 % sous plus de charge",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Mesurer entre le slot PCIe et la bobine vérifie shunt, fusible et bobine d'un coup",
+      "Un fusible peut devenir une résistance de quelques centaines d'ohms sans couper",
+      "Pointes de sonde bien aiguisées (papier de verre)"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "o_6HaUzr0uI | EVGA 3080 (transcript '3080 XT3') | customer note mentioned sense resistor; power supply blacks out = short | shunt reads 0; one fuse blown; 5V, memory, PEX, 1.8, 3.3, slot 12V OK; injected 1V then more then 12V into shunt + thermal camera, nothing at first; kept voltage applied: two 270uF 16V capacitors warming -> shorted; removed, short gone; replaced fuse (back) and capacitors (low-melt, wick); resoldered shunt resistor (badly soldered); 2.4A; memory coils, PEX, 5V, 1.8 OK; picture; then GPU-Z shows ~8V instead of 12V on PCIe pins -> power monitoring problem typical of EVGA 30 series after 12V short; back PMIC pins OK, replaced anyway, no change; front PMIC pin 11.4V vs 12.1V across 100 ohm resistor (resistor OK) -> replaced front PMIC with chip from back; voltages OK, TDP ~98%; replaced fuse and shunt from 4090 donor, still ~1mV lower on 8-pin 1; under more load 100% TDP; fixed"
+  },
+  {
+    "case_id": "NWR-074",
+    "video_id": "DB1KkQsZe5Q",
+    "video_part": null,
+    "video_title": "Nvidia RTX 8000 Quadro no power repair",
+    "video_url": "https://www.youtube.com/watch?v=DB1KkQsZe5Q",
+    "upload_date": "20251226",
+    "duration_s": 2143,
+    "view_count": 48536,
+    "card_model": "Nvidia Quadro RTX 8000 (48 Go)",
+    "card_family": "RTX pro (Turing)",
+    "reported_symptom": "Pas d'alimentation",
+    "diagnosis_steps": [
+      "Pas de court-circuit au départ ; très peu de courant",
+      "5 V et 1,8 présents, cœur absent ; cœur ~0,12 ohm normal",
+      "Caméra thermique : puce qui brille, en court-circuit ; remplacée depuis un donneur EVGA, court disparu",
+      "Toujours pas d'alimentation, une autre puce chauffe",
+      "VCC 5 V manquant vers le contrôleur PWM du cœur suivi",
+      "3,3 V auxiliaire manquant ; sortie 3,3 V aux en court-circuit",
+      "Injection 1 V + caméra thermique -> petite puce régulatrice 3,3 V chaude"
+    ],
+    "tools_used": [
+      "multimètre",
+      "caméra thermique",
+      "injection de tension",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "Cœur ~0,12 ohm",
+      "Injection 1 V",
+      "~2 A après réparation"
+    ],
+    "root_cause": "Puce en court-circuit puis régulateur 3,3 V auxiliaire en court-circuit",
+    "fix": "Les deux puces remplacées depuis des donneurs ; poste ; test mémoire réussi ; ensuite chambre à vapeur trouée, surchauffe -> refroidisseur HS, carte électriquement réparée",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Chambre à vapeur défaillante"
+    ],
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "DB1KkQsZe5Q | Nvidia Quadro RTX 8000 (48GB) | no power | no shorts initially; very little current; 5V and 1.8 present, core missing; core ~0.12 ohm normal; thermal camera: chip glowing, shorted; replaced unknown chip from EVGA donor, short gone; still no power, another chip getting hot; traced missing VCC 5V to core PWM controller; missing 3.3V auxiliary; 3.3V aux output shorted; injected 1V + thermal camera -> small 3.3V regulator chip hot -> replaced from donor; ~2A; posts; memory test pass; afterwards vapor chamber found with holes, overheating/throttling -> cooler busted, card electrically fixed"
+  },
+  {
+    "case_id": "NWR-075",
+    "video_id": "QV_12agqNOg",
+    "video_part": null,
+    "video_title": "What can happen if you take your GPU to a repair shop ?",
+    "video_url": "https://www.youtube.com/watch?v=QV_12agqNOg",
+    "upload_date": "20260117",
+    "duration_s": 691,
+    "view_count": 83221,
+    "card_model": "MSI RTX 3090 Ventus",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "A fumé dans un autre atelier de réparation",
+    "diagnosis_steps": [
+      "Court-circuit 12 V ; bobine fissurée",
+      "Injection 1 V puis 1,8 V + caméra thermique",
+      "Tension fuyant vers le cœur via MSVDD (1,2 V vu) ; MSVDD 0,2 ohm pas en court-circuit",
+      "Microscope : billes de soudure sur le côté du deuxième driver MOSFET = grillé"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension",
+      "caméra thermique",
+      "microscope",
+      "oscilloscope"
+    ],
+    "key_measurements": [
+      "MSVDD 0,2 ohm",
+      "~2 A"
+    ],
+    "root_cause": "Driver MOSFET grillé et bobine fissurée",
+    "fix": "Driver MOSFET et bobine remplacés ; court disparu ; signal du driver MOSFET vérifié à l'oscilloscope ; image",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Fuite de tension vers le cœur"
+    ],
+    "tips": [
+      "Un driver MOSFET remplacé peut être mort sans être en court-circuit : vérifier à l'oscilloscope"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "QV_12agqNOg | MSI 3090 Ventus | smoked at another repair shop | 12V short; cracked coil; injected 1V then 1.8V + thermal camera; voltage leaking into core via MSVDD (1.2V seen); MSVDD 0.2 ohm not shorted; microscope: solder balls on side of second driver MOSFET = blown; replaced driver MOSFET and cracked coil; short gone; oscilloscope checked driver MOSFET signal OK; ~2A; picture, fixed. Tip: a replaced driver MOSFET can be dead but not shorted; check with scope"
+  },
+  {
+    "case_id": "NWR-076",
+    "video_id": "XWk_36VLGic",
+    "video_part": null,
+    "video_title": "Rare and weird EVGA 3090 problem to have PART 1",
+    "video_url": "https://www.youtube.com/watch?v=XWk_36VLGic",
+    "upload_date": "20251213",
+    "duration_s": 1181,
+    "view_count": 32614,
+    "card_model": "EVGA RTX 3090 (révision inhabituelle)",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "S'allumait puis mettait le 12 V en court-circuit, ressemblait à un driver MOSFET",
+    "diagnosis_steps": [
+      "Petite puce unique (contrôleur ventilateur/LED du port ventilateur bleu) en court-circuit ; retirée, démarre et fonctionne",
+      "Ensuite tous les ventilateurs à 100 %",
+      "Pull-ups des entrées des U-gates déconnectés, toujours 1,8 V venant du cœur -> circuit PWM dans le cœur endommagé",
+      "Nouveau test plus tard : ventilateurs gauches corrects, droit à fond -> soupçon de soudure cassée sous le cœur"
+    ],
+    "tools_used": [
+      "multimètre",
+      "fer"
+    ],
+    "key_measurements": null,
+    "root_cause": "Puce contrôleur ventilateur/LED en court-circuit ; puis contrôle PWM des ventilateurs défaillant",
+    "fix": "Puce retirée (ventilateur/LED perdus) ; partie 1, issue ouverte",
+    "outcome": "partial",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "XWk_36VLGic | EVGA 3090 (unusual revision) PART 1 | powered on and shorted 12V, looked like driver MOSFET | small unique chip (fan/LED controller for blue fan port) was shorted; removed it, booted and worked; afterwards all fans at 100%; disconnected pull-ups of U-gate inputs, still 1.8V from core -> concluded PWM circuit inside core damaged, no fix; later retest: left fans spin correctly, right fan max -> suspects broken solder joint under core, reball may work. Part 1, outcome open"
+  },
+  {
+    "case_id": "NWR-077",
+    "video_id": "TiSXPBqqTKg",
+    "video_part": null,
+    "video_title": "Stay away from AMD 6800-6900 graphics cards",
+    "video_url": "https://www.youtube.com/watch?v=TiSXPBqqTKg",
+    "upload_date": "20251122",
+    "duration_s": 492,
+    "view_count": 50648,
+    "card_model": "PowerColor RX 6800",
+    "card_family": "AMD RX 6000 (RDNA2)",
+    "reported_symptom": "Ne poste pas, non détectée, ventilateurs à 100 %",
+    "diagnosis_steps": [
+      "lspci : aucun périphérique ; testeur de lignes toutes OK",
+      "Carte affaissée/vrillée près du crochet ; mémoire Samsung",
+      "Sous tension : gros claquage/court-circuit à l'intérieur d'une partie du cœur"
+    ],
+    "tools_used": [
+      "testeur de lignes de données",
+      "règle",
+      "caméra"
+    ],
+    "key_measurements": null,
+    "root_cause": "Cœur mort",
+    "fix": "Aucune",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Il n'accepte les 6800/6900 que si elles ne postent pas ; si elles postent mais plantent/artefactent, souvent cœur mort"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "TiSXPBqqTKg | PowerColor RX 6800 (6800/6900 core) | no post, no detect, fans 100% | lspci no device; data line tester all lines OK; board sagged/twisted near hook; Samsung memory; powered on: big blow/short inside portion of core -> dead core, no fix. Says he only accepts 6800/6900 that don't post; posting but crashing/artifacting usually dead core"
+  },
+  {
+    "case_id": "NWR-078",
+    "video_id": "7mr_7WNEURk",
+    "video_part": null,
+    "video_title": "Gigabyte 4080 killed by design ?",
+    "video_url": "https://www.youtube.com/watch?v=7mr_7WNEURk",
+    "upload_date": "20251119",
+    "duration_s": 244,
+    "view_count": 52666,
+    "card_model": "Gigabyte RTX 4080",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "RMA refusée (flèche autocollante) ; liquide entré par un trou de la backplate",
+    "diagnosis_steps": [
+      "Pas de court-circuit sur les rails principaux",
+      "Seuls 12 V et 5 V présents, peu de courant",
+      "Corrosion autour de la puce de monitoring au dos",
+      "Puce retirée, broches OK, résistances autour corrodées",
+      "Valeurs identifiées depuis le boardview"
+    ],
+    "tools_used": [
+      "multimètre",
+      "microscope",
+      "boardview",
+      "air chaud",
+      "nettoyant contact"
+    ],
+    "key_measurements": null,
+    "root_cause": "Corrosion due au liquide : résistances autour de la puce de monitoring",
+    "fix": "Résistances remplacées ; puce de monitoring ressoudée ; 1,8, 1,2, PEX, mémoire, cœur présents ; ne postait pas -> port HDMI nettoyé au nettoyant contact -> poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Corrosion"
+    ],
+    "tips": [
+      "Un port HDMI sale peut empêcher l'affichage"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "7mr_7WNEURk | Gigabyte 4080 | RMA rejected (arrow sticker); liquid ingress through hole in backplate | no shorts on major rails; only 12V and 5V present, little power; corrosion around power monitoring chip on back; removed chip, pins OK, surrounding resistors corroded/bad; identified values from boardview, replaced resistors; resoldered power monitoring chip; no shorts; 1.8, 1.2, PEX, memory, core present; did not post -> cleaned HDMI port with contact cleaner -> posts; load test power monitoring OK"
+  },
+  {
+    "case_id": "NWR-079",
+    "video_id": "-faox7tpqy8",
+    "video_part": null,
+    "video_title": "MSI 3070Ti Cat assisted repair",
+    "video_url": "https://www.youtube.com/watch?v=-faox7tpqy8",
+    "upload_date": "20251029",
+    "duration_s": 332,
+    "view_count": 20192,
+    "card_model": "MSI RTX 3070 Ti",
+    "card_family": "RTX 30 (Ampere)",
+    "reported_symptom": "Aspect neuf, sceau d'usine ; panne non précisée",
+    "diagnosis_steps": [
+      "Pas de court 12 V ni mémoire ; fusibles OK ; PEX 12 ohms normal ; ligne de données, horloge, reset PEX OK",
+      "1,8, 5 V, mémoire, PEX, cœur présents ; six bips ; ne poste pas",
+      "Test mémoire pointe une puce mémoire ; problème peut être sous le cœur"
+    ],
+    "tools_used": [
+      "multimètre",
+      "test mémoire",
+      "station de reballing"
+    ],
+    "key_measurements": [
+      "PEX 12 ohms"
+    ],
+    "root_cause": "Problème mémoire/sous le cœur (puce mémoire désignée par le test)",
+    "fix": "Reball du cœur (et de la puce, implicite) ; résistances et alimentation normales ; test mémoire réussi ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Remplacer seulement la puce mémoire peut donner une réparation temporaire"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "-faox7tpqy8 | MSI 3070 Ti | looks new, factory seal; fault not stated | no short on 12V or memory; fuses OK; PEX 12 ohm normal; data line, clock, PEX reset OK; 1.8, 5V, memory, PEX, core present; six beeps; does not post; memory test points at a memory chip; problem may be under core, replacing chip can give temporary fix -> reballed core (and chip implied); resistances and power normal; memory test pass; posts"
+  },
+  {
+    "case_id": "NWR-080",
+    "video_id": "PJmwQ6q3Zh0",
+    "video_part": null,
+    "video_title": "Asus Strix 4090 0 power 0% TDP and the best way to apply thermal putty",
+    "video_url": "https://www.youtube.com/watch?v=PJmwQ6q3Zh0",
+    "upload_date": "20251112",
+    "duration_s": 390,
+    "view_count": 25252,
+    "card_model": "Asus ROG Strix RTX 4090",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Affiche 0 V, 0 W et 0 % TDP mais fonctionne normalement ; sceau intact mais déjà ouverte (pâte sur les pads)",
+    "diagnosis_steps": [
+      "Microscope : quelqu'un a enfoncé une vis dans la carte par le dessus (support anti-affaissement ?)"
+    ],
+    "tools_used": [
+      "microscope",
+      "fer",
+      "résine UV"
+    ],
+    "key_measurements": [
+      "0 V / 0 W / 0 % TDP relevés"
+    ],
+    "root_cause": "Pistes abîmées par une vis",
+    "fix": "Pistes restaurées ; pas de court 12 V ni 3,3 V ; tous les paramètres réaffichés ; mastic appliqué avec résine UV autour des puces mémoire et du cœur",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Mastic thermique qui s'infiltre sous les puces"
+    ],
+    "tips": [
+      "Résine UV autour des puces pour empêcher le mastic de passer dessous ; se retire à la chaleur"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "PJmwQ6q3Zh0 | Asus Strix 4090 | reads 0 volts, 0 W, 0% TDP yet performs normally; seal intact but previously opened (paste on pads) | microscope: someone drove a screw into board from top (maybe anti-sag support); restored traces; no short on 12V or 3.3V; power OK; all parameters displayed again; applied thermal putty with clear UV resin around edges of memory chips and core to stop putty creeping under chips; memory temps lower, core not"
+  },
+  {
+    "case_id": "NWR-081",
+    "video_id": "r6Vr1yclNhQ",
+    "video_part": null,
+    "video_title": "RARE EVGA Kingpin resurection",
+    "video_url": "https://www.youtube.com/watch?v=r6Vr1yclNhQ",
+    "upload_date": "20251120",
+    "duration_s": 1021,
+    "view_count": 26853,
+    "card_model": "EVGA GTX 980 Classified Kingpin",
+    "card_family": "GTX 900 (Maxwell)",
+    "reported_symptom": "Erreurs mémoire sur D0 selon le propriétaire",
+    "diagnosis_steps": [
+      "Difficulté à lancer le test mémoire série 900 (MODS/MATS/NVMT)",
+      "D0 est une puce de coin reliée au coin du GPU",
+      "Soudure cassée sous le cœur suspectée, mais la mémoire Samsung perd ses pads avant que le cœur ne fissure",
+      "Coin de la puce D0 ébréché"
+    ],
+    "tools_used": [
+      "test mémoire",
+      "air chaud"
+    ],
+    "key_measurements": null,
+    "root_cause": "Puce mémoire D0 (Samsung) défectueuse/ébréchée",
+    "fix": "D0 remplacée par une puce fournie par le client ; MODS plus rapide, sans erreur",
+    "outcome": "fixed",
+    "difficulty_1_5": 3,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": null,
+    "tips": [
+      "Samsung/Hynix : pads fragiles"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "r6Vr1yclNhQ | EVGA 980 Classified Kingpin | owner reported memory errors on D0 | struggled to run 900-series memory test (MODS/MATS/NVMT); D0 is a corner chip connected to corner of GPU; suspected broken joint under core, but Samsung memory loses pads before core cracks; D0 chip corner chipped; replaced D0 with customer-provided chip; MODS ran faster, no errors, pass"
+  },
+  {
+    "case_id": "NWR-082",
+    "video_id": "NyQNwBMLKyg",
+    "video_part": null,
+    "video_title": "What happened to this 4090 ?",
+    "video_url": "https://www.youtube.com/watch?v=NyQNwBMLKyg",
+    "upload_date": "20251030",
+    "duration_s": 1564,
+    "view_count": 92259,
+    "card_model": "Gigabyte Aorus RTX 4090",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Client : connecteur fondu et composants arrachés ; refroidisseur très tordu, ailette de ventilateur cassée, une broche de connecteur enfoncée",
+    "diagnosis_steps": [
+      "Courts-circuits francs sur 12 V, mémoire, probablement 1,8 ; 5 V et PEX OK",
+      "Injection 1 V sur 12 V + caméra thermique -> driver MOSFET SIC 653A légèrement lumineux",
+      "Driver MOSFET retiré, court 12 V disparu, mémoire toujours en court",
+      "1,4 A, cœur qui chauffe ; tension mémoire appliquée -> bord du cœur qui brille"
+    ],
+    "tools_used": [
+      "multimètre",
+      "injection de tension",
+      "caméra thermique",
+      "air chaud"
+    ],
+    "key_measurements": [
+      "Courts-circuits 12 V et mémoire",
+      "1,4 A"
+    ],
+    "root_cause": "Driver MOSFET en court-circuit puis cœur mort",
+    "fix": "Aucune (cœur mort)",
+    "outcome": "no_fix",
+    "difficulty_1_5": 5,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Dommages physiques importants"
+    ],
+    "tips": null,
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "NyQNwBMLKyg | Gigabyte Aorus 4090 | customer: melted connector and knocked-off components; severely bent/twisted cooler, broken fan fin, one connector pin pushed in, RMA arrows | dead shorts on 12V, memory, likely 1.8; 5V and PEX OK; injected 1V on 12V + thermal camera -> driver MOSFET SIC 653A slight glow; removed driver MOSFET, 12V short gone, memory still shorted; 1.4A, core getting hot; applied memory voltage -> core edge glowing -> core dead, no fix"
+  },
+  {
+    "case_id": "NWR-083",
+    "video_id": "9Tfts8yFW38",
+    "video_part": null,
+    "video_title": "10/10 graphics cards fixed",
+    "video_url": "https://www.youtube.com/watch?v=9Tfts8yFW38",
+    "upload_date": "20251108",
+    "duration_s": 2233,
+    "view_count": 49530,
+    "card_model": "Gigabyte RTX 4070 Ti Super Windforce (10e de 10 cartes abîmées en transport)",
+    "card_family": "RTX 40 (Ada)",
+    "reported_symptom": "Flèche RMA : condensateurs arrachés au dos ; légère torsion de la carte",
+    "diagnosis_steps": [
+      "Deux condensateurs au dos remplacés depuis un donneur Gigabyte (ils empêchent la détection, à réparer d'abord)",
+      "Une piste réparée ; lignes de données OK",
+      "Test mémoire erreur A1",
+      "Cœur et puce mémoire A1 soulevés ; pads arrachés sous la puce mémoire",
+      "Pads suspects testés en poussant doucement avec un fer propre (un pad lâche s'est détaché)"
+    ],
+    "tools_used": [
+      "microscope",
+      "air chaud",
+      "masque UV",
+      "testeur de lignes de données",
+      "test mémoire",
+      "station de reballing",
+      "fer"
+    ],
+    "key_measurements": [
+      "1,5 A"
+    ],
+    "root_cause": "Dommage d'expédition : condensateurs arrachés et pads arrachés sous la mémoire A1",
+    "fix": "Condensateurs remplacés ; pads réparés ; cœur et mémoire rebillés ; poste",
+    "outcome": "fixed",
+    "difficulty_1_5": 4,
+    "difficulty_note": "estimation (non donnée par la source)",
+    "safety_burn_risks": [
+      "Grosse panne de fer pour la tresse peut arracher des pads"
+    ],
+    "tips": [
+      "Un pad oxydé n'accepte pas la soudure tant qu'il n'est pas préparé et étamé",
+      "Le masque transparent ramollit à chaud : pas pour restaurer des pads BGA"
+    ],
+    "source": "sous-titres automatiques YouTube (en) ; transcription brute : notes de travail",
+    "source_note_en": "9Tfts8yFW38 | Gigabyte 4070 Ti Super Windforce (10th of 10 shipping-damaged cards) | RMA arrow: knocked-off capacitors on back; slight board twist | replaced two capacitors on back from Gigabyte donor (they prevent detection, fix first); one trace fixed; clear UV mask; data lines OK; memory test error A1; lifted core and memory chip A1; ripped pads under memory chip; tested suspect pads by gently pushing with clean soldering iron (loose pad came off); repaired pads; reballed core and memory; resistances OK; 1.5A; posts. Tips: oxidised pad won't accept solder until prepped and tinned; clear mask softens when hot, not for BGA pad restoration; big wick tip can rip pads"
+  }
+]

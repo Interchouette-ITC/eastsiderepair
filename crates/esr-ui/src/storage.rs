@@ -1,0 +1,61 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use esr_core::Progress;
+use wasm_bindgen::closure::Closure;
+use wasm_bindgen::JsCast;
+use web_sys::window;
+
+const KEY: &str = "eastsiderepair.progress.v1";
+
+pub fn load_progress() -> Progress {
+    let Some(storage) = window().and_then(|w| w.local_storage().ok().flatten()) else {
+        return Progress::new();
+    };
+    match storage.get_item(KEY) {
+        Ok(Some(raw)) => serde_json::from_str(&raw).unwrap_or_else(|_| Progress::new()),
+        _ => Progress::new(),
+    }
+}
+
+pub fn save_progress(progress: &Progress) {
+    let Some(storage) = window().and_then(|w| w.local_storage().ok().flatten()) else {
+        return;
+    };
+    if let Ok(raw) = serde_json::to_string(progress) {
+        let _ = storage.set_item(KEY, &raw);
+    }
+}
+
+pub fn spawn_interval(ms: i32, f: impl FnMut() + 'static) {
+    let cb = Closure::wrap(Box::new(f) as Box<dyn FnMut()>);
+    if let Some(w) = window() {
+        let _ = w.set_interval_with_callback_and_timeout_and_arguments_0(
+            cb.as_ref().unchecked_ref(),
+            ms,
+        );
+    }
+    cb.forget();
+}
+
+pub fn spawn_raf(mut f: impl FnMut(f64) + 'static) {
+    let slot: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>> = Rc::new(RefCell::new(None));
+    let slot2 = slot.clone();
+    *slot.borrow_mut() = Some(Closure::wrap(Box::new(move |t: f64| {
+        f(t);
+        if let (Some(w), Some(cb)) = (window(), slot2.borrow().as_ref()) {
+            let _ = w.request_animation_frame(cb.as_ref().unchecked_ref());
+        }
+    }) as Box<dyn FnMut(f64)>));
+    let first = slot.borrow();
+    if let (Some(w), Some(cb)) = (window(), first.as_ref()) {
+        let _ = w.request_animation_frame(cb.as_ref().unchecked_ref());
+    }
+}
+
+pub fn now_ms() -> f64 {
+    window()
+        .and_then(|w| w.performance())
+        .map(|p| p.now())
+        .unwrap_or(0.0)
+}
