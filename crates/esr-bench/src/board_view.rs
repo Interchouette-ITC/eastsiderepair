@@ -14,6 +14,7 @@ pub struct BoardSnapshot {
     pub microscope: bool,
     pub fault_part: String,
     pub model: String,
+    pub gpu_id: String,
     pub parts: Vec<PartDraw>,
 }
 
@@ -65,6 +66,7 @@ impl BoardSnapshot {
             microscope: session.tool == esr_core::Tool::Microscope,
             fault_part: session.case.fault_part.clone(),
             model: session.board.model.clone(),
+            gpu_id: session.board.id.clone(),
             parts,
         }
     }
@@ -174,6 +176,12 @@ pub struct BoardView {
     fan_spin: f32,
     #[rust]
     particles: Vec<Particle>,
+    #[rust]
+    heat_texture: Option<Texture>,
+    #[rust]
+    heat_ready: bool,
+    #[rust]
+    crosshair: Vec2d,
 }
 
 #[derive(Clone)]
@@ -225,6 +233,16 @@ impl ScriptHook for BoardView {
                 &self.depth_texture,
                 DrawPassClearDepth::ClearWith(1.0),
             );
+            self.heat_texture = Some(Texture::new_with_format(
+                cx,
+                TextureFormat::VecBGRAu8_32 {
+                    width: 320,
+                    height: 200,
+                    data: Some(vec![0xff10_0818; 320 * 200]),
+                    updated: TextureUpdated::Full,
+                },
+            ));
+            self.heat_ready = true;
             self.pass.set_keep_camera_matrix(cx, true);
             self.next_frame = cx.new_next_frame();
         });
@@ -279,6 +297,7 @@ impl Widget for BoardView {
             Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
                 cx.set_cursor(MouseCursor::Grab);
                 self.hover = self.pick(cx, fe.abs);
+                self.crosshair = fe.abs;
                 self.area.redraw(cx);
             }
             Hit::FingerDown(fe) => {
@@ -328,8 +347,31 @@ impl BoardView {
             vec3(6.4, 0.08, 4.0 * squash),
             vec3(0.0, 0.0, 0.0),
         );
-        self.draw_mesh.color = board_tint(&snapshot.model, snapshot.side_back);
+        self.draw_mesh.color = board_tint(&snapshot.gpu_id, snapshot.side_back);
         self.draw_mesh.draw(cx, mesh);
+        for (hx, hz) in [(-5.8, -3.5), (5.8, -3.5), (-5.8, 3.5), (5.8, 3.5)] {
+            self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                vec3(0.16, 0.05, 0.16),
+                vec3(hx, 0.1, hz * flip),
+            );
+            self.draw_mesh.color = vec4(0.02, 0.02, 0.03, 1.0);
+            self.draw_mesh.draw(cx, mesh);
+        }
+        if !snapshot.side_back {
+            for pin in 0..18 {
+                let x = -3.2 + pin as f32 * 0.36;
+                self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                    vec3(0.08, 0.03, 0.22),
+                    vec3(x, 0.12, 3.55),
+                );
+                self.draw_mesh.color = vec4(0.86, 0.7, 0.28, 1.0);
+                self.draw_mesh.draw(cx, mesh);
+            }
+            self.draw_mesh.model =
+                Mat4f::nonuniform_scaled_translation(vec3(1.15, 0.04, 1.15), vec3(0.0, 0.12, 0.0));
+            self.draw_mesh.color = vec4(0.18, 0.2, 0.16, 1.0);
+            self.draw_mesh.draw(cx, mesh);
+        }
 
         for part in snapshot
             .parts
@@ -425,41 +467,43 @@ impl BoardView {
                 }
             }
         }
-        if snapshot.thermal {
-            let mut hottest = 24.0f32;
-            for part in snapshot
-                .parts
-                .iter()
-                .filter(|p| p.back == snapshot.side_back)
-            {
-                hottest = hottest.max(part.temp);
-                let heat = ((part.temp - 24.0) / 70.0).clamp(0.0, 1.0);
-                let (x, z) = part_center(part, flip);
-                let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
-                let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
-                let bloom = if snapshot.injecting && part.id == snapshot.fault_part {
-                    1.0
-                } else if heat > 0.55 {
-                    0.55
-                } else {
-                    0.08
-                };
-                self.draw_thermal
-                    .set_uniform(cx, live_id!(heat), &[heat.max(0.12)]);
-                self.draw_thermal.set_uniform(cx, live_id!(bloom), &[bloom]);
-                let size = 22.0 + heat as f64 * 54.0 + if bloom > 0.8 { 28.0 } else { 0.0 };
-                self.draw_thermal.draw_abs(
-                    cx,
-                    Rect {
-                        pos: dvec2(sx - size * 0.5, sy - size * 0.5),
-                        size: dvec2(size, size),
-                    },
-                );
+        if snapshot.thermal && self.heat_ready {
+            let (pixels, peak) = raster_ironbow(&snapshot, flip);
+            if let Some(texture) = self.heat_texture.as_ref() {
+                texture.set_data_u32(cx, 320, 200, pixels);
+                self.draw_thermal.draw_vars.set_texture(0, texture);
             }
+            let view = Rect {
+                pos: dvec2(rect.pos.x + 8.0, rect.pos.y + 36.0),
+                size: dvec2(rect.size.x - 56.0, rect.size.y - 52.0),
+            };
+            self.draw_thermal.draw_abs(cx, view);
+            let bar = Rect {
+                pos: dvec2(rect.pos.x + rect.size.x - 40.0, rect.pos.y + 48.0),
+                size: dvec2(16.0, rect.size.y - 90.0),
+            };
+            self.draw_text.draw_abs(
+                cx,
+                dvec2(bar.pos.x - 8.0, bar.pos.y - 14.0),
+                &format!("{peak:.0}"),
+            );
+            self.draw_text
+                .draw_abs(cx, dvec2(bar.pos.x - 4.0, bar.pos.y + bar.size.y), "24");
+            let cxh = if self.crosshair.x > 0.0 {
+                self.crosshair
+            } else {
+                dvec2(
+                    view.pos.x + view.size.x * 0.5,
+                    view.pos.y + view.size.y * 0.5,
+                )
+            };
+            self.draw_text
+                .draw_abs(cx, dvec2(cxh.x - 6.0, cxh.y - 8.0), "+");
+            let sample = sample_temp(&snapshot, flip, view, cxh);
             self.draw_text.draw_abs(
                 cx,
                 dvec2(rect.pos.x + 12.0, rect.pos.y + 28.0),
-                &format!("THERMAL  peak {:.0} C", hottest),
+                &format!("FLIR  {sample:.1} C   peak {peak:.0} C"),
             );
         }
         let origin = snapshot
@@ -564,18 +608,130 @@ pub fn part_center(part: &PartDraw, flip: f32) -> (f32, f32) {
     (x, z)
 }
 
-fn board_tint(model: &str, back: bool) -> Vec4f {
-    if back {
-        return vec4(0.08, 0.28, 0.4, 1.0);
+fn ironbow(t: f32) -> (u8, u8, u8) {
+    let t = t.clamp(0.0, 1.0);
+    let stops = [
+        (0.00, (0.0, 0.0, 0.0)),
+        (0.18, (0.25, 0.0, 0.45)),
+        (0.38, (0.75, 0.05, 0.12)),
+        (0.58, (1.0, 0.35, 0.0)),
+        (0.78, (1.0, 0.85, 0.1)),
+        (1.00, (1.0, 1.0, 0.95)),
+    ];
+    let mut i = 0;
+    while i + 1 < stops.len() && t > stops[i + 1].0 {
+        i += 1;
     }
-    if model.contains("7900") {
-        vec4(0.12, 0.28, 0.22, 1.0)
-    } else if model.contains("5090") {
-        vec4(0.05, 0.22, 0.18, 1.0)
-    } else if model.contains("3090") {
-        vec4(0.08, 0.32, 0.2, 1.0)
+    let (t0, c0) = stops[i];
+    let (t1, c1) = stops[(i + 1).min(stops.len() - 1)];
+    let u = if (t1 - t0).abs() < f32::EPSILON {
+        0.0
     } else {
-        vec4(0.07, 0.36, 0.24, 1.0)
+        (t - t0) / (t1 - t0)
+    };
+    let mix = |a: f32, b: f32| ((a + (b - a) * u) * 255.0) as u8;
+    (mix(c0.0, c1.0), mix(c0.1, c1.1), mix(c0.2, c1.2))
+}
+
+fn pack_bgra(r: u8, g: u8, b: u8) -> u32 {
+    0xff00_0000 | ((r as u32) << 16) | ((g as u32) << 8) | b as u32
+}
+
+fn raster_ironbow(snapshot: &BoardSnapshot, flip: f32) -> (Vec<u32>, f32) {
+    let w = 320usize;
+    let h = 200usize;
+    let mut peak = 24.0f32;
+    for part in &snapshot.parts {
+        if part.back == snapshot.side_back {
+            peak = peak.max(part.temp);
+        }
+    }
+    let span = (peak - 24.0).max(12.0);
+    let mut pixels = vec![0u32; w * h];
+    for y in 0..h {
+        for x in 0..w {
+            let mut heat = 0.0f32;
+            let px = (x as f32 / w as f32 - 0.5) * 12.8;
+            let pz = (y as f32 / h as f32 - 0.5) * 8.0;
+            for part in snapshot
+                .parts
+                .iter()
+                .filter(|part| part.back == snapshot.side_back)
+            {
+                let (cx, cz) = part_center(part, flip);
+                let dx = px - cx;
+                let dz = pz - cz;
+                let radius = (part.w.max(part.h) / 80.0).max(0.35);
+                let falloff = (-(dx * dx + dz * dz) / (radius * radius * 1.8)).exp();
+                let local = ((part.temp - 24.0) / span).clamp(0.0, 1.0);
+                heat = heat.max(local * falloff);
+            }
+            // PCB body stays a little above black so the outline reads.
+            let body = if px.abs() < 6.4 && pz.abs() < 4.0 {
+                0.08
+            } else {
+                0.0
+            };
+            let (r, g, b) = ironbow(heat.max(body));
+            pixels[y * w + x] = pack_bgra(r, g, b);
+        }
+    }
+    // Scale bar on the right edge of the texture.
+    for y in 0..h {
+        let t = 1.0 - y as f32 / (h as f32 - 1.0);
+        let (r, g, b) = ironbow(t);
+        for x in (w - 10)..w {
+            pixels[y * w + x] = pack_bgra(r, g, b);
+        }
+    }
+    (pixels, peak)
+}
+
+fn sample_temp(snapshot: &BoardSnapshot, flip: f32, view: Rect, at: Vec2d) -> f32 {
+    if view.size.x < 1.0 || view.size.y < 1.0 {
+        return 24.0;
+    }
+    let nx = ((at.x - view.pos.x) / view.size.x) as f32;
+    let ny = ((at.y - view.pos.y) / view.size.y) as f32;
+    let px = (nx - 0.5) * 12.8;
+    let pz = (ny - 0.5) * 8.0;
+    let mut best = 24.0f32;
+    let mut best_d = f32::MAX;
+    for part in snapshot
+        .parts
+        .iter()
+        .filter(|part| part.back == snapshot.side_back)
+    {
+        let (cx, cz) = part_center(part, flip);
+        let d = (px - cx).hypot(pz - cz);
+        if d < best_d {
+            best_d = d;
+            best = part.temp;
+        }
+    }
+    best
+}
+
+fn board_tint(gpu_id: &str, back: bool) -> Vec4f {
+    if back {
+        return match gpu_id {
+            "evga3090" | "msi3080" | "msi4080" | "msi4090" | "msi5090" => {
+                vec4(0.05, 0.06, 0.08, 1.0)
+            }
+            "strix3090" => vec4(0.12, 0.04, 0.05, 1.0),
+            "sapphire7900" => vec4(0.04, 0.08, 0.14, 1.0),
+            _ => vec4(0.06, 0.16, 0.14, 1.0),
+        };
+    }
+    match gpu_id {
+        "zotac5090" => vec4(0.05, 0.2, 0.16, 1.0),
+        "evga3090" => vec4(0.08, 0.08, 0.09, 1.0),
+        "strix3090" => vec4(0.1, 0.05, 0.06, 1.0),
+        "sapphire7900" => vec4(0.05, 0.1, 0.16, 1.0),
+        "msi3080" | "msi4080" => vec4(0.07, 0.07, 0.08, 1.0),
+        "msi4090" | "msi5090" => vec4(0.04, 0.05, 0.07, 1.0),
+        "rtx5070ti" => vec4(0.06, 0.12, 0.1, 1.0),
+        _ => vec4(0.07, 0.28, 0.2, 1.0),
     }
 }
 

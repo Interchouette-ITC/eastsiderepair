@@ -46,7 +46,7 @@ fn catalog_has_83_cases_and_keeps_nulls() {
 #[test]
 fn five_playable_cases_credit_northwestrepair() {
     let playable = cases();
-    assert_eq!(playable.len(), 5);
+    assert_eq!(playable.len(), 10);
     for case in playable {
         assert!(case.debrief.fr.contains("NorthWestRepair"));
         assert!(case.debrief.en.contains("https://www.youtube.com/watch?v="));
@@ -224,6 +224,59 @@ fn injection_warms_the_shorted_driver() {
         s.temp_of("DRV")
     );
     assert!(s.temp_of("GPU") < 40.0);
+}
+
+#[test]
+fn new_catalog_cases_can_be_cleared() {
+    let mut screw = Session::start(case_by_id("nwr-042").unwrap());
+    screw.inject_limit_a = 4.0;
+    screw.inject_volts = 1.0;
+    screw.set_tool(Tool::BenchPsu);
+    screw.select("J12");
+    assert!(screw.supply_amps() > 2.5);
+    screw.stop_inject();
+    for part in ["DRV", "AL00", "Q10", "PWM"] {
+        finish_replace(&mut screw, part);
+    }
+    assert!(
+        screw.fault_cleared(),
+        "screw burned={:?} removed={:?}",
+        screw.burned,
+        screw.removed
+    );
+
+    let mut sag = Session::start(case_by_id("nwr-071").unwrap());
+    sag.set_tool(Tool::Flux);
+    sag.select("GPU");
+    sag.set_tool(Tool::Reball);
+    sag.select("GPU");
+    sag.hot_temp_c = 260.0;
+    sag.hot_flow = 40.0;
+    sag.start_heat();
+    for _ in 0..24 {
+        sag.tick(0.25);
+    }
+    sag.stop_heat();
+    assert!(sag.fault_cleared(), "temp={}", sag.temp_of("GPU"));
+
+    let mut crack = Session::start(case_by_id("nwr-025").unwrap());
+    crack.set_tool(Tool::Spare);
+    crack.select("CRACK");
+    assert!(crack.fault_cleared());
+
+    let mut drink = Session::start(case_by_id("nwr-033").unwrap());
+    for part in ["QM1", "DRV", "C12A", "LM1"] {
+        finish_replace(&mut drink, part);
+    }
+    assert!(drink.fault_cleared(), "burned={:?}", drink.burned);
+
+    let mut supr = Session::start(case_by_id("nwr-044").unwrap());
+    supr.set_tool(Tool::Multimeter);
+    supr.meter_mode = MeterMode::Resistance;
+    supr.select("RDP");
+    assert_eq!(supr.last_reading.as_deref(), Some("1000 Ω"));
+    finish_replace(&mut supr, "RDP");
+    assert!(supr.fault_cleared(), "burned={:?}", supr.burned);
 }
 
 #[test]

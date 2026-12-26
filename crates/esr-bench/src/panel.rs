@@ -33,7 +33,7 @@ script_mod! {
     mod.widgets.MeterFaceBase = #(MeterFace::register_widget(vm))
     mod.widgets.MeterFace = set_type_default() do mod.widgets.MeterFaceBase {
         width: Fill
-        height: 118
+        height: 150
         draw_bg +: {
             pixel: fn() {
                 let p = self.pos * self.rect_size
@@ -169,14 +169,23 @@ impl Widget for MeterFace {
         self.draw_bg.draw_abs(cx, rect);
         self.draw_text.draw_abs(
             cx,
-            dvec2(rect.pos.x + 16.0, rect.pos.y + 18.0),
+            dvec2(rect.pos.x + 16.0, rect.pos.y + 16.0),
             &self.reading,
         );
         self.draw_text.draw_abs(
             cx,
-            dvec2(rect.pos.x + 16.0, rect.pos.y + 72.0),
-            &format!("{}   {}", self.mode, self.amps),
+            dvec2(rect.pos.x + 16.0, rect.pos.y + 48.0),
+            &format!("7-SEG  {}", self.reading),
         );
+        let dial = match self.mode.as_str() {
+            "Ω" => "◉ Ω   ○ diode   ○ V",
+            "DIODE" => "○ Ω   ◉ diode   ○ V",
+            _ => "○ Ω   ○ diode   ◉ V",
+        };
+        self.draw_text
+            .draw_abs(cx, dvec2(rect.pos.x + 16.0, rect.pos.y + 88.0), dial);
+        self.draw_text
+            .draw_abs(cx, dvec2(rect.pos.x + 16.0, rect.pos.y + 112.0), &self.amps);
         self.area = self.draw_bg.area();
         DrawStep::done()
     }

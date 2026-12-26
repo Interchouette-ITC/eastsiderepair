@@ -681,7 +681,73 @@ pub fn catalog() -> Vec<GpuBoard> {
             tdp_w: 355,
             parts: layout(12, true),
         },
+        GpuBoard {
+            id: "msi4080".into(),
+            vendor: "MSI".into(),
+            model: "RTX 4080".into(),
+            year: 2022,
+            tdp_w: 320,
+            parts: layout(8, true),
+        },
+        GpuBoard {
+            id: "rtx5070ti".into(),
+            vendor: "NVIDIA".into(),
+            model: "RTX 5070 Ti".into(),
+            year: 2025,
+            tdp_w: 300,
+            parts: with_crack(layout(8, true)),
+        },
+        GpuBoard {
+            id: "msi4090".into(),
+            vendor: "MSI".into(),
+            model: "RTX 4090".into(),
+            year: 2022,
+            tdp_w: 450,
+            parts: layout(12, true),
+        },
+        GpuBoard {
+            id: "msi5090".into(),
+            vendor: "MSI".into(),
+            model: "RTX 5090 SUPRIM".into(),
+            year: 2025,
+            tdp_w: 575,
+            parts: with_dp_resistor(layout(12, true)),
+        },
     ]
+}
+
+fn with_crack(mut parts: Vec<Part>) -> Vec<Part> {
+    parts.push(part(
+        "CRACK",
+        PartKind::Resistor,
+        "CRACK",
+        "Fissure du PCB",
+        "PCB crack",
+        Side::Front,
+        470.0,
+        300.0,
+        80.0,
+        10.0,
+        "1v8",
+    ));
+    parts
+}
+
+fn with_dp_resistor(mut parts: Vec<Part>) -> Vec<Part> {
+    parts.push(part(
+        "RDP",
+        PartKind::Resistor,
+        "RDP",
+        "Résistance près du DisplayPort",
+        "Resistor near the DisplayPort",
+        Side::Back,
+        820.0,
+        180.0,
+        22.0,
+        12.0,
+        "pex",
+    ));
+    parts
 }
 
 pub fn board_by_id(id: &str) -> Option<GpuBoard> {

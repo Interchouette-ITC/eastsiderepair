@@ -69,19 +69,9 @@ script_mod! {
             }
         }
         draw_thermal +: {
-            heat: uniform(0.0)
-            bloom: uniform(0.0)
+            heat_texture: texture_2d(float)
             pixel: fn() {
-                let t = clamp(self.heat, 0.0, 1.0)
-                let cold = vec3(0.05, 0.08, 0.35)
-                let mid = vec3(0.1, 0.75, 0.35)
-                let hot = vec3(1.0, 0.85, 0.15)
-                let peak = vec3(1.0, 0.2, 0.05)
-                var rgb = mix(cold, mid, smoothstep(0.0, 0.45, t))
-                rgb = mix(rgb, hot, smoothstep(0.4, 0.75, t))
-                rgb = mix(rgb, peak, smoothstep(0.7, 1.0, t))
-                let glow = self.bloom * smoothstep(0.55, 1.0, t)
-                return vec4(rgb + vec3(glow, glow * 0.4, 0.1), 0.42 + t * 0.4)
+                return self.heat_texture.sample(self.pos)
             }
         }
     }
@@ -97,9 +87,9 @@ script_mod! {
                     spacing: 8
                     padding: 10
                     header := Label{
-                        text: "EastSideRepair · établi 3D · Interchouette"
-                        draw_text.color: #x99eeff
-                        draw_text.text_style.font_size: 16
+                        text: "EASTSIDERREPAIR  ·  CRT  ·  INTERCHOUETTE"
+                        draw_text.color: #x7dffb0
+                        draw_text.text_style.font_size: 18
                     }
                     status := Label{
                         text: "Chargement du cas…"
@@ -139,6 +129,12 @@ script_mod! {
                             case_002 := Button{text: "NWR-002"}
                             case_019 := Button{text: "NWR-019"}
                             case_013 := Button{text: "NWR-013"}
+                            case_042 := Button{text: "NWR-042"}
+                            case_071 := Button{text: "NWR-071"}
+                            case_025 := Button{text: "NWR-025"}
+                            case_033 := Button{text: "NWR-033"}
+                            case_044 := Button{text: "NWR-044"}
+                            tool_reball := Button{text: "Reball"}
                             screens_1 := Button{text: "1 écran"}
                             screens_2 := Button{text: "2 écrans"}
                             screens_3 := Button{text: "3 écrans"}
@@ -259,12 +255,8 @@ script_mod! {
                         draw_text.color: #x99eeff
                     }
                     board_map := mod.widgets.BoardMap{}
-                    schematic := Label{
-                        width: Fill
-                        text: "Schéma"
-                        draw_text.color: #xf3efe6
-                        draw_text.text_style.font_size: 12
-                    }
+                    notes_flip := Button{text: "Boardview recto/verso"}
+                    schematic := mod.widgets.Schematic{}
                     notes_hint := Label{
                         width: Fill
                         text: "Notes"
@@ -324,6 +316,9 @@ impl App {
         if let Some(case) = esr_core::case_by_id(&case_id) {
             let title = case.title.fr.clone();
             let mut session = esr_core::Session::start(case);
+            if std::env::var("ESR_SIDE").ok().as_deref() == Some("back") {
+                session.flip();
+            }
             match std::env::var("ESR_DEMO").ok().as_deref() {
                 Some("thermal") => {
                     session.inject_volts = 1.0;
@@ -453,8 +448,7 @@ impl App {
         self.ui
             .widget(cx, ids!(board_map))
             .set_map_snapshot(session);
-        let schematic = schematic_text(session);
-        self.ui.label(cx, ids!(schematic)).set_text(cx, &schematic);
+        self.ui.widget(cx, ids!(schematic)).set_schematic(session);
         self.ui.label(cx, ids!(notes_score)).set_text(
             cx,
             &format!("Score {} · ★{}", session.score, session.stars()),
@@ -573,7 +567,12 @@ impl MatchEvent for App {
         if self.ui.button(cx, ids!(tool_spare)).clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Spare));
         }
-        if self.ui.button(cx, ids!(flip)).clicked(actions) {
+        if self.ui.button(cx, ids!(tool_reball)).clicked(actions) {
+            self.with_session(cx, |s| s.set_tool(esr_core::Tool::Reball));
+        }
+        if self.ui.button(cx, ids!(flip)).clicked(actions)
+            || self.ui.button(cx, ids!(notes_flip)).clicked(actions)
+        {
             self.with_session(cx, |s| s.flip());
         }
         if self.ui.button(cx, ids!(power)).clicked(actions) {
@@ -646,6 +645,11 @@ impl MatchEvent for App {
             (ids!(case_002), "nwr-002"),
             (ids!(case_019), "nwr-019"),
             (ids!(case_013), "nwr-013"),
+            (ids!(case_042), "nwr-042"),
+            (ids!(case_071), "nwr-071"),
+            (ids!(case_025), "nwr-025"),
+            (ids!(case_033), "nwr-033"),
+            (ids!(case_044), "nwr-044"),
         ] {
             if self.ui.button(cx, id).clicked(actions) {
                 if let Some(case) = esr_core::case_by_id(case_id) {
@@ -880,31 +884,6 @@ fn place_window(
     }
 }
 
-fn schematic_text(session: &esr_core::Session) -> String {
-    let rail = session
-        .selected
-        .as_ref()
-        .and_then(|id| session.board.part(id))
-        .map(|part| part.rail.as_str())
-        .unwrap_or("—");
-    let net = match session.case.fault {
-        esr_core::Fault::DriverMosfetDualShort => {
-            "12 V et mémoire en court. Un driver MOSFET peut tenir les deux rails."
-        }
-        esr_core::Fault::BlownFuseDriver => {
-            "Fusible 12 V ouvert, driver AL00, PMIC tiède après remplacement du driver."
-        }
-        esr_core::Fault::DeadPexRegulator => {
-            "PEX à 0 V. 12 V, 1,8 V, mémoire et cœur présents. Régulateur GS9216."
-        }
-        esr_core::Fault::Shorted075Cap => "Rail 0,75 V en court au dos. Rien de chaud à l'avant.",
-        esr_core::Fault::BadB0Resistor => {
-            "Pas un court. RB0 se compare à la résistance voisine près de B0."
-        }
-    };
-    format!("SCHÉMA  rail sondé : {rail}\n{net}")
-}
-
-pub use board_map::{BoardMap, BoardMapExt};
+pub use board_map::{BoardMap, BoardMapExt, SchematicView};
 pub use board_view::{BoardView, BoardWidgetExt, DrawLitMesh};
 pub use panel::{BenchKnob, MeterFace, PanelWidgetExt};

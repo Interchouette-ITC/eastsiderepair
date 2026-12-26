@@ -44,6 +44,16 @@ pub enum Fault {
     Shorted075Cap,
     /// NWR-013: B0 resistor reads 6K instead of the neighbour 360 ohm.
     BadB0Resistor,
+    /// NWR-042: long screw punched the Strix 3090; 12 V short, about 3 A.
+    ScrewOfDeath,
+    /// NWR-071: sag ripped pads under the MSI 4080 core.
+    SagRippedPads,
+    /// NWR-025: cracked 5070 Ti PCB; only 5 V present.
+    CrackedPcb,
+    /// NWR-033: energy drink, chain of shorts, corroded fingers.
+    EnergyDrink,
+    /// NWR-044: half-broken resistor on the back of the MSI 5090 SUPRIM.
+    HalfBrokenResistor,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -358,6 +368,12 @@ impl Session {
         if self.removed.contains(id) && !self.replaced.contains(id) {
             return "OL".into();
         }
+        if id == "RDP"
+            && self.case.fault == Fault::HalfBrokenResistor
+            && !self.replaced.contains("RDP")
+        {
+            return "1000 Ω".into();
+        }
         if id == "RB0" || id == "RN1" {
             let ohms = if id == "RN1" || self.replaced.contains("RB0") {
                 360.0
@@ -428,6 +444,37 @@ impl Session {
                     80.0
                 }
             }
+            Fault::ScrewOfDeath if !cleared => {
+                if rail == "12v" || id == "DRV" || id == "J12" {
+                    0.2
+                } else {
+                    80.0
+                }
+            }
+            Fault::EnergyDrink if !cleared => {
+                if rail == "12v" && self.replaced.contains("QM1") && self.replaced.contains("DRV") {
+                    6.0
+                } else if rail == "12v" || rail == "5v" || id == "J12" {
+                    0.3
+                } else {
+                    70.0
+                }
+            }
+            Fault::HalfBrokenResistor if id == "RDP" && !cleared => 1000.0,
+            Fault::HalfBrokenResistor if rail == "vram" => 4.0,
+            Fault::CrackedPcb
+            | Fault::SagRippedPads
+            | Fault::ScrewOfDeath
+            | Fault::EnergyDrink
+            | Fault::HalfBrokenResistor => {
+                if rail == "12v" {
+                    900.0
+                } else if rail == "vram" {
+                    52.0
+                } else {
+                    80.0
+                }
+            }
             Fault::DeadPexRegulator | Fault::BadB0Resistor | Fault::DriverMosfetDualShort => {
                 if rail == "pex" || rail == "pcie" {
                     6.0
@@ -493,6 +540,23 @@ impl Session {
                     "pex" | "pcie" => 0.0,
                     _ => 1.8,
                 },
+                Fault::CrackedPcb => match rail {
+                    "5v" | "3v3" => 5.0,
+                    _ => 0.0,
+                },
+                Fault::HalfBrokenResistor => match rail {
+                    "12v" => 12.1,
+                    "3v3" => 5.0,
+                    "1v8" => 1.8,
+                    "core" => 0.0,
+                    "vram" | "pex" | "pcie" => 0.0,
+                    _ => 1.2,
+                },
+                Fault::SagRippedPads => match rail {
+                    "12v" => 12.1,
+                    _ => 0.0,
+                },
+                Fault::ScrewOfDeath | Fault::EnergyDrink => 0.0,
                 Fault::BadB0Resistor => match rail {
                     "12v" => 12.1,
                     "core" => 0.90,
@@ -533,6 +597,11 @@ impl Session {
             Fault::DeadPexRegulator => id == "GS9216" && reading.contains("0.00"),
             Fault::Shorted075Cap => id == "C075" && reading.contains("0.3"),
             Fault::BadB0Resistor => id == "RB0" && reading.contains("6000"),
+            Fault::ScrewOfDeath => (id == "J12" || id == "DRV") && reading.contains("0.2"),
+            Fault::SagRippedPads => id == "GPU",
+            Fault::CrackedPcb => id == "CRACK",
+            Fault::EnergyDrink => (id == "J12" || id == "QM1") && reading.contains("0.3"),
+            Fault::HalfBrokenResistor => id == "RDP" && reading.contains("1000"),
         };
         if hit && !self.diagnosed {
             self.diagnosed = true;
@@ -559,7 +628,9 @@ impl Session {
             && !self.fault_cleared()
             && ((self.case.fault == Fault::DriverMosfetDualShort && id == "DRV")
                 || (self.case.fault == Fault::BlownFuseDriver && id == "AL00")
-                || (self.case.fault == Fault::Shorted075Cap && id == "C075")))
+                || (self.case.fault == Fault::Shorted075Cap && id == "C075")
+                || (self.case.fault == Fault::ScrewOfDeath && id == "DRV")
+                || (self.case.fault == Fault::EnergyDrink && id == "QM1")))
             || (self.powered
                 && self.case.fault == Fault::BlownFuseDriver
                 && id == "PMIC"
@@ -711,6 +782,15 @@ impl Session {
     }
 
     fn place_spare(&mut self, id: &str) {
+        if id == "CRACK" && self.case.fault == Fault::CrackedPcb {
+            self.replaced.insert(id.to_string());
+            self.push_log(
+                "Fils de pontage posés sur la fissure, 35 AWG pour l'alimentation et 40 AWG pour le signal.",
+                "Jumper wires placed on the crack, 35 AWG for power and 40 AWG for signal.",
+                "ok",
+            );
+            return;
+        }
         if !self.removed.contains(id) {
             self.push_log(
                 "Il faut d'abord retirer la pièce défectueuse.",
@@ -867,7 +947,9 @@ impl Session {
                 match self.case.fault {
                     Fault::DriverMosfetDualShort
                     | Fault::BlownFuseDriver
-                    | Fault::Shorted075Cap => {
+                    | Fault::Shorted075Cap
+                    | Fault::ScrewOfDeath
+                    | Fault::EnergyDrink => {
                         self.smoke = 1.0;
                         let fault_part = self.case.fault_part.clone();
                         self.fx("smoke", Some(&fault_part), 1.0);
@@ -889,6 +971,27 @@ impl Session {
                         self.push_log(
                             "Erreur 43 / erreurs mémoire sur B0. Les rails sont là : ce n'est pas un court.",
                             "Error 43 / memory errors on B0. Rails are present: this is not a short.",
+                            "warn",
+                        );
+                    }
+                    Fault::SagRippedPads => {
+                        self.push_log(
+                            "Détectée, mais pas d'image. Le microscope montre des pads arrachés sous le cœur.",
+                            "Detected, but no picture. The microscope shows ripped pads under the die.",
+                            "warn",
+                        );
+                    }
+                    Fault::CrackedPcb => {
+                        self.push_log(
+                            "Seul le 5 V est présent. 1,8 V, 1,2 V et PEX manquent. La fissure se voit des deux côtés.",
+                            "Only 5 V is present. 1.8 V, 1.2 V and PEX are missing. The crack shows on both sides.",
+                            "warn",
+                        );
+                    }
+                    Fault::HalfBrokenResistor => {
+                        self.push_log(
+                            "Environ 1 A. 5 V, 1,8 V et 1,2 V sont là. PEX, mémoire, MSVDD et NVVDD manquent.",
+                            "About 1 A. 5 V, 1.8 V and 1.2 V are present. PEX, memory, MSVDD and NVVDD are missing.",
                             "warn",
                         );
                     }
@@ -1016,8 +1119,15 @@ impl Session {
         }
         if matches!(tool, Tool::Reball) && target == "GPU" {
             let t = *self.temps.get("GPU").unwrap_or(&24.0);
-            if t >= 230.0 && self.removed.contains("GPU") {
+            if t >= 230.0
+                && (self.removed.contains("GPU") || self.case.fault == Fault::SagRippedPads)
+            {
                 self.reballed = true;
+                self.push_log(
+                    "Pads réparés, cœur rebillé.",
+                    "Pads repaired, die reballed.",
+                    "ok",
+                );
             }
         }
     }
@@ -1105,6 +1215,17 @@ impl Session {
                     && self.replaced.contains("C075C")
             }
             Fault::BadB0Resistor => self.removed.contains("RB0") && self.replaced.contains("RB0"),
+            Fault::ScrewOfDeath => ["DRV", "AL00", "Q10", "PWM"]
+                .iter()
+                .all(|id| self.removed.contains(*id) && self.replaced.contains(*id)),
+            Fault::SagRippedPads => self.reballed,
+            Fault::CrackedPcb => self.replaced.contains("CRACK"),
+            Fault::EnergyDrink => ["QM1", "DRV", "C12A", "LM1"]
+                .iter()
+                .all(|id| self.replaced.contains(*id)),
+            Fault::HalfBrokenResistor => {
+                self.removed.contains("RDP") && self.replaced.contains("RDP")
+            }
         }
     }
 
@@ -1142,9 +1263,19 @@ impl Session {
         if self.injecting {
             let short = matches!(
                 self.case.fault,
-                Fault::DriverMosfetDualShort | Fault::BlownFuseDriver | Fault::Shorted075Cap
+                Fault::DriverMosfetDualShort
+                    | Fault::BlownFuseDriver
+                    | Fault::Shorted075Cap
+                    | Fault::ScrewOfDeath
+                    | Fault::EnergyDrink
             ) && !self.fault_cleared();
-            let r = if short { 0.35 } else { 18.0 };
+            let r = if self.case.fault == Fault::ScrewOfDeath && short {
+                0.33
+            } else if short {
+                0.35
+            } else {
+                18.0
+            };
             (self.inject_volts / r).min(self.inject_limit_a)
         } else if self.powered {
             if !self.fault_cleared()
@@ -1415,6 +1546,206 @@ pub fn cases() -> Vec<RepairCase> {
             source_id: "NWR-013".into(),
             video_url: "https://www.youtube.com/watch?v=p5-XHB6m-PY".into(),
             video_title: "Rare and easy to fix reason for your GPU not posting (Error code 43)".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-042".into(),
+            gpu_id: "strix3090".into(),
+            title: Text::new(
+                "NWR-042 · Strix 3090, vis de la mort",
+                "NWR-042 · Strix 3090, screw of death",
+            ),
+            ticket: Text::new(
+                "Vis trop longue enfoncée dans le PCB après un changement de pads.",
+                "A too-long screw driven into the PCB after a pad change.",
+            ),
+            symptoms: Text::new(
+                "Court-circuit 12 V. Environ 3 A en injection.",
+                "12 V short. About 3 A under injection.",
+            ),
+            goal: Text::new(
+                "Trouver les drivers MOSFET et le contrôleur détruits, les remplacer.",
+                "Find the destroyed driver MOSFETs and controller, then replace them.",
+            ),
+            fault: Fault::ScrewOfDeath,
+            fault_part: "DRV".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec!["nwr-013".into()],
+            tips: vec![Text::new(
+                "Soulever une résistance pour savoir si le court vient du contrôleur ou du MOSFET.",
+                "Lift a resistor to tell whether the short is the controller or the MOSFET.",
+            )],
+            debrief: Text::new(
+                "Vis trop longue : 3 driver MOSFET et le contrôleur de phases détruits. Cœur survécu. Source : NorthWestRepair, « Common problem with Asus STRIX 3090 (screw of death) », https://www.youtube.com/watch?v=lzKnpMOzWAY",
+                "Too-long screw: 3 driver MOSFETs and the phase controller destroyed. The die survived. Source: NorthWestRepair, \"Common problem with Asus STRIX 3090 (screw of death)\", https://www.youtube.com/watch?v=lzKnpMOzWAY",
+            ),
+            practices: Text::new(
+                "Pas de fusibles 12 V sur ces Asus. Une vis trop longue perce les couches.",
+                "These Asus boards have no 12 V fuses. A too-long screw punches the layers.",
+            ),
+            source_id: "NWR-042".into(),
+            video_url: "https://www.youtube.com/watch?v=lzKnpMOzWAY".into(),
+            video_title: "Common problem with Asus STRIX 3090 (screw of death)".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-071".into(),
+            gpu_id: "msi4080".into(),
+            title: Text::new(
+                "NWR-071 · MSI 4080 affaissée",
+                "NWR-071 · sagging MSI 4080",
+            ),
+            ticket: Text::new(
+                "Plante, pas d'affichage, détectée, test mémoire OK, tourne en x8.",
+                "Crashes, no display, detected, memory test passes, runs at x8.",
+            ),
+            symptoms: Text::new(
+                "Sur riser elle fonctionne. Dans le slot, ventilateurs à fond. Environ 1,6 A.",
+                "Works on a riser. In the slot, fans at full speed. About 1.6 A.",
+            ),
+            goal: Text::new(
+                "Voir les pads arrachés sous le cœur, réparer et rebiller.",
+                "See the ripped pads under the die, repair them and reball.",
+            ),
+            fault: Fault::SagRippedPads,
+            fault_part: "GPU".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec!["nwr-042".into()],
+            tips: vec![Text::new(
+                "Le testeur de lignes ne montre que la continuité, pas la qualité du signal.",
+                "A data-line tester only shows continuity, not signal quality.",
+            )],
+            debrief: Text::new(
+                "Affaissement : environ 9-10 pads arrachés sous le cœur. Pads réparés, cœur rebillé, la carte poste. Source : NorthWestRepair, « MSI 4080 regular gamer what can go wrong ? », https://www.youtube.com/watch?v=YRG0CkS4p0k",
+                "Sag: about 9-10 pads ripped under the die. Pads repaired, die reballed, the card posts. Source: NorthWestRepair, \"MSI 4080 regular gamer what can go wrong ?\", https://www.youtube.com/watch?v=YRG0CkS4p0k",
+            ),
+            practices: Text::new(
+                "Soutenir la carte. Un slot qui plie peut arracher les pads du cœur.",
+                "Support the card. A slot that bends can rip the die pads.",
+            ),
+            source_id: "NWR-071".into(),
+            video_url: "https://www.youtube.com/watch?v=YRG0CkS4p0k".into(),
+            video_title: "MSI 4080 regular gamer what can go wrong ?".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-025".into(),
+            gpu_id: "rtx5070ti".into(),
+            title: Text::new(
+                "NWR-025 · RTX 5070 Ti PCB fissuré",
+                "NWR-025 · cracked RTX 5070 Ti PCB",
+            ),
+            ticket: Text::new(
+                "PCB fissuré, la carte ne s'allume pas.",
+                "Cracked PCB, the card does not power on.",
+            ),
+            symptoms: Text::new(
+                "Seul le 5 V est présent. 1,8 V, 1,2 V et PEX absents. Fissure des deux côtés.",
+                "Only 5 V is present. 1.8 V, 1.2 V and PEX are missing. Crack on both sides.",
+            ),
+            goal: Text::new(
+                "Voir la fissure, puis poser les fils de pontage.",
+                "See the crack, then place the jumper wires.",
+            ),
+            fault: Fault::CrackedPcb,
+            fault_part: "CRACK".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec!["nwr-071".into()],
+            tips: vec![Text::new(
+                "Photographier chaque couche pour savoir quelles pistes reconnecter.",
+                "Photograph each layer to know which traces to reconnect.",
+            )],
+            debrief: Text::new(
+                "Pistes internes coupées par la fissure. Fils 35 AWG et 40 AWG, masque UV. Image, test à froid OK. Source : NorthWestRepair, « How to repair cracked graphics card », https://www.youtube.com/watch?v=eefe7j0TWqk",
+                "Inner traces cut by the crack. 35 AWG and 40 AWG jumpers, UV mask. Picture, cold test OK. Source: NorthWestRepair, \"How to repair cracked graphics card\", https://www.youtube.com/watch?v=eefe7j0TWqk",
+            ),
+            practices: Text::new(
+                "Poussière de cuivre conductrice. Alcool comme fluide de coupe.",
+                "Copper dust is conductive. Alcohol as the cutting fluid.",
+            ),
+            source_id: "NWR-025".into(),
+            video_url: "https://www.youtube.com/watch?v=eefe7j0TWqk".into(),
+            video_title: "How to repair cracked graphics card".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-033".into(),
+            gpu_id: "msi4090".into(),
+            title: Text::new(
+                "NWR-033 · RTX 4090 et boisson énergisante",
+                "NWR-033 · RTX 4090 and energy drink",
+            ),
+            ticket: Text::new(
+                "Liquide renversé, carte morte.",
+                "Spilled drink, dead card.",
+            ),
+            symptoms: Text::new(
+                "Courts sur 12 V et 5 V. Doigts PCIe corrodés. Plus tard, 12 V encore à 6 ohms.",
+                "Shorts on 12 V and 5 V. Corroded PCIe fingers. Later, 12 V still at 6 ohms.",
+            ),
+            goal: Text::new(
+                "Traiter la chaîne : MOSFET mémoire, autre MOSFET, condensateur, doigts, bobine. Revérifier après chaque pièce.",
+                "Work the chain: memory MOSFET, other MOSFET, capacitor, fingers, coil. Recheck after each part.",
+            ),
+            fault: Fault::EnergyDrink,
+            fault_part: "QM1".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec!["nwr-025".into()],
+            tips: vec![Text::new(
+                "Après chaque réparation, revérifier les courts-circuits : il peut y en avoir plusieurs.",
+                "After each repair, recheck the shorts: there can be more than one.",
+            )],
+            debrief: Text::new(
+                "Liquide : MOSFET, condensateur, via, bobine, doigts PCIe. Chaîne réparée. Source : NorthWestRepair, « Nvidia RTX 4090 killed by energy drink », https://www.youtube.com/watch?v=QoWOYNPwqwE",
+                "Liquid: MOSFET, capacitor, via, coil, PCIe fingers. Chain repaired. Source: NorthWestRepair, \"Nvidia RTX 4090 killed by energy drink\", https://www.youtube.com/watch?v=QoWOYNPwqwE",
+            ),
+            practices: Text::new(
+                "La corrosion cache des dégâts dans les couches internes.",
+                "Corrosion hides damage in the inner layers.",
+            ),
+            source_id: "NWR-033".into(),
+            video_url: "https://www.youtube.com/watch?v=QoWOYNPwqwE".into(),
+            video_title: "Nvidia RTX 4090 killed by energy drink".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-044".into(),
+            gpu_id: "msi5090".into(),
+            title: Text::new(
+                "NWR-044 · MSI 5090 SUPRIM, résistance cassée",
+                "NWR-044 · MSI 5090 SUPRIM, broken resistor",
+            ),
+            ticket: Text::new(
+                "Ventilateurs tournent, seulement environ 1 A.",
+                "Fans spin, only about 1 A.",
+            ),
+            symptoms: Text::new(
+                "Mémoire 4 ohms. 5 V, 1,8 V, 1,2 V présents. PEX, mémoire, MSVDD, NVVDD absents.",
+                "Memory 4 ohms. 5 V, 1.8 V, 1.2 V present. PEX, memory, MSVDD, NVVDD missing.",
+            ),
+            goal: Text::new(
+                "Au dos, près du DisplayPort, mesurer la résistance à moitié cassée et la remplacer.",
+                "On the back, near the DisplayPort, measure the half-broken resistor and replace it.",
+            ),
+            fault: Fault::HalfBrokenResistor,
+            fault_part: "RDP".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec!["nwr-033".into()],
+            tips: vec![Text::new(
+                "5090 sans cœur, mémoire et PEX, autres rails présents : vérifier cette résistance. Pas de fusibles sur les MSI série 50.",
+                "5090 with no core, memory and PEX, other rails present: check this resistor. No fuses on MSI 50-series boards.",
+            )],
+            debrief: Text::new(
+                "Résistance à moitié cassée au dos près du DisplayPort, encore 1 kΩ. Remplacée, cœur, MSVDD, mémoire et PEX reviennent. Source : NorthWestRepair, « MSI 5090 SUPRIM repair. does MSI make good 5090 ? », https://www.youtube.com/watch?v=uAxUqMkU9fk",
+                "Half-broken resistor on the back near the DisplayPort, still 1 kohm. Replaced, core, MSVDD, memory and PEX return. Source: NorthWestRepair, \"MSI 5090 SUPRIM repair. does MSI make good 5090 ?\", https://www.youtube.com/watch?v=uAxUqMkU9fk",
+            ),
+            practices: Text::new(
+                "Retourner la carte. Une résistance peut encore lire une valeur tout en étant coupée.",
+                "Flip the board. A resistor can still read a value while broken.",
+            ),
+            source_id: "NWR-044".into(),
+            video_url: "https://www.youtube.com/watch?v=uAxUqMkU9fk".into(),
+            video_title: "MSI 5090 SUPRIM repair. does MSI make good 5090 ?".into(),
             start_removed: vec![],
         },
     ]
