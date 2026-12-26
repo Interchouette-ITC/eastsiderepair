@@ -1,0 +1,98 @@
+use serde::{Deserialize, Serialize};
+
+use crate::i18n::Lang;
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Progress {
+    pub lang: Lang,
+    pub completed_lessons: Vec<String>,
+    pub completed_cases: Vec<String>,
+    pub achievements: Vec<String>,
+    pub xp: u32,
+    pub best_scores: Vec<(String, i32)>,
+    pub tutor_enabled: bool,
+    pub tutor_url: String,
+}
+
+impl Progress {
+    pub fn new() -> Self {
+        Self {
+            lang: Lang::Fr,
+            tutor_url: "http://127.0.0.1:11434".into(),
+            ..Self::default()
+        }
+    }
+
+    pub fn lesson_done(&self, id: &str) -> bool {
+        self.completed_lessons.iter().any(|x| x == id)
+    }
+
+    pub fn case_done(&self, id: &str) -> bool {
+        self.completed_cases.iter().any(|x| x == id)
+    }
+
+    pub fn complete_lesson(&mut self, id: &str, xp: u32) {
+        if !self.lesson_done(id) {
+            self.completed_lessons.push(id.to_string());
+            self.xp += xp;
+        }
+        self.unlock_achievements();
+    }
+
+    pub fn complete_case(&mut self, id: &str, score: i32, stars: u8) {
+        if !self.case_done(id) {
+            self.completed_cases.push(id.to_string());
+        }
+        if let Some(slot) = self.best_scores.iter_mut().find(|(c, _)| c == id) {
+            if score > slot.1 {
+                slot.1 = score;
+            }
+        } else {
+            self.best_scores.push((id.to_string(), score));
+        }
+        self.xp += (score.max(0) as u32) / 10 + u32::from(stars) * 25;
+        self.unlock_achievements();
+    }
+
+    pub fn level(&self) -> u32 {
+        1 + self.xp / 200
+    }
+
+    fn unlock_achievements(&mut self) {
+        let grant = |id: &str, cond: bool, list: &mut Vec<String>| {
+            if cond && !list.iter().any(|x| x == id) {
+                list.push(id.to_string());
+            }
+        };
+        grant(
+            "first-lesson",
+            !self.completed_lessons.is_empty(),
+            &mut self.achievements,
+        );
+        grant("day2", self.lesson_done("day-02"), &mut self.achievements);
+        grant(
+            "first-repair",
+            !self.completed_cases.is_empty(),
+            &mut self.achievements,
+        );
+        grant(
+            "five-repairs",
+            self.completed_cases.len() >= 5,
+            &mut self.achievements,
+        );
+        grant("bench-tech", self.xp >= 800, &mut self.achievements);
+    }
+}
+
+pub fn lesson_unlocked(progress: &Progress, lesson_id: &str, requires: &[String]) -> bool {
+    requires.iter().all(|r| progress.lesson_done(r)) || lesson_id == "bases-01"
+}
+
+pub fn case_unlocked(
+    progress: &Progress,
+    requires_lessons: &[String],
+    requires_cases: &[String],
+) -> bool {
+    requires_lessons.iter().all(|r| progress.lesson_done(r))
+        && requires_cases.iter().all(|r| progress.case_done(r))
+}

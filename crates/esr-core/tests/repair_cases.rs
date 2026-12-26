@@ -1,0 +1,217 @@
+use esr_core::game::{MeterMode, Session, Tool};
+use esr_core::{case_by_id, cases, nwr_catalog, solve_ohm, OhmTriple, PLAYABLE_IDS};
+
+fn finish_replace(session: &mut Session, part: &str) {
+    session.set_tool(Tool::Flux);
+    session.select(part);
+    session.set_tool(Tool::HotAir);
+    session.hot_temp_c = 360.0;
+    session.hot_flow = 40.0;
+    session.select(part);
+    session.start_heat();
+    for _ in 0..40 {
+        session.tick(0.25);
+    }
+    session.stop_heat();
+    session.set_tool(Tool::Tweezers);
+    session.select(part);
+    session.set_tool(Tool::Flux);
+    session.select(part);
+    session.set_tool(Tool::HotAir);
+    session.select(part);
+    session.start_heat();
+    for _ in 0..20 {
+        session.tick(0.25);
+    }
+    session.stop_heat();
+    session.set_tool(Tool::Spare);
+    session.select(part);
+}
+
+#[test]
+fn catalog_has_83_cases_and_keeps_nulls() {
+    let catalog = nwr_catalog();
+    assert_eq!(catalog.len(), 83);
+    let first = catalog.iter().find(|c| c.case_id == "NWR-001").unwrap();
+    assert!(first.video_part.is_none());
+    assert_eq!(
+        first.video_url,
+        "https://www.youtube.com/watch?v=FNO89k7qKVM"
+    );
+    for id in PLAYABLE_IDS {
+        assert!(catalog.iter().any(|c| c.case_id == id), "{id}");
+    }
+}
+
+#[test]
+fn five_playable_cases_credit_northwestrepair() {
+    let playable = cases();
+    assert_eq!(playable.len(), 5);
+    for case in playable {
+        assert!(case.debrief.fr.contains("NorthWestRepair"));
+        assert!(case.debrief.en.contains("https://www.youtube.com/watch?v="));
+        assert!(case
+            .video_url
+            .starts_with("https://www.youtube.com/watch?v="));
+    }
+}
+
+#[test]
+fn day1_ohm() {
+    let s = solve_ohm(OhmTriple {
+        volts: Some(12.0),
+        amps: None,
+        ohms: Some(4.0),
+    })
+    .unwrap();
+    assert!((s.amps - 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn nwr_001_driver_mosfet_happy_path() {
+    let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("J12");
+    assert!(s.last_reading.as_deref().unwrap().contains("0.2"));
+    s.inject_volts = 1.0;
+    s.set_tool(Tool::BenchPsu);
+    s.select("L1");
+    s.set_tool(Tool::Thermal);
+    s.select("DRV");
+    assert!(s.diagnosed);
+    s.stop_inject();
+    finish_replace(&mut s, "DRV");
+    assert!(s.fault_cleared(), "burned={:?}", s.burned);
+    s.toggle_power();
+    assert!(s.won);
+}
+
+#[test]
+fn nwr_048_fuse_and_driver_happy_path() {
+    let mut s = Session::start(case_by_id("nwr-048").unwrap());
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("FUSE");
+    assert_eq!(s.last_reading.as_deref(), Some("440000 Ω"));
+    s.inject_volts = 1.0;
+    s.set_tool(Tool::BenchPsu);
+    s.select("RSH");
+    s.set_tool(Tool::Thermal);
+    s.select("AL00");
+    assert!(s.diagnosed);
+    s.stop_inject();
+    finish_replace(&mut s, "FUSE");
+    finish_replace(&mut s, "AL00");
+    assert!(s.fault_cleared(), "burned={:?}", s.burned);
+    s.toggle_power();
+    assert!(s.won);
+}
+
+#[test]
+fn nwr_002_pex_regulator_happy_path() {
+    let mut s = Session::start(case_by_id("nwr-002").unwrap());
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("PCIE");
+    assert!(s.last_reading.as_deref().unwrap().contains("6.0"));
+    s.meter_mode = MeterMode::Voltage;
+    s.toggle_power();
+    s.select("GS9216");
+    assert_eq!(s.last_reading.as_deref(), Some("0.00 V"));
+    assert!(s.diagnosed);
+    s.toggle_power();
+    finish_replace(&mut s, "GS9216");
+    assert!(s.fault_cleared(), "burned={:?}", s.burned);
+    s.meter_mode = MeterMode::Voltage;
+    s.toggle_power();
+    assert!(s.won);
+}
+
+#[test]
+fn nwr_019_back_cap_happy_path() {
+    let mut s = Session::start(case_by_id("nwr-019").unwrap());
+    assert!(s.removed.contains("C075B"));
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("C075");
+    assert!(s.last_reading.as_deref().unwrap().contains("0.3"));
+    s.inject_volts = 1.0;
+    s.inject_limit_a = 2.0;
+    s.set_tool(Tool::BenchPsu);
+    s.select("C075");
+    s.set_tool(Tool::Thermal);
+    s.select("C075");
+    assert!(s.diagnosed);
+    s.stop_inject();
+    s.set_tool(Tool::Flux);
+    s.select("C075");
+    s.set_tool(Tool::HotAir);
+    s.hot_temp_c = 340.0;
+    s.select("C075");
+    s.start_heat();
+    for _ in 0..40 {
+        s.tick(0.25);
+    }
+    s.stop_heat();
+    s.set_tool(Tool::Tweezers);
+    s.select("C075");
+    finish_replace(&mut s, "C075B");
+    finish_replace(&mut s, "C075C");
+    assert!(
+        s.fault_cleared(),
+        "burned={:?} removed={:?}",
+        s.burned,
+        s.removed
+    );
+    s.toggle_power();
+    assert!(s.won);
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.powered = false;
+    s.select("C075B");
+    assert!(s.last_reading.as_deref().unwrap().contains("45.0"));
+}
+
+#[test]
+fn nwr_013_resistor_compare_happy_path() {
+    let mut s = Session::start(case_by_id("nwr-013").unwrap());
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("RN1");
+    assert_eq!(s.last_reading.as_deref(), Some("360 Ω"));
+    s.select("RB0");
+    assert_eq!(s.last_reading.as_deref(), Some("6000 Ω"));
+    assert!(s.diagnosed);
+    finish_replace(&mut s, "RB0");
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("RB0");
+    assert_eq!(s.last_reading.as_deref(), Some("360 Ω"));
+    assert!(s.fault_cleared());
+    s.toggle_power();
+    assert!(s.won);
+}
+
+#[test]
+fn hot_air_can_burn_plastic() {
+    let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.set_tool(Tool::HotAir);
+    s.hot_temp_c = 480.0;
+    s.hot_flow = 90.0;
+    s.select("J12");
+    s.start_heat();
+    for _ in 0..80 {
+        s.tick(0.25);
+    }
+    s.stop_heat();
+    assert!(s.burned.contains("J12") || s.temp_of("J12") > 200.0);
+}
+
+#[test]
+fn powering_a_short_does_not_win() {
+    let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.toggle_power();
+    assert!(!s.won);
+    assert!(!s.powered);
+}

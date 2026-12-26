@@ -1,0 +1,12 @@
+/target
+/dist
+/crates/esr-ui/dist
+**/*.rs.bk
+.DS_Store
+node_modules
+src-tauri/target
+src-tauri/gen
+.trunk
+*.log
+lessons_screen.png
+.playwright-mcp/
