@@ -1,0 +1,14 @@
+[package]
+name = "esr-bench"
+description = "EastSideRepair Makepad 3D repair bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+esr-core = { workspace = true }
+makepad-widgets = { git = "https://github.com/makepad/makepad", branch = "main", default-features = false }
+serde = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,419 @@
+use makepad_widgets::*;
+
+#[derive(Clone)]
+pub struct BoardSnapshot {
+    pub side_back: bool,
+    pub selected: Option<String>,
+    pub thermal: bool,
+    pub parts: Vec<PartDraw>,
+}
+
+#[derive(Clone)]
+pub struct PartDraw {
+    pub id: String,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub kind: esr_core::PartKind,
+    pub back: bool,
+    pub burned: bool,
+    pub removed: bool,
+    pub temp: f32,
+}
+
+impl BoardSnapshot {
+    pub fn from_session(session: &esr_core::Session) -> Self {
+        let parts = session
+            .board
+            .parts
+            .iter()
+            .map(|part| PartDraw {
+                id: part.id.clone(),
+                x: part.x,
+                y: part.y,
+                w: part.w,
+                h: part.h,
+                kind: part.kind,
+                back: part.side == esr_core::Side::Back,
+                burned: session.burned.contains(&part.id),
+                removed: session.removed.contains(&part.id) && !session.replaced.contains(&part.id),
+                temp: session.temp_of(&part.id),
+            })
+            .collect();
+        Self {
+            side_back: session.side == esr_core::Side::Back,
+            selected: session.selected.clone(),
+            thermal: session.tool == esr_core::Tool::Thermal || session.injecting,
+            parts,
+        }
+    }
+}
+
+#[derive(Script, ScriptHook)]
+#[repr(C)]
+pub struct DrawLitMesh {
+    #[deref]
+    draw_vars: DrawVars,
+    #[live]
+    model: Mat4f,
+    #[live]
+    color: Vec4f,
+}
+
+impl DrawLitMesh {
+    fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+        self.draw_vars.geometry_id = Some(mesh.geometry_id());
+        if self.draw_vars.can_instance() {
+            let new_area = cx.add_instance(&mut self.draw_vars);
+            self.draw_vars.area = cx.update_area_refs(self.draw_vars.area, new_area);
+        }
+    }
+}
+
+struct OrbitCamera {
+    yaw: f32,
+    pitch: f32,
+    distance: f32,
+}
+
+impl Default for OrbitCamera {
+    fn default() -> Self {
+        Self {
+            yaw: 0.7,
+            pitch: 0.55,
+            distance: 16.0,
+        }
+    }
+}
+
+impl OrbitCamera {
+    fn position(&self) -> Vec3f {
+        vec3(
+            self.distance * self.pitch.cos() * self.yaw.sin(),
+            self.distance * self.pitch.sin(),
+            self.distance * self.pitch.cos() * self.yaw.cos(),
+        )
+    }
+
+    fn view(&self) -> Mat4f {
+        Mat4f::look_at(self.position(), vec3(0.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0))
+    }
+
+    fn projection(&self, aspect: f32) -> Mat4f {
+        Mat4f::perspective(40.0, aspect, 0.1, 100.0)
+    }
+}
+
+#[derive(Script, Widget)]
+pub struct BoardView {
+    #[uid]
+    uid: WidgetUid,
+    #[walk]
+    walk: Walk,
+    #[redraw]
+    #[rust]
+    area: Area,
+    #[live]
+    draw_mesh: DrawLitMesh,
+    #[live]
+    draw_image: DrawQuad,
+    #[new]
+    pass: DrawPass,
+    #[new]
+    draw_list: DrawList,
+    #[new]
+    color_texture: Texture,
+    #[new]
+    depth_texture: Texture,
+    #[rust]
+    cube_mesh: Option<Geometry>,
+    #[rust]
+    camera: OrbitCamera,
+    #[rust]
+    next_frame: NextFrame,
+    #[rust]
+    last_drag_pos: Vec2d,
+    #[rust]
+    dragged: bool,
+    #[rust]
+    snapshot: Option<BoardSnapshot>,
+    #[rust]
+    pending_pick: Option<String>,
+}
+
+impl BoardView {
+    pub fn set_snapshot(&mut self, snapshot: BoardSnapshot) {
+        self.snapshot = Some(snapshot);
+    }
+
+    pub fn take_pick(&mut self) -> Option<String> {
+        self.pending_pick.take()
+    }
+}
+
+impl ScriptHook for BoardView {
+    fn on_after_new(&mut self, vm: &mut ScriptVm) {
+        vm.with_cx_mut(|cx| {
+            self.cube_mesh = Some(build_cube_mesh(cx));
+            self.color_texture = Texture::new_with_format(
+                cx,
+                TextureFormat::RenderBGRAu8 {
+                    size: TextureSize::Auto,
+                    initial: true,
+                },
+            );
+            self.depth_texture = Texture::new_with_format(
+                cx,
+                TextureFormat::DepthD32 {
+                    size: TextureSize::Auto,
+                    initial: true,
+                },
+            );
+            let background = vec4(0.04, 0.05, 0.07, 1.0);
+            self.pass.set_color_texture(
+                cx,
+                &self.color_texture,
+                DrawPassClearColor::ClearWith(background),
+            );
+            self.pass.set_depth_texture(
+                cx,
+                &self.depth_texture,
+                DrawPassClearDepth::ClearWith(1.0),
+            );
+            self.pass.set_keep_camera_matrix(cx, true);
+            self.next_frame = cx.new_next_frame();
+        });
+    }
+}
+
+impl Widget for BoardView {
+    fn draw_walk(&mut self, cx: &mut Cx2d, _scope: &mut Scope, walk: Walk) -> DrawStep {
+        let rect = cx.walk_turtle(walk);
+        if rect.size.x < 1.0 || rect.size.y < 1.0 {
+            return DrawStep::done();
+        }
+        let aspect = (rect.size.x / rect.size.y) as f32;
+        self.pass
+            .set_camera(cx, self.camera.view(), self.camera.projection(aspect));
+        cx.make_child_pass(&self.pass);
+        cx.begin_pass(&self.pass, None);
+        self.draw_list.begin_always(cx);
+        self.draw_scene(cx);
+        self.draw_list.end(cx);
+        cx.end_pass(&self.pass);
+        self.draw_image
+            .draw_vars
+            .set_texture(0, &self.color_texture);
+        self.draw_image.draw_abs(cx, rect);
+        self.area = self.draw_image.area();
+        cx.set_pass_area(&self.pass, self.area);
+        DrawStep::done()
+    }
+
+    fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
+        if self.next_frame.is_event(event).is_some() {
+            self.next_frame = cx.new_next_frame();
+            self.area.redraw(cx);
+        }
+        match event.hits(cx, self.area) {
+            Hit::FingerHoverIn(_) => cx.set_cursor(MouseCursor::Grab),
+            Hit::FingerDown(fe) => {
+                self.last_drag_pos = fe.abs;
+                self.dragged = false;
+                cx.set_cursor(MouseCursor::Grabbing);
+            }
+            Hit::FingerMove(fe) => {
+                let delta = fe.abs - self.last_drag_pos;
+                if delta.x.abs() + delta.y.abs() > 2.0 {
+                    self.dragged = true;
+                }
+                self.last_drag_pos = fe.abs;
+                self.camera.yaw -= delta.x as f32 * 0.01;
+                self.camera.pitch = (self.camera.pitch + delta.y as f32 * 0.01).clamp(-1.45, 1.45);
+                self.area.redraw(cx);
+            }
+            Hit::FingerUp(fe) => {
+                cx.set_cursor(MouseCursor::Grab);
+                if !self.dragged {
+                    self.pending_pick = self.pick(cx, fe.abs);
+                }
+            }
+            Hit::FingerScroll(fe) if fe.scroll.y != 0.0 => {
+                let step = if fe.scroll.y > 0.0 { 1.1 } else { 1.0 / 1.1 };
+                self.camera.distance = (self.camera.distance * step).clamp(6.0, 36.0);
+                self.area.redraw(cx);
+            }
+            _ => {}
+        }
+    }
+}
+
+impl BoardView {
+    fn draw_scene(&mut self, cx: &mut Cx2d) {
+        let Some(mesh) = self.cube_mesh.as_ref() else {
+            return;
+        };
+        let Some(snapshot) = self.snapshot.clone() else {
+            return;
+        };
+        let flip = if snapshot.side_back { -1.0 } else { 1.0 };
+        self.draw_mesh.model =
+            Mat4f::nonuniform_scaled_translation(vec3(6.4, 0.08, 4.0), vec3(0.0, 0.0, 0.0));
+        self.draw_mesh.color = if snapshot.side_back {
+            vec4(0.08, 0.32, 0.42, 1.0)
+        } else {
+            vec4(0.07, 0.38, 0.24, 1.0)
+        };
+        self.draw_mesh.draw(cx, mesh);
+
+        for part in snapshot
+            .parts
+            .iter()
+            .filter(|p| p.back == snapshot.side_back)
+        {
+            let (cx3, cz) = part_center(part, flip);
+            let height = part_height(part.kind);
+            self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                vec3(part.w / 160.0, height, part.h / 160.0),
+                vec3(cx3, 0.08 + height, cz),
+            );
+            self.draw_mesh.color = part_color(part, snapshot.thermal, snapshot.selected.as_deref());
+            self.draw_mesh.draw(cx, mesh);
+        }
+    }
+
+    fn pick(&self, cx: &mut Cx, abs: Vec2d) -> Option<String> {
+        let snapshot = self.snapshot.as_ref()?;
+        let rect = self.area.rect(cx);
+        if rect.size.x < 1.0 || rect.size.y < 1.0 {
+            return None;
+        }
+        let nx = ((abs.x - rect.pos.x) / rect.size.x) as f32;
+        let ny = ((abs.y - rect.pos.y) / rect.size.y) as f32;
+        let flip = if snapshot.side_back { -1.0 } else { 1.0 };
+        let mut best: Option<(f32, String)> = None;
+        for part in snapshot
+            .parts
+            .iter()
+            .filter(|p| p.back == snapshot.side_back)
+        {
+            let (x, z) = part_center(part, flip);
+            // Board spans about -6.4..6.4 in x and -4..4 in z. Map the click
+            // into that plane, then choose the nearest component centre.
+            let px = (nx - 0.5) * 12.8;
+            let pz = (ny - 0.5) * 8.0;
+            let dx = px - x;
+            let dz = pz - z;
+            let score = dx * dx + dz * dz;
+            if best.as_ref().is_none_or(|(s, _)| score < *s) {
+                best = Some((score, part.id.clone()));
+            }
+        }
+        best.and_then(|(score, id)| if score < 1.8 { Some(id) } else { None })
+    }
+}
+
+pub fn part_center(part: &PartDraw, flip: f32) -> (f32, f32) {
+    let x = ((part.x + part.w * 0.5) - 500.0) / 80.0;
+    let z = (((part.y + part.h * 0.5) - 310.0) / 80.0) * flip;
+    (x, z)
+}
+
+fn part_height(kind: esr_core::PartKind) -> f32 {
+    match kind {
+        esr_core::PartKind::GpuDie => 0.18,
+        esr_core::PartKind::Vram => 0.12,
+        esr_core::PartKind::PowerConnector | esr_core::PartKind::PcieSlot => 0.16,
+        esr_core::PartKind::Capacitor => 0.14,
+        _ => 0.08,
+    }
+}
+
+fn part_color(part: &PartDraw, thermal: bool, selected: Option<&str>) -> Vec4f {
+    if selected == Some(part.id.as_str()) {
+        return vec4(0.55, 0.95, 1.0, 1.0);
+    }
+    if part.burned {
+        return vec4(0.18, 0.06, 0.05, 1.0);
+    }
+    if part.removed {
+        return vec4(0.12, 0.2, 0.16, 1.0);
+    }
+    if thermal {
+        let t = ((part.temp - 24.0) / 180.0).clamp(0.0, 1.0);
+        return vec4(0.15 + t * 0.85, 0.2 + (1.0 - t) * 0.3, 0.85 - t * 0.7, 1.0);
+    }
+    match part.kind {
+        esr_core::PartKind::GpuDie => vec4(0.12, 0.13, 0.16, 1.0),
+        esr_core::PartKind::Vram => vec4(0.16, 0.2, 0.28, 1.0),
+        esr_core::PartKind::Mosfet => vec4(0.28, 0.2, 0.12, 1.0),
+        esr_core::PartKind::Capacitor => vec4(0.45, 0.38, 0.16, 1.0),
+        esr_core::PartKind::PcieSlot => vec4(0.78, 0.64, 0.22, 1.0),
+        esr_core::PartKind::PowerConnector => vec4(0.15, 0.15, 0.16, 1.0),
+        _ => vec4(0.32, 0.34, 0.38, 1.0),
+    }
+}
+
+fn build_cube_mesh(cx: &mut Cx) -> Geometry {
+    let faces = [
+        (
+            vec3(1.0, 0.0, 0.0),
+            vec3(0.0, 1.0, 0.0),
+            vec3(0.0, 0.0, 1.0),
+        ),
+        (
+            vec3(-1.0, 0.0, 0.0),
+            vec3(0.0, 0.0, 1.0),
+            vec3(0.0, 1.0, 0.0),
+        ),
+        (
+            vec3(0.0, 1.0, 0.0),
+            vec3(0.0, 0.0, 1.0),
+            vec3(1.0, 0.0, 0.0),
+        ),
+        (
+            vec3(0.0, -1.0, 0.0),
+            vec3(1.0, 0.0, 0.0),
+            vec3(0.0, 0.0, 1.0),
+        ),
+        (
+            vec3(0.0, 0.0, 1.0),
+            vec3(1.0, 0.0, 0.0),
+            vec3(0.0, 1.0, 0.0),
+        ),
+        (
+            vec3(0.0, 0.0, -1.0),
+            vec3(0.0, 1.0, 0.0),
+            vec3(1.0, 0.0, 0.0),
+        ),
+    ];
+    let mut vertices: Vec<f32> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+    for (normal, along_u, along_v) in faces {
+        let first = (vertices.len() / 8) as u32;
+        let corners: [(f32, f32); 4] = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)];
+        for (u, v) in corners {
+            let corner = normal + along_u * u + along_v * v;
+            vertices.extend_from_slice(&[corner.x, corner.y, corner.z, 1.0]);
+            vertices.extend_from_slice(&[normal.x, normal.y, normal.z, 0.0]);
+        }
+        indices.extend_from_slice(&[first, first + 1, first + 2]);
+        indices.extend_from_slice(&[first, first + 2, first + 3]);
+    }
+    let mesh = Geometry::new(cx);
+    mesh.update(cx, indices, vertices);
+    mesh
+}
+
+pub trait BoardWidgetExt {
+    fn set_session_snapshot(&self, session: &esr_core::Session);
+}
+
+impl BoardWidgetExt for WidgetRef {
+    fn set_session_snapshot(&self, session: &esr_core::Session) {
+        if let Some(mut view) = self.borrow_mut::<BoardView>() {
+            view.set_snapshot(BoardSnapshot::from_session(session));
+        }
+    }
+}
