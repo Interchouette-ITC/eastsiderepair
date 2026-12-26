@@ -125,7 +125,7 @@ impl OrbitCamera {
     }
 
     fn projection(&self, aspect: f32) -> Mat4f {
-        Mat4f::perspective(40.0, aspect, 0.1, 100.0)
+        Mat4f::perspective(40.0, aspect, 0.45, 100.0)
     }
 }
 
@@ -396,6 +396,10 @@ impl BoardView {
                 Mat4f::nonuniform_scaled_translation(vec3(1.15, 0.04, 1.15), vec3(0.0, 0.12, 0.0));
             self.draw_mesh.color = vec4(0.18, 0.2, 0.16, 1.0);
             self.draw_mesh.draw(cx, mesh);
+            self.draw_mesh.model =
+                Mat4f::nonuniform_scaled_translation(vec3(2.4, 0.03, 0.18), vec3(-0.2, 0.11, 3.35));
+            self.draw_mesh.color = vec4(0.78, 0.64, 0.22, 1.0);
+            self.draw_mesh.draw(cx, mesh);
         }
 
         for part in snapshot
@@ -403,7 +407,7 @@ impl BoardView {
             .iter()
             .filter(|p| p.back == snapshot.side_back)
         {
-            if part.id == "SHROUD" {
+            if part.id == "SHROUD" || part.id == "PCIE" {
                 continue;
             }
             if part.removed && part.kind == esr_core::PartKind::GpuDie {
@@ -854,6 +858,11 @@ fn board_tint(gpu_id: &str, back: bool) -> Vec4f {
     }
     match gpu_id {
         "zotac5090" => vec4(0.08, 0.42, 0.28, 1.0),
+        "gigabyte5090" => vec4(0.12, 0.28, 0.22, 1.0),
+        "gigabyte5090putty" => vec4(0.18, 0.22, 0.16, 1.0),
+        "zotac3080ti" => vec4(0.1, 0.1, 0.12, 1.0),
+        "amd7900" => vec4(0.16, 0.08, 0.08, 1.0),
+        "xfx7900" => vec4(0.08, 0.1, 0.18, 1.0),
         "evga3090" => vec4(0.12, 0.13, 0.14, 1.0),
         "strix3090" => vec4(0.18, 0.08, 0.1, 1.0),
         "sapphire7900" => vec4(0.08, 0.16, 0.28, 1.0),

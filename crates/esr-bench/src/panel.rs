@@ -10,6 +10,7 @@ script_mod! {
         height: 92
         draw_knob +: {
             angle: uniform(0.7)
+            fill: uniform(0.0)
             glow: uniform(0.55)
             accent: uniform(vec4(1.0, 0.62, 0.42, 1.0))
             pixel: fn() {
@@ -19,13 +20,18 @@ script_mod! {
                 let d = length(q) - 26.0
                 let ang = atan2(q.y, q.x)
                 let needle = abs(ang - self.angle)
-                let ring = smoothstep(2.0, 0.0, abs(d))
+                let start = -2.35
+                let swept = ang - start
+                let span = self.fill * 4.7
+                let on_arc = step(0.0, swept) * step(swept, span)
+                let ring = smoothstep(2.4, 0.0, abs(d))
+                let arc = on_arc * smoothstep(3.2, 0.4, abs(length(q) - 30.0))
                 let body = smoothstep(1.5, -1.5, d)
                 let halo = self.glow * smoothstep(10.0, 0.0, abs(d))
                 let tick = smoothstep(0.18, 0.0, needle) * smoothstep(-4.0, 2.0, d) * body
                 let ink = mix(vec3(0.16, 0.17, 0.2), self.accent.xyz, tick)
-                let rgb = ink + self.accent.xyz * halo * 0.9 + vec3(ring, ring, ring) * 0.35
-                return vec4(rgb, max(body, halo * 0.7))
+                let rgb = ink + self.accent.xyz * (halo * 0.9 + arc) + vec3(ring, ring, ring) * 0.35
+                return vec4(rgb, max(max(body, halo * 0.7), arc))
             }
         }
     }
@@ -126,6 +132,7 @@ impl Widget for BenchKnob {
         let t = ((self.value - self.min) / span).clamp(0.0, 1.0) as f32;
         let angle = -2.35 + t * 4.7;
         self.draw_knob.set_uniform(cx, live_id!(angle), &[angle]);
+        self.draw_knob.set_uniform(cx, live_id!(fill), &[t]);
         self.draw_knob.draw_abs(cx, rect);
         self.draw_text.draw_abs(
             cx,
@@ -199,18 +206,41 @@ impl Widget for MeterFace {
             .filter(|ch| ch.is_ascii_digit() || *ch == '.' || *ch == '-')
             .take(6)
             .collect();
-        let shown = if digits.is_empty() {
-            "------".to_string()
+        let shown = if self.reading.is_empty() || self.reading == "----" {
+            "----".to_string()
+        } else if digits.is_empty() {
+            self.reading.clone()
         } else {
             digits
         };
-        for (i, ch) in shown.chars().enumerate() {
+        let mut slot = 0.0;
+        for ch in shown.chars() {
+            if ch == '.' {
+                self.draw_seg.set_uniform(cx, live_id!(lit), &[1.0]);
+                self.draw_seg.draw_abs(
+                    cx,
+                    Rect {
+                        pos: dvec2(rect.pos.x + 14.0 + slot * 28.0, rect.pos.y + 46.0),
+                        size: dvec2(4.0, 4.0),
+                    },
+                );
+                slot += 0.45;
+                continue;
+            }
             draw_digit(
                 cx,
                 &mut self.draw_seg,
-                rect.pos.x + 14.0 + i as f64 * 28.0,
+                rect.pos.x + 14.0 + slot * 28.0,
                 rect.pos.y + 16.0,
                 ch,
+            );
+            slot += 1.0;
+        }
+        if !self.reading.is_empty() && self.reading != "----" {
+            self.draw_text.draw_abs(
+                cx,
+                dvec2(rect.pos.x + 14.0, rect.pos.y + 58.0),
+                &self.reading,
             );
         }
         let unit = if self.reading.contains('Ω') {
