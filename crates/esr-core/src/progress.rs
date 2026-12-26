@@ -16,6 +16,12 @@ pub struct Progress {
     pub bench_screens: u8,
     #[serde(default)]
     pub qcm_awarded: Vec<String>,
+    #[serde(default)]
+    pub free_play: bool,
+    #[serde(default)]
+    pub sessions_done: Vec<String>,
+    #[serde(default)]
+    pub badge_queue: Vec<String>,
 }
 
 fn default_screens() -> u8 {
@@ -28,6 +34,7 @@ impl Progress {
             lang: Lang::Fr,
             tutor_url: "http://127.0.0.1:11434".into(),
             bench_screens: 1,
+            free_play: false,
             ..Self::default()
         }
     }
@@ -55,6 +62,41 @@ impl Progress {
             self.xp += xp;
         }
         self.unlock_achievements();
+    }
+
+    pub fn note_practice(&mut self, never_burned: bool, stopped_injection: bool, used_flux: bool) {
+        if never_burned {
+            self.grant_badge("cool-hands");
+        }
+        if stopped_injection {
+            self.grant_badge("inject-stop");
+        }
+        if used_flux {
+            self.grant_badge("flux-first");
+        }
+    }
+
+    pub fn complete_session(&mut self, id: &str) {
+        if !self.sessions_done.iter().any(|item| item == id) {
+            self.sessions_done.push(id.to_string());
+            self.xp += 40;
+        }
+        self.unlock_achievements();
+    }
+
+    pub fn take_badge_popup(&mut self) -> Option<String> {
+        if self.badge_queue.is_empty() {
+            None
+        } else {
+            Some(self.badge_queue.remove(0))
+        }
+    }
+
+    fn grant_badge(&mut self, id: &str) {
+        if !self.achievements.iter().any(|item| item == id) {
+            self.achievements.push(id.to_string());
+            self.badge_queue.push(id.to_string());
+        }
     }
 
     pub fn complete_case(&mut self, id: &str, score: i32, stars: u8) {
@@ -111,6 +153,23 @@ pub fn case_unlocked(
     requires_lessons: &[String],
     requires_cases: &[String],
 ) -> bool {
+    if progress.free_play {
+        return true;
+    }
     requires_lessons.iter().all(|r| progress.lesson_done(r))
         && requires_cases.iter().all(|r| progress.case_done(r))
+}
+
+pub fn career_rank(progress: &Progress) -> &'static str {
+    if progress.case_done("nwr-071")
+        || (progress.lesson_done("day-07") && progress.completed_cases.len() >= 5)
+    {
+        "maitre-bga"
+    } else if !progress.completed_cases.is_empty() {
+        "reparateur"
+    } else if progress.lesson_done("day-03") {
+        "technicien"
+    } else {
+        "apprenti"
+    }
 }

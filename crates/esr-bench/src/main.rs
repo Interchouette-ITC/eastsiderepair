@@ -845,6 +845,17 @@ impl MatchEvent for App {
                     "stars": session.stars(),
                 });
                 println!("ESR_BENCH {payload}");
+                let mut progress = match esr_core::load_progress_file() {
+                    Some(saved) => saved,
+                    None => esr_core::Progress::new(),
+                };
+                progress.complete_case(&session.case.id, session.score, session.stars());
+                progress.note_practice(
+                    session.burned.is_empty(),
+                    !session.injecting,
+                    !session.flux.is_empty(),
+                );
+                let _ = esr_core::save_progress_file(&progress);
             }
         }
     }

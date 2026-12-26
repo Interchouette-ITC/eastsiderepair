@@ -75,8 +75,11 @@ fn catalog_has_83_cases_and_keeps_nulls() {
 #[test]
 fn five_playable_cases_credit_northwestrepair() {
     let playable = cases();
-    assert_eq!(playable.len(), 16);
-    for case in playable.into_iter().filter(|case| case.id != "niveau-0") {
+    assert_eq!(playable.len(), 21);
+    for case in playable
+        .into_iter()
+        .filter(|case| !case.id.starts_with("niveau-"))
+    {
         assert!(case.debrief.fr.contains("NorthWestRepair"));
         assert!(case.debrief.en.contains("https://www.youtube.com/watch?v="));
         assert!(case
@@ -322,8 +325,27 @@ fn new_catalog_cases_can_be_cleared() {
 #[test]
 fn every_case_has_a_winning_playthrough() {
     for id in [
-        "nwr-001", "nwr-048", "nwr-002", "nwr-019", "nwr-013", "nwr-042", "nwr-071", "nwr-025",
-        "nwr-033", "nwr-044", "nwr-035", "nwr-015", "nwr-038", "nwr-050", "nwr-040", "niveau-0",
+        "nwr-001",
+        "nwr-048",
+        "nwr-002",
+        "nwr-019",
+        "nwr-013",
+        "nwr-042",
+        "nwr-071",
+        "nwr-025",
+        "nwr-033",
+        "nwr-044",
+        "nwr-035",
+        "nwr-015",
+        "nwr-038",
+        "nwr-050",
+        "nwr-040",
+        "niveau-0",
+        "niveau-03",
+        "niveau-04",
+        "niveau-05",
+        "niveau-06",
+        "niveau-07",
     ] {
         let mut session = Session::start(case_by_id(id).unwrap());
         match id {
@@ -399,11 +421,31 @@ fn every_case_has_a_winning_playthrough() {
                 session.select("GPU");
                 session.declare_unrepairable();
             }
-            "niveau-0" => {
+            "niveau-0" | "niveau-06" => {
                 session.set_tool(Tool::Multimeter);
                 session.meter_mode = MeterMode::Resistance;
                 session.select("R0");
                 session.inject_volts = 12.0;
+            }
+            "niveau-03" => {
+                session.set_tool(Tool::Multimeter);
+                session.meter_mode = MeterMode::Resistance;
+                session.select("R0");
+            }
+            "niveau-04" => {
+                session.set_tool(Tool::Multimeter);
+                session.meter_mode = MeterMode::Resistance;
+                session.select("R0");
+            }
+            "niveau-05" => {
+                session.set_tool(Tool::Multimeter);
+                session.meter_mode = MeterMode::Resistance;
+                session.select("RN1");
+            }
+            "niveau-07" => {
+                session.set_tool(Tool::Multimeter);
+                session.meter_mode = MeterMode::Resistance;
+                session.select("J12");
             }
             _ => {}
         }
@@ -432,6 +474,21 @@ fn shroud_blocks_probe_until_removed() {
     s.remove_shroud();
     s.select("J12");
     assert!(s.last_reading.as_deref().unwrap().contains("0.2"));
+}
+
+#[test]
+fn progress_file_roundtrip() {
+    let dir = std::env::temp_dir().join("esr-save-test");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::env::set_var("ESR_SAVE_DIR", &dir);
+    let mut progress = esr_core::Progress::new();
+    progress.complete_lesson("day-01", 80);
+    progress.complete_case("nwr-001", 900, 3);
+    esr_core::save_progress_file(&progress).unwrap();
+    let loaded = esr_core::load_progress_file().unwrap();
+    assert!(loaded.lesson_done("day-01"));
+    assert_eq!(loaded.best_scores[0].1, 900);
+    assert!(esr_core::progress_path().ends_with("progress.json"));
 }
 
 #[test]
