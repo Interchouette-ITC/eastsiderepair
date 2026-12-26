@@ -19,12 +19,42 @@ pub fn load_progress() -> Progress {
 }
 
 pub fn save_progress(progress: &Progress) {
-    let Some(storage) = window().and_then(|w| w.local_storage().ok().flatten()) else {
+    let Ok(raw) = serde_json::to_string(progress) else {
         return;
     };
-    if let Ok(raw) = serde_json::to_string(progress) {
+    if let Some(storage) = window().and_then(|w| w.local_storage().ok().flatten()) {
         let _ = storage.set_item(KEY, &raw);
     }
+    store_tauri_save(raw);
+}
+
+fn tauri_invoke(command: &str, args: &js_sys::Object) -> Option<js_sys::Promise> {
+    let window = window()?;
+    let tauri = js_sys::Reflect::get(&window, &"__TAURI__".into()).ok()?;
+    if tauri.is_undefined() || tauri.is_null() {
+        return None;
+    }
+    let core = js_sys::Reflect::get(&tauri, &"core".into()).ok()?;
+    let invoke = js_sys::Reflect::get(&core, &"invoke".into()).ok()?;
+    let invoke = invoke.dyn_into::<js_sys::Function>().ok()?;
+    invoke
+        .call2(&core, &command.into(), args)
+        .ok()?
+        .dyn_into::<js_sys::Promise>()
+        .ok()
+}
+
+fn store_tauri_save(raw: String) {
+    let args = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&args, &"raw".into(), &raw.into());
+    let _ = tauri_invoke("store_save", &args);
+}
+
+pub async fn load_tauri_save() -> Option<Progress> {
+    let promise = tauri_invoke("load_save", &js_sys::Object::new())?;
+    let value = wasm_bindgen_futures::JsFuture::from(promise).await.ok()?;
+    let raw = value.as_string()?;
+    serde_json::from_str(&raw).ok()
 }
 
 pub fn launch_native_bench(case_id: &str, screens: u8) -> bool {

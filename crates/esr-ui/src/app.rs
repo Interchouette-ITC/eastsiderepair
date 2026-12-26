@@ -8,7 +8,9 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::canvas_board::BoardCanvas;
-use crate::storage::{launch_native_bench, load_progress, save_progress, spawn_interval};
+use crate::storage::{
+    launch_native_bench, load_progress, load_tauri_save, save_progress, spawn_interval,
+};
 use crate::widgets::{Ammeter, Knob, SevenSeg};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -17,6 +19,8 @@ enum Screen {
     Cours,
     Lesson,
     Lab,
+    Career,
+    Session,
     Atelier,
     Repair,
     About,
@@ -41,6 +45,11 @@ pub fn App() -> impl IntoView {
     });
 
     let persist = move || save_progress(&progress.get());
+    spawn_local(async move {
+        if let Some(saved) = load_tauri_save().await {
+            progress.set(saved);
+        }
+    });
 
     view! {
         <div class="app">
@@ -56,6 +65,7 @@ pub fn App() -> impl IntoView {
                     <button class:active=move || screen.get() == Screen::Home on:click=move |_| screen.set(Screen::Home)>{move || t(lang.get(), "Accueil", "Home")}</button>
                     <button class:active=move || matches!(screen.get(), Screen::Cours | Screen::Lesson) on:click=move |_| screen.set(Screen::Cours)>{move || t(lang.get(), "Cours", "Lessons")}</button>
                     <button class:active=move || screen.get() == Screen::Lab on:click=move |_| screen.set(Screen::Lab)>{move || t(lang.get(), "Labo", "Lab")}</button>
+                    <button class:active=move || screen.get() == Screen::Career on:click=move |_| screen.set(Screen::Career)>{move || t(lang.get(), "Carrière", "Career")}</button>
                     <button class:active=move || matches!(screen.get(), Screen::Atelier | Screen::Repair) on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Atelier", "Workshop")}</button>
                     <button class:active=move || screen.get() == Screen::About on:click=move |_| screen.set(Screen::About)>{move || t(lang.get(), "À propos", "About")}</button>
                     <button class:active=move || screen.get() == Screen::Settings on:click=move |_| screen.set(Screen::Settings)>{move || t(lang.get(), "Réglages", "Settings")}</button>
@@ -71,12 +81,27 @@ pub fn App() -> impl IntoView {
                     Screen::Cours => cours_view(progress, screen, lesson_id, lang).into_any(),
                     Screen::Lesson => lesson_view(progress, screen, lesson_id, lang, persist).into_any(),
                     Screen::Lab => lab_view(lang).into_any(),
+                    Screen::Career => career_view(progress, lang, persist).into_any(),
+                    Screen::Session => session_view(progress, screen, lesson_id, lang, persist).into_any(),
                     Screen::Atelier => atelier_view(progress, screen, case_id, session, lang).into_any(),
                     Screen::Repair => repair_view(progress, screen, session, lang, persist).into_any(),
                     Screen::About => about_view(lang).into_any(),
                     Screen::Settings => settings_view(progress, lang, persist).into_any(),
                 }}
             </main>
+            {move || progress.get().badge_queue.first().cloned().map(|badge| {
+                let label = badge_label(&badge, lang.get());
+                view! {
+                    <div class="badge-popup">
+                        <strong>{t(lang.get(), "Badge", "Badge")}</strong>
+                        <p>{label}</p>
+                        <button class="primary" on:click=move |_| {
+                            progress.update(|p| { let _ = p.take_badge_popup(); });
+                            persist();
+                        }>{t(lang.get(), "Continuer", "Continue")}</button>
+                    </div>
+                }
+            })}
             <footer>
                 <span>{move || format!("EastSideRepair · {} ({})", esr_core::BRAND, esr_core::BRAND_SHORT)}</span>
                 <span>{move || format!("XP {} · niv. {}", progress.get().xp, progress.get().level())}</span>
@@ -112,7 +137,9 @@ fn home_view(
                     "Cours d'abord, puis l'atelier. Chaque carte a un vrai défaut : court, rail mort, BGA fissuré, BIOS. Mesure, injecte, chauffe avec prudence.",
                     "Lessons first, then the workshop. Each board has a real fault: short, dead rail, cracked BGA, BIOS. Measure, inject, heat with care.")}</p>
                 <p>
-                    <button class="primary" on:click=move |_| screen.set(Screen::Cours)>{move || t(lang.get(), "Commencer le cours", "Start the course")}</button>
+                    <button class="primary" on:click=move |_| screen.set(Screen::Session)>{move || t(lang.get(), "Séance du dimanche", "Sunday session")}</button>
+                    " "
+                    <button class="ghost" on:click=move |_| screen.set(Screen::Cours)>{move || t(lang.get(), "Commencer le cours", "Start the course")}</button>
                     " "
                     <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Entrer à l'atelier", "Enter the workshop")}</button>
                 </p>
@@ -287,18 +314,16 @@ fn lesson_view(
                                 }
                             }).collect_view()}
                             <p><strong>{t(l, "Récap : ", "Recap: ")}</strong>{lesson.recap.get(l).to_string()}</p>
-                            {(lesson.id == "day-01" || lesson.id == "day-02").then(|| view! {
+                            {drill_for(&lesson.id).map(|(case_id, fr, en)| view! {
                                 <div class="card">
-                                    <h3>{t(l, "Mini-exercice établi — Niveau 0", "Bench mini-exercise — Level 0")}</h3>
-                                    <p>{t(l,
-                                        "Mesure la résistance R0 hors tension. Règle l'alimentation à 12 V. Calcule I = U / R. Si R0 vaut 4 Ω, le courant attendu est 3 A.",
-                                        "Measure resistor R0 with power off. Set the supply to 12 V. Compute I = V / R. If R0 is 4 Ω, the expected current is 3 A.")}</p>
+                                    <h3>{t(l, "Mini-exercice établi", "Bench mini-exercise")}</h3>
+                                    <p>{t(l, fr, en)}</p>
                                     <button class="primary" on:click=move |_| {
                                         let screens = progress.get_untracked().bench_screens.clamp(1, 3);
-                                        if !launch_native_bench("niveau-0", screens) {
+                                        if !launch_native_bench(case_id, screens) {
                                             screen.set(Screen::Atelier);
                                         }
-                                    }>{t(l, "Ouvrir le Niveau 0", "Open Level 0")}</button>
+                                    }>{t(l, "Ouvrir l'exercice", "Open the exercise")}</button>
                                 </div>
                             })}
                             <button class="primary" on:click={
@@ -393,6 +418,7 @@ fn lesson_figures(id: &str, lang: Lang) -> AnyView {
             </div>
         }
         .into_any(),
+        "day-03" | "day-04" | "day-05" | "day-06" | "day-07" => meter_figure(id, lang),
         "day-02" => view! {
             <div class="diagrams">
                 <figure class="diagram">
@@ -433,6 +459,205 @@ fn lesson_figures(id: &str, lang: Lang) -> AnyView {
         }
         .into_any(),
         _ => view! { <span></span> }.into_any(),
+    }
+}
+
+fn drill_for(lesson_id: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    Some(match lesson_id {
+        "day-01" | "day-02" => (
+            "niveau-0",
+            "Mesure la résistance R0 hors tension. Règle l'alimentation à 12 V. Calcule I = U / R. Si R0 vaut 4 Ω, le courant attendu est 3 A.",
+            "Measure resistor R0 with power off. Set the supply to 12 V. Compute I = V / R. If R0 is 4 Ω, the expected current is 3 A.",
+        ),
+        "day-03" => (
+            "niveau-03",
+            "Cadran Ω, carte hors tension, mesure R0. La valeur attendue est 4 Ω.",
+            "Ω dial, board off, measure R0. The expected value is 4 Ω.",
+        ),
+        "day-04" => (
+            "niveau-04",
+            "Mesure R0 hors tension. Ne mesure pas une résistance pendant une injection.",
+            "Measure R0 with power off. Do not measure resistance during injection.",
+        ),
+        "day-05" => (
+            "niveau-05",
+            "Mesure RN1. La valeur attendue est 360 Ω.",
+            "Measure RN1. The expected value is 360 Ω.",
+        ),
+        "day-06" => (
+            "niveau-06",
+            "Mesure R0, règle 12 V, calcule P = U × I. Avec 4 Ω, P = 36 W.",
+            "Measure R0, set 12 V, compute P = V × I. With 4 Ω, P = 36 W.",
+        ),
+        "day-07" => (
+            "niveau-07",
+            "Mesure J12 hors tension. Environ 0,2 Ω : le rail 12 V est en court.",
+            "Measure J12 with power off. About 0.2 Ω: the 12 V rail is shorted.",
+        ),
+        _ => return None,
+    })
+}
+
+fn meter_figure(id: &str, lang: Lang) -> AnyView {
+    let caption = match id {
+        "day-03" => t(lang, "Cadrans Ω, diode, V", "Dials Ω, diode, V"),
+        "day-04" => t(lang, "Hors tension pour les ohms", "Power off for ohms"),
+        "day-05" => t(lang, "Anneaux et code CMS", "Bands and SMD code"),
+        "day-06" => t(
+            lang,
+            "Chute de tension et puissance",
+            "Voltage drop and power",
+        ),
+        _ => t(
+            lang,
+            "Rail 12 V vu comme une résistance",
+            "12 V rail seen as a resistor",
+        ),
+    };
+    view! {
+        <div class="diagrams">
+            <figure class="diagram">
+                <svg viewBox="0 0 320 140" role="img">
+                    <rect x="16" y="24" width="120" height="70" rx="6" fill="#102018" stroke="#88ff88"/>
+                    <text x="36" y="66" fill="#88ff88" font-size="22">"4.0 Ω"</text>
+                    <circle cx="220" cy="60" r="28" fill="#1a140c" stroke="#d4b15a" stroke-width="3"/>
+                    <line x1="220" y1="60" x2="238" y2="42" stroke="#f9a894" stroke-width="3"/>
+                    <text x="176" y="112" fill="#f3efe6" font-size="12">{caption}</text>
+                </svg>
+                <figcaption>{caption}</figcaption>
+            </figure>
+        </div>
+    }
+    .into_any()
+}
+
+fn badge_label(id: &str, lang: Lang) -> &'static str {
+    match id {
+        "cool-hands" => t(lang, "Jamais de surchauffe", "Never overheated"),
+        "inject-stop" => t(
+            lang,
+            "Injection toujours coupée",
+            "Injection always stopped",
+        ),
+        "flux-first" => t(
+            lang,
+            "Flux posé avant de chauffer",
+            "Flux applied before heat",
+        ),
+        _ => t(lang, "Nouveau badge", "New badge"),
+    }
+}
+
+fn career_view(
+    progress: RwSignal<Progress>,
+    lang: Signal<Lang>,
+    persist: impl Fn() + Copy + Send + 'static,
+) -> impl IntoView {
+    view! {
+        <div class="card">
+            <h2>{move || t(lang.get(), "Carte de carrière", "Career map")}</h2>
+            <p class="muted">{move || format!("{} : {}", t(lang.get(), "Rang", "Rank"), rank_label(esr_core::career_rank(&progress.get()), lang.get()))}</p>
+            <div class="career">
+                {["apprenti", "technicien", "reparateur", "maitre-bga"].into_iter().map(|rank| {
+                    let current = esr_core::career_rank(&progress.get()) == rank;
+                    view! {
+                        <div class=if current { "career-step current" } else { "career-step" }>
+                            <strong>{rank_label(rank, lang.get())}</strong>
+                        </div>
+                    }
+                }).collect_view()}
+            </div>
+            <p>{move || t(lang.get(),
+                "Les cas s'ouvrent quand leurs leçons sont faites. Le jeu libre ignore ces verrous.",
+                "Cases open when their lessons are done. Free play ignores those locks.")}</p>
+            <label>
+                <input type="checkbox" prop:checked=move || progress.get().free_play
+                    on:change=move |e| {
+                        let checked = event_target_checked(&e);
+                        progress.update(|p| p.free_play = checked);
+                        persist();
+                    } />
+                " "
+                {move || t(lang.get(), "Jeu libre", "Free play")}
+            </label>
+        </div>
+    }
+}
+
+fn rank_label(rank: &str, lang: Lang) -> &'static str {
+    match rank {
+        "technicien" => t(lang, "Technicien", "Technician"),
+        "reparateur" => t(lang, "Réparateur", "Repairer"),
+        "maitre-bga" => t(lang, "Maître BGA", "BGA master"),
+        _ => t(lang, "Apprenti", "Apprentice"),
+    }
+}
+
+fn session_view(
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    lesson_id: RwSignal<String>,
+    lang: Signal<Lang>,
+    persist: impl Fn() + Copy + Send + 'static,
+) -> impl IntoView {
+    let next = lessons()
+        .into_iter()
+        .find(|lesson| !lesson.stub && !progress.get().lesson_done(&lesson.id))
+        .map(|lesson| lesson.id)
+        .unwrap_or_else(|| "day-07".into());
+    let drill = drill_for(&next).map(|item| item.0).unwrap_or("niveau-0");
+    let case_id = cases()
+        .into_iter()
+        .find(|case| {
+            !case.id.starts_with("niveau-")
+                && case_unlocked(
+                    &progress.get(),
+                    &case.requires_lessons,
+                    &case.requires_cases,
+                )
+                && !progress.get().case_done(&case.id)
+        })
+        .map(|case| case.id)
+        .unwrap_or_else(|| "nwr-001".into());
+    view! {
+        <div class="card">
+            <h2>{move || t(lang.get(), "Séance du dimanche", "Sunday session")}</h2>
+            <p>{move || t(lang.get(),
+                "QCM, puis cours, puis TD, puis l'exercice d'établi, puis un cas.",
+                "Quiz, then lecture, then exercises, then the bench drill, then one case.")}</p>
+            <p class="muted">{format!("{} · {} · {}", next, drill, case_id)}</p>
+            <p>
+                <button class="primary" on:click={
+                    let next = next.clone();
+                    move |_| {
+                        lesson_id.set(next.clone());
+                        screen.set(Screen::Lesson);
+                    }
+                }>{move || t(lang.get(), "Commencer la leçon", "Start the lesson")}</button>
+            </p>
+            <p>
+                <button class="ghost" on:click=move |_| {
+                    let screens = progress.get_untracked().bench_screens.clamp(1, 3);
+                    let _ = launch_native_bench(drill, screens);
+                }>{move || t(lang.get(), "Ouvrir l'exercice d'établi", "Open the bench drill")}</button>
+                " "
+                <button class="ghost" on:click={
+                    let case_id = case_id.clone();
+                    move |_| {
+                        let screens = progress.get_untracked().bench_screens.clamp(1, 3);
+                        let _ = launch_native_bench(&case_id, screens);
+                    }
+                }>{move || t(lang.get(), "Ouvrir le cas", "Open the case")}</button>
+            </p>
+            <button class="primary" on:click={
+                let next = next.clone();
+                move |_| {
+                    progress.update(|p| p.complete_session(&next));
+                    persist();
+                    screen.set(Screen::Home);
+                }
+            }>{move || t(lang.get(), "Séance terminée", "Session complete")}</button>
+        </div>
     }
 }
 
@@ -754,7 +979,16 @@ fn repair_view(
                     <p><strong>{t(l, "Bonnes pratiques", "Good practices")}</strong></p>
                     <p>{practices}</p>
                     <button class="primary" on:click=move |_| {
-                        progress.update(|p| p.complete_case(&cid, score, stars));
+                        progress.update(|p| {
+                            p.complete_case(&cid, score, stars);
+                            if let Some(session) = session.get_untracked() {
+                                p.note_practice(
+                                    session.burned.is_empty(),
+                                    !session.injecting,
+                                    !session.flux.is_empty(),
+                                );
+                            }
+                        });
                         persist();
                         screen.set(Screen::Atelier);
                     }>{t(l, "Encaisser et continuer", "Collect and continue")}</button>
@@ -809,6 +1043,18 @@ fn settings_view(
                         } />
                     " "
                     {move || t(lang.get(), "Activer le tuteur IA (désactivé par défaut)", "Enable AI tutor (off by default)")}
+                </label>
+            </p>
+            <p>
+                <label>
+                    <input type="checkbox" prop:checked=move || progress.get().free_play
+                        on:change=move |e| {
+                            let checked = event_target_checked(&e);
+                            progress.update(|p| p.free_play = checked);
+                            persist();
+                        } />
+                    " "
+                    {move || t(lang.get(), "Jeu libre", "Free play")}
                 </label>
             </p>
             <p>
