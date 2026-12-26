@@ -15,6 +15,7 @@ pub struct BoardSnapshot {
     pub fault_part: String,
     pub model: String,
     pub gpu_id: String,
+    pub shroud_on: bool,
     pub parts: Vec<PartDraw>,
 }
 
@@ -67,6 +68,7 @@ impl BoardSnapshot {
             fault_part: session.case.fault_part.clone(),
             model: session.board.model.clone(),
             gpu_id: session.board.id.clone(),
+            shroud_on: session.shroud_on,
             parts,
         }
     }
@@ -104,7 +106,7 @@ impl Default for OrbitCamera {
         Self {
             yaw: 0.95,
             pitch: 0.72,
-            distance: 15.0,
+            distance: 7.1,
         }
     }
 }
@@ -150,6 +152,8 @@ pub struct BoardView {
     depth_texture: Texture,
     #[rust]
     cube_mesh: Option<Geometry>,
+    #[rust]
+    cyl_mesh: Option<Geometry>,
     #[rust]
     camera: OrbitCamera,
     #[rust]
@@ -208,6 +212,7 @@ impl ScriptHook for BoardView {
     fn on_after_new(&mut self, vm: &mut ScriptVm) {
         vm.with_cx_mut(|cx| {
             self.cube_mesh = Some(build_cube_mesh(cx));
+            self.cyl_mesh = Some(build_cylinder_mesh(cx));
             self.color_texture = Texture::new_with_format(
                 cx,
                 TextureFormat::RenderBGRAu8 {
@@ -265,6 +270,7 @@ impl Widget for BoardView {
         }
         self.pass
             .set_camera(cx, self.camera.view(), self.camera.projection(aspect));
+        self.pass.set_size(cx, rect.size);
         cx.make_child_pass(&self.pass);
         cx.begin_pass(&self.pass, None);
         self.draw_list.begin_always(cx);
@@ -274,10 +280,12 @@ impl Widget for BoardView {
         self.draw_image
             .draw_vars
             .set_texture(0, &self.color_texture);
+        cx.push_clip_rect(rect);
         self.draw_image.draw_abs(cx, rect);
         self.area = self.draw_image.area();
         cx.set_pass_area(&self.pass, self.area);
         self.draw_overlay(cx, rect);
+        cx.pop_clip_rect();
         DrawStep::done()
     }
 
@@ -336,6 +344,7 @@ impl BoardView {
         let Some(mesh) = self.cube_mesh.as_ref() else {
             return;
         };
+        let cyl = self.cyl_mesh.as_ref();
         let Some(snapshot) = self.snapshot.clone() else {
             return;
         };
@@ -349,6 +358,22 @@ impl BoardView {
         );
         self.draw_mesh.color = board_tint(&snapshot.gpu_id, snapshot.side_back);
         self.draw_mesh.draw(cx, mesh);
+        if snapshot.shroud_on {
+            self.draw_mesh.model =
+                Mat4f::nonuniform_scaled_translation(vec3(5.4, 0.14, 3.1), vec3(0.0, 0.36, -0.15));
+            self.draw_mesh.color = vec4(0.16, 0.17, 0.19, 1.0);
+            self.draw_mesh.draw(cx, mesh);
+            if let Some(cyl) = cyl {
+                for fx in [-2.4, 0.0, 2.4] {
+                    self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                        vec3(1.15, 0.08, 1.15),
+                        vec3(fx, 0.58, 0.0),
+                    );
+                    self.draw_mesh.color = vec4(0.08, 0.09, 0.1, 1.0);
+                    self.draw_mesh.draw(cx, cyl);
+                }
+            }
+        }
         for (hx, hz) in [(-5.8, -3.5), (5.8, -3.5), (-5.8, 3.5), (5.8, 3.5)] {
             self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
                 vec3(0.16, 0.05, 0.16),
@@ -378,6 +403,27 @@ impl BoardView {
             .iter()
             .filter(|p| p.back == snapshot.side_back)
         {
+            if part.id == "SHROUD" {
+                continue;
+            }
+            if part.removed && part.kind == esr_core::PartKind::GpuDie {
+                if let Some(cyl) = cyl {
+                    let (cx3, cz) = part_center(part, flip);
+                    for row in 0..4 {
+                        for col in 0..4 {
+                            let bx = cx3 - 0.36 + col as f32 * 0.24;
+                            let bz = cz - 0.36 + row as f32 * 0.24;
+                            self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                                vec3(0.07, 0.04, 0.07),
+                                vec3(bx, 0.12, bz),
+                            );
+                            self.draw_mesh.color = vec4(0.72, 0.74, 0.76, 1.0);
+                            self.draw_mesh.draw(cx, cyl);
+                        }
+                    }
+                }
+                continue;
+            }
             let (cx3, cz) = part_center(part, flip);
             let height = part_height(part.kind);
             self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
@@ -386,7 +432,32 @@ impl BoardView {
             );
             let highlight = snapshot.selected.as_deref().or(self.hover.as_deref());
             self.draw_mesh.color = part_color(part, snapshot.thermal, highlight);
-            self.draw_mesh.draw(cx, mesh);
+            let body = if matches!(
+                part.kind,
+                esr_core::PartKind::Capacitor | esr_core::PartKind::Inductor
+            ) {
+                cyl.as_ref().unwrap_or(&mesh)
+            } else {
+                &mesh
+            };
+            self.draw_mesh.draw(cx, body);
+            if !matches!(
+                part.kind,
+                esr_core::PartKind::Capacitor | esr_core::PartKind::Inductor
+            ) {
+                self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                    vec3(part.w / 190.0, height * 0.18, part.h / 190.0),
+                    vec3(cx3, 0.08 + height * 1.85, cz),
+                );
+                let top = part_color(part, snapshot.thermal, highlight);
+                self.draw_mesh.color = vec4(
+                    (top.x + 0.08).min(1.0),
+                    (top.y + 0.08).min(1.0),
+                    (top.z + 0.08).min(1.0),
+                    1.0,
+                );
+                self.draw_mesh.draw(cx, mesh);
+            }
             if part.kind == esr_core::PartKind::Inductor {
                 self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
                     vec3(part.w / 220.0, height * 0.45, part.h / 220.0),
@@ -455,7 +526,11 @@ impl BoardView {
             .iter()
             .filter(|p| p.back == snapshot.side_back)
         {
-            let show = snapshot.selected.as_deref() == Some(part.id.as_str())
+            if snapshot.shroud_on && part.id != "SHROUD" {
+                continue;
+            }
+            let show = !snapshot.thermal
+                || snapshot.selected.as_deref() == Some(part.id.as_str())
                 || self.hover.as_deref() == Some(part.id.as_str())
                 || part.kind == esr_core::PartKind::GpuDie
                 || part.kind == esr_core::PartKind::PcieSlot;
@@ -490,8 +565,8 @@ impl BoardView {
                 self.draw_thermal.draw_vars.set_texture(0, texture);
             }
             let view = Rect {
-                pos: dvec2(rect.pos.x + 8.0, rect.pos.y + 36.0),
-                size: dvec2(rect.size.x - 56.0, rect.size.y - 52.0),
+                pos: dvec2(rect.pos.x, rect.pos.y),
+                size: dvec2(rect.size.x - 28.0, rect.size.y),
             };
             self.draw_thermal.draw_abs(cx, view);
             let bar = Rect {
@@ -778,14 +853,14 @@ fn board_tint(gpu_id: &str, back: bool) -> Vec4f {
         };
     }
     match gpu_id {
-        "zotac5090" => vec4(0.05, 0.2, 0.16, 1.0),
-        "evga3090" => vec4(0.08, 0.08, 0.09, 1.0),
-        "strix3090" => vec4(0.1, 0.05, 0.06, 1.0),
-        "sapphire7900" => vec4(0.05, 0.1, 0.16, 1.0),
-        "msi3080" | "msi4080" => vec4(0.07, 0.07, 0.08, 1.0),
-        "msi4090" | "msi5090" => vec4(0.04, 0.05, 0.07, 1.0),
-        "rtx5070ti" => vec4(0.06, 0.12, 0.1, 1.0),
-        _ => vec4(0.07, 0.28, 0.2, 1.0),
+        "zotac5090" => vec4(0.08, 0.42, 0.28, 1.0),
+        "evga3090" => vec4(0.12, 0.13, 0.14, 1.0),
+        "strix3090" => vec4(0.18, 0.08, 0.1, 1.0),
+        "sapphire7900" => vec4(0.08, 0.16, 0.28, 1.0),
+        "msi3080" | "msi4080" => vec4(0.16, 0.18, 0.17, 1.0),
+        "msi4090" | "msi5090" => vec4(0.08, 0.09, 0.11, 1.0),
+        "rtx5070ti" => vec4(0.1, 0.22, 0.16, 1.0),
+        _ => vec4(0.1, 0.38, 0.26, 1.0),
     }
 }
 
@@ -822,6 +897,31 @@ fn part_color(part: &PartDraw, thermal: bool, selected: Option<&str>) -> Vec4f {
         esr_core::PartKind::PowerConnector => vec4(0.15, 0.15, 0.16, 1.0),
         _ => vec4(0.32, 0.34, 0.38, 1.0),
     }
+}
+
+fn build_cylinder_mesh(cx: &mut Cx) -> Geometry {
+    let segments = 16;
+    let mut vertices = Vec::new();
+    let mut indices = Vec::new();
+    for i in 0..segments {
+        let a0 = (i as f32 / segments as f32) * std::f32::consts::TAU;
+        let a1 = ((i + 1) as f32 / segments as f32) * std::f32::consts::TAU;
+        let p0 = (a0.cos(), a0.sin());
+        let p1 = (a1.cos(), a1.sin());
+        let base = (vertices.len() / 8) as u32;
+        for (x, z, y) in [
+            (p0.0, p0.1, -1.0),
+            (p1.0, p1.1, -1.0),
+            (p1.0, p1.1, 1.0),
+            (p0.0, p0.1, 1.0),
+        ] {
+            vertices.extend_from_slice(&[x, y, z, 1.0, x, 0.0, z, 0.0]);
+        }
+        indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+    }
+    let mesh = Geometry::new(cx);
+    mesh.update(cx, indices, vertices);
+    mesh
 }
 
 fn build_cube_mesh(cx: &mut Cx) -> Geometry {

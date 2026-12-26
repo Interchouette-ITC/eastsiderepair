@@ -7,6 +7,7 @@ mod board_map;
 mod board_view;
 mod panel;
 mod sfx;
+mod tile;
 
 use makepad_widgets::*;
 
@@ -46,11 +47,12 @@ script_mod! {
             let to_light = normalize(self.light_dir)
             let camera_pos = (self.draw_pass.camera_inv * vec4(0.0, 0.0, 0.0, 1.0)).xyz
             let to_camera = normalize(camera_pos - self.world_pos)
-            let ambient = 0.22
-            let diffuse = max(dot(normal, to_light), 0.0) * 0.72
+            let ambient = 0.52
+            let diffuse = max(dot(normal, to_light), 0.0) * 0.92
+            let rim = pow(1.0 - max(dot(normal, to_camera), 0.0), 2.0) * 0.48
             let half_dir = normalize(to_light + to_camera)
-            let specular = pow(max(dot(normal, half_dir), 0.0), 36.0) * 0.28
-            let rgb = self.color.xyz * (ambient + diffuse) + vec3(specular, specular, specular)
+            let specular = pow(max(dot(normal, half_dir), 0.0), 28.0) * 0.42
+            let rgb = self.color.xyz * (ambient + diffuse + rim) + vec3(specular, specular, specular)
             return vec4(rgb, 1.0)
         }
 
@@ -64,6 +66,9 @@ script_mod! {
         height: Fill
         draw_image +: {
             scene_texture: texture_2d(float)
+            vertex: fn() {
+                self.vertex_pos = self.clip_and_transform_vertex(self.rect_pos, self.rect_size)
+            }
             pixel: fn() {
                 return self.scene_texture.sample(self.pos)
             }
@@ -111,25 +116,27 @@ script_mod! {
                             flow: Down
                             spacing: 4
                             Label{text: "MESURE" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
-                            tool_inspect := Button{text: "◉ Inspecter"}
-                            tool_meter := Button{text: "Ω Multimètre"}
-                            tool_thermal := Button{text: "▣ Thermique"}
-                            tool_scope := Button{text: "◎ Microscope"}
+                            tool_inspect := mod.widgets.ToolTile{text: "◉ Inspecter"}
+                            tool_meter := mod.widgets.ToolTile{text: "Ω Multimètre"}
+                            tool_thermal := mod.widgets.ToolTile{text: "▣ Thermique"}
+                            tool_scope := mod.widgets.ToolTile{text: "◎ Microscope"}
                             Label{text: "ALIMENTATION" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
-                            tool_psu := Button{text: "⚡ Injection"}
-                            power := Button{text: "⏻ Tension"}
+                            tool_psu := mod.widgets.ToolTile{text: "⚡ Injection"}
+                            power := mod.widgets.ToolTile{text: "⏻ Tension"}
                             Label{text: "CHAUFFE" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
-                            tool_flux := Button{text: "≈ Flux"}
-                            tool_iron := Button{text: "† Fer"}
-                            tool_air := Button{text: "≋ Air chaud"}
-                            tool_reball := Button{text: "▦ Reball"}
+                            tool_flux := mod.widgets.ToolTile{text: "≈ Flux"}
+                            tool_iron := mod.widgets.ToolTile{text: "† Fer"}
+                            tool_air := mod.widgets.ToolTile{text: "≋ Air chaud"}
+                            tool_reball := mod.widgets.ToolTile{text: "▦ Reball"}
                             Label{text: "PIÈCES" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
-                            tool_tweezer := Button{text: "⌖ Pince"}
-                            tool_spare := Button{text: "✚ Pièce neuve"}
-                            flip := Button{text: "↻ Retourner"}
+                            tool_tweezer := mod.widgets.ToolTile{text: "⌖ Pince"}
+                            tool_spare := mod.widgets.ToolTile{text: "✚ Pièce neuve"}
+                            flip := mod.widgets.ToolTile{text: "↻ Retourner"}
+                            shroud := mod.widgets.ToolTile{text: "▣ Retirer le carénage"}
                             Label{text: "PARTIE" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
                             hint := Button{text: "? Indice"}
                             mute := Button{text: "♪ Son: on"}
+                            case_000 := Button{text: "Niv.0  Ohm  ★"}
                             case_001 := Button{text: "Niv.1  5090  ★★★"}
                             case_048 := Button{text: "Niv.2  EVGA 3090  ★★★"}
                             case_002 := Button{text: "Niv.3  Strix 3090  ★★★"}
@@ -450,6 +457,46 @@ impl App {
         self.ui
             .widget(cx, ids!(rack_meter))
             .set_meter(reading, mode.into(), amps);
+        let tool = session.tool;
+        self.ui
+            .widget(cx, ids!(tool_inspect))
+            .set_tile_active(tool == esr_core::Tool::Inspect);
+        self.ui
+            .widget(cx, ids!(tool_meter))
+            .set_tile_active(tool == esr_core::Tool::Multimeter);
+        self.ui
+            .widget(cx, ids!(tool_thermal))
+            .set_tile_active(tool == esr_core::Tool::Thermal);
+        self.ui
+            .widget(cx, ids!(tool_scope))
+            .set_tile_active(tool == esr_core::Tool::Microscope);
+        self.ui
+            .widget(cx, ids!(tool_psu))
+            .set_tile_active(tool == esr_core::Tool::BenchPsu);
+        self.ui
+            .widget(cx, ids!(tool_flux))
+            .set_tile_active(tool == esr_core::Tool::Flux);
+        self.ui
+            .widget(cx, ids!(tool_iron))
+            .set_tile_active(tool == esr_core::Tool::Iron);
+        self.ui
+            .widget(cx, ids!(tool_air))
+            .set_tile_active(tool == esr_core::Tool::HotAir);
+        self.ui
+            .widget(cx, ids!(tool_reball))
+            .set_tile_active(tool == esr_core::Tool::Reball);
+        self.ui
+            .widget(cx, ids!(tool_tweezer))
+            .set_tile_active(tool == esr_core::Tool::Tweezers);
+        self.ui
+            .widget(cx, ids!(tool_spare))
+            .set_tile_active(tool == esr_core::Tool::Spare);
+        self.ui
+            .widget(cx, ids!(power))
+            .set_tile_active(session.powered);
+        self.ui
+            .widget(cx, ids!(shroud))
+            .set_tile_active(session.shroud_on);
         self.ui
             .widget(cx, ids!(board_map))
             .set_map_snapshot(session);
@@ -551,48 +598,51 @@ impl App {
 impl MatchEvent for App {
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         self.boot(cx);
-        if self.ui.button(cx, ids!(tool_inspect)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_inspect)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Inspect));
         }
-        if self.ui.button(cx, ids!(tool_meter)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_meter)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Multimeter));
             if let Some(sfx) = self.sfx.as_ref() {
                 sfx.play("beep.wav");
             }
         }
-        if self.ui.button(cx, ids!(tool_psu)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_psu)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::BenchPsu));
         }
-        if self.ui.button(cx, ids!(tool_thermal)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_thermal)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Thermal));
         }
-        if self.ui.button(cx, ids!(tool_scope)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_scope)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Microscope));
         }
-        if self.ui.button(cx, ids!(tool_flux)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_flux)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Flux));
         }
-        if self.ui.button(cx, ids!(tool_iron)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_iron)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Iron));
         }
-        if self.ui.button(cx, ids!(tool_air)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_air)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::HotAir));
         }
-        if self.ui.button(cx, ids!(tool_tweezer)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_tweezer)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Tweezers));
         }
-        if self.ui.button(cx, ids!(tool_spare)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_spare)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Spare));
         }
-        if self.ui.button(cx, ids!(tool_reball)).clicked(actions) {
+        if self.ui.widget(cx, ids!(tool_reball)).tile_clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Reball));
         }
-        if self.ui.button(cx, ids!(flip)).clicked(actions)
+        if self.ui.widget(cx, ids!(shroud)).tile_clicked(actions) {
+            self.with_session(cx, |s| s.remove_shroud());
+        }
+        if self.ui.widget(cx, ids!(flip)).tile_clicked(actions)
             || self.ui.button(cx, ids!(notes_flip)).clicked(actions)
         {
             self.with_session(cx, |s| s.flip());
         }
-        if self.ui.button(cx, ids!(power)).clicked(actions) {
+        if self.ui.widget(cx, ids!(power)).tile_clicked(actions) {
             self.with_session(cx, |s| s.toggle_power());
         }
         if self.ui.button(cx, ids!(hint)).clicked(actions) {
@@ -657,6 +707,7 @@ impl MatchEvent for App {
             }
         }
         for (id, case_id) in [
+            (ids!(case_000), "niveau-0"),
             (ids!(case_001), "nwr-001"),
             (ids!(case_048), "nwr-048"),
             (ids!(case_002), "nwr-002"),
@@ -757,6 +808,7 @@ impl AppMain for App {
         crate::makepad_widgets::script_mod(vm);
         crate::panel::script_mod(vm);
         crate::board_map::script_mod(vm);
+        crate::tile::script_mod(vm);
         self::script_mod(vm)
     }
 
@@ -904,3 +956,4 @@ fn place_window(
 pub use board_map::{BoardMap, BoardMapExt, SchematicView};
 pub use board_view::{BoardView, BoardWidgetExt, DrawLitMesh};
 pub use panel::{BenchKnob, MeterFace, PanelWidgetExt};
+pub use tile::{ToolTile, ToolTileExt};
