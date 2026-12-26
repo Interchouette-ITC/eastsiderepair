@@ -56,6 +56,16 @@ pub enum Fault {
     HalfBrokenResistor,
     /// Niveau 0: measure R0 and compute current from the bench supply.
     TutorialOhm,
+    /// NWR-035: fuse cracked inside, then memory A1.
+    CrackedFuseMemory,
+    /// NWR-015: excess thermal putty and a dirty BIOS switch.
+    DirtyBiosSwitch,
+    /// NWR-038: back-side U-gate torn off by the motherboard heatsink.
+    TornUgate,
+    /// NWR-050: both 8-pin power connectors melted.
+    MeltedConnectors,
+    /// NWR-040: dead core. Diagnose, then stop.
+    DeadCore,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -409,7 +419,10 @@ impl Session {
             return format!("{:.0} Ω", ohms);
         }
         if id == "FUSE" {
-            if self.case.fault == Fault::BlownFuseDriver && !self.replaced.contains("FUSE") {
+            if (self.case.fault == Fault::BlownFuseDriver
+                || self.case.fault == Fault::CrackedFuseMemory)
+                && !self.replaced.contains("FUSE")
+            {
                 return "440000 Ω".into();
             }
             return "20000 Ω".into();
@@ -485,6 +498,42 @@ impl Session {
                 }
             }
             Fault::TutorialOhm => 4.0,
+            Fault::CrackedFuseMemory if !cleared => {
+                if id == "FUSE" || rail == "12v" {
+                    440000.0
+                } else if id == "U2" || rail == "vram" {
+                    0.4
+                } else {
+                    80.0
+                }
+            }
+            Fault::DeadCore if !self.won => {
+                if rail == "core" || rail == "075" || rail == "1v8" || id == "GPU" {
+                    0.2
+                } else if rail == "12v" {
+                    360.0
+                } else {
+                    70.0
+                }
+            }
+            Fault::TornUgate if !cleared => {
+                if rail == "pex" || rail == "pcie" || id == "UGATE" {
+                    0.4
+                } else {
+                    90.0
+                }
+            }
+            Fault::DirtyBiosSwitch
+            | Fault::MeltedConnectors
+            | Fault::CrackedFuseMemory
+            | Fault::DeadCore
+            | Fault::TornUgate => {
+                if rail == "12v" {
+                    900.0
+                } else {
+                    80.0
+                }
+            }
             Fault::HalfBrokenResistor if id == "RDP" && !cleared => 1000.0,
             Fault::HalfBrokenResistor if rail == "vram" => 4.0,
             Fault::CrackedPcb
@@ -583,6 +632,21 @@ impl Session {
                 },
                 Fault::ScrewOfDeath | Fault::EnergyDrink => 0.0,
                 Fault::TutorialOhm => 12.0,
+                Fault::DeadCore => 0.0,
+                Fault::CrackedFuseMemory | Fault::DirtyBiosSwitch | Fault::MeltedConnectors => {
+                    match rail {
+                        "12v" => 12.1,
+                        "core" => 0.90,
+                        "vram" => 1.35,
+                        "3v3" => 3.3,
+                        _ => 0.0,
+                    }
+                }
+                Fault::TornUgate => match rail {
+                    "12v" => 12.1,
+                    "pex" | "pcie" => 0.0,
+                    _ => 1.0,
+                },
                 Fault::BadB0Resistor => match rail {
                     "12v" => 12.1,
                     "core" => 0.90,
@@ -629,6 +693,11 @@ impl Session {
             Fault::EnergyDrink => (id == "J12" || id == "QM1") && reading.contains("0.3"),
             Fault::HalfBrokenResistor => id == "RDP" && reading.contains("1000"),
             Fault::TutorialOhm => id == "R0" && reading.contains("4.0"),
+            Fault::CrackedFuseMemory => id == "FUSE" && reading.contains("440000"),
+            Fault::DirtyBiosSwitch => id == "BIOS",
+            Fault::TornUgate => id == "UGATE" || id == "PAD",
+            Fault::MeltedConnectors => id == "J12" || id == "J81",
+            Fault::DeadCore => id == "GPU" && reading.contains("0.2"),
         };
         if hit && !self.diagnosed {
             self.diagnosed = true;
@@ -732,6 +801,44 @@ impl Session {
                 self.push_log(
                     "Rien de spectaculaire. Compare sa valeur avec la résistance voisine.",
                     "Nothing dramatic. Compare its value with the neighbour resistor.",
+                    "info",
+                );
+            }
+            (Fault::DirtyBiosSwitch, "BIOS") => {
+                self.diagnosed = true;
+                self.push_log(
+                    "Mastic en excès, puis switch BIOS encrassé. Nettoie avant de conclure.",
+                    "Excess putty, then a dirty BIOS switch. Clean before concluding.",
+                    "clue",
+                );
+            }
+            (Fault::TornUgate, "UGATE") | (Fault::TornUgate, "PAD") => {
+                self.diagnosed = true;
+                self.push_log(
+                    "Au dos : le U-gate est arraché, un pad est parti avec lui.",
+                    "On the back: the U-gate is torn off, and a pad went with it.",
+                    "clue",
+                );
+            }
+            (Fault::MeltedConnectors, "J12") | (Fault::MeltedConnectors, "J81") => {
+                self.diagnosed = true;
+                self.push_log(
+                    "Les deux connecteurs 8 broches sont fondus. Pas de court sur les rails.",
+                    "Both 8-pin connectors are melted. The rails are not shorted.",
+                    "clue",
+                );
+            }
+            (Fault::DeadCore, "GPU") => {
+                self.push_log(
+                    "Le coin du cœur est suspect. Mesure les rails du cœur avant de remplacer quoi que ce soit.",
+                    "A corner of the die looks suspect. Measure the core rails before replacing anything.",
+                    "clue",
+                );
+            }
+            (Fault::CrackedFuseMemory, "FUSE") => {
+                self.push_log(
+                    "Le fusible a l'air intact. Il faut le mesurer : une fissure interne ne se voit pas.",
+                    "The fuse looks intact. Measure it: an internal crack does not show.",
                     "info",
                 );
             }
@@ -1035,6 +1142,41 @@ impl Session {
                             "ok",
                         );
                     }
+                    Fault::CrackedFuseMemory => {
+                        self.push_log(
+                            "Aucun courant : le 12 V entre et ne sort pas. Mesure le fusible.",
+                            "No current: 12 V comes in and does not leave. Measure the fuse.",
+                            "warn",
+                        );
+                    }
+                    Fault::DirtyBiosSwitch => {
+                        self.push_log(
+                            "Environ 3,2 A, écran noir. Regarde le mastic et le switch BIOS.",
+                            "About 3.2 A, black screen. Look at the putty and the BIOS switch.",
+                            "warn",
+                        );
+                    }
+                    Fault::TornUgate => {
+                        self.push_log(
+                            "Carte non détectée. Retourne-la : un composant du dos a pu être arraché.",
+                            "Card not detected. Flip it: a back-side part may have been torn off.",
+                            "warn",
+                        );
+                    }
+                    Fault::MeltedConnectors => {
+                        self.push_log(
+                            "Pas de court. Les connecteurs d'alimentation sont fondus.",
+                            "No short. The power connectors are melted.",
+                            "warn",
+                        );
+                    }
+                    Fault::DeadCore => {
+                        self.push_log(
+                            "Seulement 0,8 A. Les rails du cœur sont en court. Ce n'est pas une pièce autour.",
+                            "Only 0.8 A. The core rails are shorted. This is not a nearby part.",
+                            "warn",
+                        );
+                    }
                 }
                 self.powered = false;
             } else {
@@ -1157,12 +1299,17 @@ impl Session {
                 self.reflowed = true;
             }
         }
-        if matches!(tool, Tool::Reball) && target == "GPU" {
-            let t = *self.temps.get("GPU").unwrap_or(&24.0);
+        if matches!(tool, Tool::Reball) && (target == "GPU" || target == "U2") {
+            let t = *self.temps.get(&target).unwrap_or(&24.0);
             if t >= 230.0
-                && (self.removed.contains("GPU") || self.case.fault == Fault::SagRippedPads)
+                && (self.removed.contains(&target)
+                    || self.case.fault == Fault::SagRippedPads
+                    || (target == "U2" && self.case.fault == Fault::CrackedFuseMemory))
             {
                 self.reballed = true;
+                if target == "U2" {
+                    self.replaced.insert("U2".into());
+                }
                 self.push_log(
                     "Pads réparés, cœur rebillé.",
                     "Pads repaired, die reballed.",
@@ -1282,7 +1429,37 @@ impl Session {
                 self.removed.contains("RDP") && self.replaced.contains("RDP")
             }
             Fault::TutorialOhm => self.diagnosed && (self.inject_volts - 12.0).abs() < 0.2,
+            Fault::CrackedFuseMemory => {
+                self.replaced.contains("FUSE") && (self.replaced.contains("U2") || self.reballed)
+            }
+            Fault::DirtyBiosSwitch => self.replaced.contains("BIOS"),
+            Fault::TornUgate => self.replaced.contains("UGATE") && self.replaced.contains("PAD"),
+            Fault::MeltedConnectors => {
+                self.replaced.contains("J12") && self.replaced.contains("J81")
+            }
+            Fault::DeadCore => false,
         }
+    }
+
+    pub fn declare_unrepairable(&mut self) {
+        if self.case.fault != Fault::DeadCore {
+            return;
+        }
+        if !self.diagnosed {
+            self.push_log(
+                "Mesure d'abord le cœur : un arrêt se justifie, il ne se devine pas.",
+                "Measure the die first: stopping has to be justified, not guessed.",
+                "warn",
+            );
+            return;
+        }
+        self.won = true;
+        self.score += 80;
+        self.push_log(
+            "Cœur mort confirmé. On s'arrête : remplacer le GPU n'est pas une réparation d'établi.",
+            "Dead core confirmed. Stop: replacing the GPU is not a bench repair.",
+            "ok",
+        );
     }
 
     pub fn use_hint(&mut self) -> Text {
@@ -1841,6 +2018,206 @@ pub fn cases() -> Vec<RepairCase> {
             video_title: "MSI 5090 SUPRIM repair. does MSI make good 5090 ?".into(),
             start_removed: vec![],
         },
+        RepairCase {
+            id: "nwr-035".into(),
+            gpu_id: "gigabyte5090".into(),
+            title: Text::new(
+                "NWR-035 · Gigabyte 5090, aucun signe de vie",
+                "NWR-035 · Gigabyte 5090, no sign of life",
+            ),
+            ticket: Text::new(
+                "NorthWestRepair : aucun signe de vie après un autre atelier.",
+                "NorthWestRepair: no sign of life after another shop.",
+            ),
+            symptoms: Text::new(
+                "Aucun courant. Le 12 V entre et ne sort pas. Le fusible a l'air intact.",
+                "No current. 12 V comes in and does not leave. The fuse looks intact.",
+            ),
+            goal: Text::new(
+                "Mesurer le fusible fissuré, le remplacer, puis traiter la mémoire A1.",
+                "Measure the cracked fuse, replace it, then deal with memory A1.",
+            ),
+            fault: Fault::CrackedFuseMemory,
+            fault_part: "FUSE".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec![],
+            tips: vec![Text::new(
+                "Un fusible peut être fissuré à l'intérieur. 440 kΩ, ce n'est pas une bonne continuité.",
+                "A fuse can be cracked inside. 440 kohm is not good continuity.",
+            )],
+            debrief: Text::new(
+                "Fusible fissuré par flexion, puis puce mémoire A1 rebillée. Source : NorthWestRepair, « Gigabyte 5090 NO SIGN OF LIFE repair », https://www.youtube.com/watch?v=cHOFRilFcSM",
+                "Fuse cracked by flex, then memory chip A1 reballed. Source: NorthWestRepair, \"Gigabyte 5090 NO SIGN OF LIFE repair\", https://www.youtube.com/watch?v=cHOFRilFcSM",
+            ),
+            practices: Text::new(
+                "Ne juge pas un fusible à l'œil.",
+                "Do not judge a fuse by eye.",
+            ),
+            source_id: "NWR-035".into(),
+            video_url: "https://www.youtube.com/watch?v=cHOFRilFcSM".into(),
+            video_title: "Gigabyte 5090 NO SIGN OF LIFE repair".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-015".into(),
+            gpu_id: "gigabyte5090putty".into(),
+            title: Text::new(
+                "NWR-015 · 5090, mastic et switch BIOS",
+                "NWR-015 · 5090, putty and BIOS switch",
+            ),
+            ticket: Text::new(
+                "NorthWestRepair : écran noir, deux ateliers ont échoué.",
+                "NorthWestRepair: black screen, two shops failed.",
+            ),
+            symptoms: Text::new(
+                "Environ 3,2 A. Excès de mastic thermique, puis switch BIOS encrassé.",
+                "About 3.2 A. Excess thermal putty, then a dirty BIOS switch.",
+            ),
+            goal: Text::new(
+                "Voir le mastic, puis nettoyer et actionner le switch BIOS.",
+                "See the putty, then clean and work the BIOS switch.",
+            ),
+            fault: Fault::DirtyBiosSwitch,
+            fault_part: "BIOS".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec![],
+            tips: vec![Text::new(
+                "Après le nettoyage du mastic, un switch BIOS sale peut encore empêcher le post.",
+                "After the putty is cleaned, a dirty BIOS switch can still stop POST.",
+            )],
+            debrief: Text::new(
+                "Mastic en excès, puis switch BIOS encrassé. Nettoyage, la carte poste. Source : NorthWestRepair, « Two repair shops failed to fix this 5090 », https://www.youtube.com/watch?v=vkSna4cbLwg",
+                "Excess putty, then a dirty BIOS switch. After cleaning, the card posts. Source: NorthWestRepair, \"Two repair shops failed to fix this 5090\", https://www.youtube.com/watch?v=vkSna4cbLwg",
+            ),
+            practices: Text::new(
+                "Le mastic conducteur ou en excès se nettoie avant de condamner la carte.",
+                "Excess or conductive putty is cleaned before the board is condemned.",
+            ),
+            source_id: "NWR-015".into(),
+            video_url: "https://www.youtube.com/watch?v=vkSna4cbLwg".into(),
+            video_title: "Two repair shops failed to fix this 5090".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-038".into(),
+            gpu_id: "amd7900".into(),
+            title: Text::new(
+                "NWR-038 · 7900 XTX non détectée",
+                "NWR-038 · 7900 XTX not detected",
+            ),
+            ticket: Text::new(
+                "NorthWestRepair : la carte n'est pas détectée.",
+                "NorthWestRepair: the card is not detected.",
+            ),
+            symptoms: Text::new(
+                "Le dissipateur NVMe de la carte mère a arraché un U-gate au dos.",
+                "The motherboard NVMe heatsink tore a back-side U-gate off.",
+            ),
+            goal: Text::new(
+                "Retourner la carte, remplacer le U-gate et ponter le pad arraché.",
+                "Flip the board, replace the U-gate, and bridge the torn pad.",
+            ),
+            fault: Fault::TornUgate,
+            fault_part: "UGATE".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec![],
+            tips: vec![Text::new(
+                "Une insertion peut arracher un composant au dos. Retourne la carte.",
+                "Insertion can tear a back-side part off. Flip the board.",
+            )],
+            debrief: Text::new(
+                "U-gate remplacé, pad ponté. Source : NorthWestRepair, « How your motherboard can damage 7900xtx graphics card », https://www.youtube.com/watch?v=a_0s5TYqsgk",
+                "U-gate replaced, pad bridged. Source: NorthWestRepair, \"How your motherboard can damage 7900xtx graphics card\", https://www.youtube.com/watch?v=a_0s5TYqsgk",
+            ),
+            practices: Text::new(
+                "Regarder le dos avant de conclure à une carte morte.",
+                "Look at the back before calling the board dead.",
+            ),
+            source_id: "NWR-038".into(),
+            video_url: "https://www.youtube.com/watch?v=a_0s5TYqsgk".into(),
+            video_title: "How your motherboard can damage 7900xtx graphics card".into(),
+            start_removed: vec!["UGATE".into()],
+        },
+        RepairCase {
+            id: "nwr-050".into(),
+            gpu_id: "zotac3080ti".into(),
+            title: Text::new(
+                "NWR-050 · Zotac 3080 Ti, connecteurs fondus",
+                "NWR-050 · Zotac 3080 Ti, melted connectors",
+            ),
+            ticket: Text::new(
+                "NorthWestRepair : quelque chose a brûlé.",
+                "NorthWestRepair: something burned.",
+            ),
+            symptoms: Text::new(
+                "Pas de court. Les deux connecteurs 8 broches sont fondus.",
+                "No short. Both 8-pin connectors are melted.",
+            ),
+            goal: Text::new(
+                "Constater l'absence de court, puis remplacer les deux connecteurs.",
+                "Confirm there is no short, then replace both connectors.",
+            ),
+            fault: Fault::MeltedConnectors,
+            fault_part: "J12".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec![],
+            tips: vec![Text::new(
+                "Pas de court ne veut pas dire que la carte est saine. Regarde les connecteurs.",
+                "No short does not mean the board is healthy. Look at the connectors.",
+            )],
+            debrief: Text::new(
+                "Les deux connecteurs fondus ont été remplacés, orientation respectée. Source : NorthWestRepair, « Zotac 3080Ti », https://www.youtube.com/watch?v=t0Nq_AwsiDc",
+                "Both melted connectors were replaced, orientation respected. Source: NorthWestRepair, \"Zotac 3080Ti\", https://www.youtube.com/watch?v=t0Nq_AwsiDc",
+            ),
+            practices: Text::new(
+                "Un connecteur mal enfoncé peut fondre sans court-circuiter le rail.",
+                "A half-seated connector can melt without shorting the rail.",
+            ),
+            source_id: "NWR-050".into(),
+            video_url: "https://www.youtube.com/watch?v=t0Nq_AwsiDc".into(),
+            video_title: "Zotac 3080Ti".into(),
+            start_removed: vec![],
+        },
+        RepairCase {
+            id: "nwr-040".into(),
+            gpu_id: "xfx7900".into(),
+            title: Text::new(
+                "NWR-040 · XFX 7900 XTX, cœur mort",
+                "NWR-040 · XFX 7900 XTX, dead core",
+            ),
+            ticket: Text::new(
+                "NorthWestRepair : seulement 0,8 A.",
+                "NorthWestRepair: only 0.8 A.",
+            ),
+            symptoms: Text::new(
+                "Courts sur les rails du cœur. L'injection allume le coin du GPU.",
+                "Core rails shorted. Injection lights a corner of the GPU.",
+            ),
+            goal: Text::new(
+                "Mesurer le cœur, confirmer qu'il est mort, puis s'arrêter.",
+                "Measure the die, confirm it is dead, then stop.",
+            ),
+            fault: Fault::DeadCore,
+            fault_part: "GPU".into(),
+            requires_lessons: vec!["day-02".into()],
+            requires_cases: vec![],
+            tips: vec![Text::new(
+                "Si le cœur lui-même est en court, remplacer les pièces autour ne répare pas la carte.",
+                "If the die itself is shorted, replacing nearby parts does not repair the board.",
+            )],
+            debrief: Text::new(
+                "Cœur mort, irréparable à l'établi. On s'arrête. Source : NorthWestRepair, « Another AMD 7900xtx died », https://www.youtube.com/watch?v=1alAiTouG_Y",
+                "Dead core, not repairable on the bench. Stop. Source: NorthWestRepair, \"Another AMD 7900xtx died\", https://www.youtube.com/watch?v=1alAiTouG_Y",
+            ),
+            practices: Text::new(
+                "Savoir s'arrêter fait partie du diagnostic.",
+                "Knowing when to stop is part of the diagnosis.",
+            ),
+            source_id: "NWR-040".into(),
+            video_url: "https://www.youtube.com/watch?v=1alAiTouG_Y".into(),
+            video_title: "Another AMD 7900xtx died. Why you should stick to Nvidia ?".into(),
+            start_removed: vec![],
+        },
     ]
 }
 
@@ -1865,6 +2242,19 @@ fn why_for(fault: Fault) -> &'static str {
             "Le testeur de lignes voit la continuité, pas la qualité du contact sous le cœur."
         }
         Fault::TutorialOhm => "Niveau 0 : mesurer R0, puis I = U / R avec l'alimentation.",
+        Fault::CrackedFuseMemory => {
+            "Un fusible peut être fissuré sans paraître grillé. Mesure-le, puis la mémoire."
+        }
+        Fault::DirtyBiosSwitch => {
+            "Après le mastic, un switch BIOS sale peut empêcher le post."
+        }
+        Fault::TornUgate => "Une carte non détectée se retourne : le dos compte autant que l'avant.",
+        Fault::MeltedConnectors => {
+            "Pas de court ne veut pas dire pas de panne. Regarde les connecteurs."
+        }
+        Fault::DeadCore => {
+            "Quand le cœur est en court et que l'injection l'allume, on s'arrête."
+        }
     }
 }
 

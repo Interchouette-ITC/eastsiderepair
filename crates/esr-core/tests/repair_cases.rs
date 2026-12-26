@@ -1,6 +1,34 @@
 use esr_core::game::{MeterMode, Session, Tool};
 use esr_core::{case_by_id, cases, nwr_catalog, solve_ohm, OhmTriple, PLAYABLE_IDS};
 
+fn gentle_replace(session: &mut Session, part: &str, temp: f32) {
+    session.remove_shroud();
+    session.set_tool(Tool::Flux);
+    session.select(part);
+    session.set_tool(Tool::HotAir);
+    session.hot_temp_c = temp;
+    session.hot_flow = 40.0;
+    session.select(part);
+    session.start_heat();
+    for _ in 0..50 {
+        session.tick(0.25);
+    }
+    session.stop_heat();
+    session.set_tool(Tool::Tweezers);
+    session.select(part);
+    session.set_tool(Tool::Flux);
+    session.select(part);
+    session.set_tool(Tool::HotAir);
+    session.select(part);
+    session.start_heat();
+    for _ in 0..30 {
+        session.tick(0.25);
+    }
+    session.stop_heat();
+    session.set_tool(Tool::Spare);
+    session.select(part);
+}
+
 fn finish_replace(session: &mut Session, part: &str) {
     session.remove_shroud();
     session.set_tool(Tool::Flux);
@@ -47,7 +75,7 @@ fn catalog_has_83_cases_and_keeps_nulls() {
 #[test]
 fn five_playable_cases_credit_northwestrepair() {
     let playable = cases();
-    assert_eq!(playable.len(), 11);
+    assert_eq!(playable.len(), 16);
     for case in playable.into_iter().filter(|case| case.id != "niveau-0") {
         assert!(case.debrief.fr.contains("NorthWestRepair"));
         assert!(case.debrief.en.contains("https://www.youtube.com/watch?v="));
@@ -295,7 +323,7 @@ fn new_catalog_cases_can_be_cleared() {
 fn every_case_has_a_winning_playthrough() {
     for id in [
         "nwr-001", "nwr-048", "nwr-002", "nwr-019", "nwr-013", "nwr-042", "nwr-071", "nwr-025",
-        "nwr-033", "nwr-044", "niveau-0",
+        "nwr-033", "nwr-044", "nwr-035", "nwr-015", "nwr-038", "nwr-050", "nwr-040", "niveau-0",
     ] {
         let mut session = Session::start(case_by_id(id).unwrap());
         match id {
@@ -340,6 +368,37 @@ fn every_case_has_a_winning_playthrough() {
                 }
             }
             "nwr-044" => finish_replace(&mut session, "RDP"),
+            "nwr-035" => {
+                finish_replace(&mut session, "FUSE");
+                session.remove_shroud();
+                session.set_tool(Tool::Flux);
+                session.select("U2");
+                session.set_tool(Tool::Reball);
+                session.hot_temp_c = 260.0;
+                session.select("U2");
+                session.start_heat();
+                for _ in 0..24 {
+                    session.tick(0.25);
+                }
+                session.stop_heat();
+            }
+            "nwr-015" => gentle_replace(&mut session, "BIOS", 300.0),
+            "nwr-038" => {
+                session.flip();
+                finish_replace(&mut session, "UGATE");
+                finish_replace(&mut session, "PAD");
+            }
+            "nwr-050" => {
+                gentle_replace(&mut session, "J12", 200.0);
+                gentle_replace(&mut session, "J81", 200.0);
+            }
+            "nwr-040" => {
+                session.remove_shroud();
+                session.set_tool(Tool::Multimeter);
+                session.meter_mode = MeterMode::Resistance;
+                session.select("GPU");
+                session.declare_unrepairable();
+            }
             "niveau-0" => {
                 session.set_tool(Tool::Multimeter);
                 session.meter_mode = MeterMode::Resistance;
@@ -347,6 +406,10 @@ fn every_case_has_a_winning_playthrough() {
                 session.inject_volts = 12.0;
             }
             _ => {}
+        }
+        if id == "nwr-040" {
+            assert!(session.won, "dead core was not closed");
+            continue;
         }
         assert!(
             session.fault_cleared(),

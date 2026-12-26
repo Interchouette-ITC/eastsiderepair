@@ -16,7 +16,7 @@ Prototype : l'établi Makepad natif s'ouvre et se manipule sous Linux/X11. Le bu
 
 - Bases de physique-chimie, Jour 1, Jour 2 avec QCM d'ouverture
 - Niveau 0 : mesurer R0 et calculer le courant
-- 10 cas jouables : NWR-001, NWR-048, NWR-002, NWR-019, NWR-013, NWR-042, NWR-071, NWR-025, NWR-033, NWR-044
+- 15 cas jouables : NWR-001, NWR-048, NWR-002, NWR-019, NWR-013, NWR-042, NWR-071, NWR-025, NWR-033, NWR-044, NWR-035, NWR-015, NWR-038, NWR-050, NWR-040
 - Catalogue de recherche : `content/research/nwr/` (83 cas). Les champs nuls restent inconnus.
 
 ## Lancer sur deb

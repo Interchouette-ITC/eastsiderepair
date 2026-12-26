@@ -32,7 +32,7 @@ pub fn case_by_id(id: &str) -> Option<NwrCase> {
     catalog().into_iter().find(|c| c.case_id == id)
 }
 
-pub const PLAYABLE_IDS: [&str; 10] = [
+pub const PLAYABLE_IDS: [&str; 15] = [
     "NWR-001", "NWR-048", "NWR-002", "NWR-019", "NWR-013", "NWR-042", "NWR-071", "NWR-025",
-    "NWR-033", "NWR-044",
+    "NWR-033", "NWR-044", "NWR-035", "NWR-015", "NWR-038", "NWR-050", "NWR-040",
 ];

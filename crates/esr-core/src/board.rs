@@ -153,6 +153,56 @@ fn spec_for(id: &str) -> BoardSpec {
             hpwr: true,
             pins8: 0,
         },
+        "gigabyte5090" => BoardSpec {
+            vram: 12,
+            phases: 7,
+            die_x: 420.0,
+            die_y: 190.0,
+            die: 160.0,
+            length: 1000.0,
+            hpwr: true,
+            pins8: 0,
+        },
+        "gigabyte5090putty" => BoardSpec {
+            vram: 12,
+            phases: 6,
+            die_x: 350.0,
+            die_y: 240.0,
+            die: 150.0,
+            length: 920.0,
+            hpwr: true,
+            pins8: 0,
+        },
+        "zotac3080ti" => BoardSpec {
+            vram: 12,
+            phases: 5,
+            die_x: 360.0,
+            die_y: 230.0,
+            die: 132.0,
+            length: 800.0,
+            hpwr: false,
+            pins8: 2,
+        },
+        "amd7900" => BoardSpec {
+            vram: 12,
+            phases: 6,
+            die_x: 340.0,
+            die_y: 220.0,
+            die: 128.0,
+            length: 840.0,
+            hpwr: false,
+            pins8: 2,
+        },
+        "xfx7900" => BoardSpec {
+            vram: 12,
+            phases: 7,
+            die_x: 390.0,
+            die_y: 200.0,
+            die: 154.0,
+            length: 900.0,
+            hpwr: false,
+            pins8: 3,
+        },
         "sapphire7900" | "rx7900xtx" => BoardSpec {
             vram: 12,
             phases: 6,
@@ -246,7 +296,7 @@ fn layout_for(id: &str) -> Vec<Part> {
         gpu.h = spec.die;
     }
     if let Some(pcie) = parts.iter_mut().find(|part| part.id == "PCIE") {
-        pcie.w = spec.length * 0.52;
+        pcie.w = (spec.length * 0.28).clamp(220.0, 300.0);
     }
     if let Some(jack) = parts.iter_mut().find(|part| part.id == "J12") {
         if spec.hpwr {
@@ -312,6 +362,34 @@ fn layout_for(id: &str) -> Vec<Part> {
             12.0,
             8.0,
             "core",
+        ));
+    }
+    if id == "amd7900" {
+        parts.push(part(
+            "UGATE",
+            PartKind::Mosfet,
+            "UGATE",
+            "U-gate arraché au dos",
+            "Torn back-side U-gate",
+            Side::Back,
+            180.0,
+            420.0,
+            28.0,
+            22.0,
+            "pex",
+        ));
+        parts.push(part(
+            "PAD",
+            PartKind::Resistor,
+            "PAD",
+            "Pad arraché",
+            "Torn pad",
+            Side::Back,
+            220.0,
+            430.0,
+            16.0,
+            12.0,
+            "pex",
         ));
     }
     parts
@@ -925,6 +1003,46 @@ pub fn catalog() -> Vec<GpuBoard> {
             year: 2025,
             tdp_w: 575,
             parts: with_dp_resistor(layout_for("msi5090")),
+        },
+        GpuBoard {
+            id: "gigabyte5090".into(),
+            vendor: "Gigabyte".into(),
+            model: "RTX 5090".into(),
+            year: 2025,
+            tdp_w: 575,
+            parts: layout_for("gigabyte5090"),
+        },
+        GpuBoard {
+            id: "gigabyte5090putty".into(),
+            vendor: "Gigabyte".into(),
+            model: "RTX 5090 mastic".into(),
+            year: 2025,
+            tdp_w: 575,
+            parts: layout_for("gigabyte5090putty"),
+        },
+        GpuBoard {
+            id: "amd7900".into(),
+            vendor: "AMD".into(),
+            model: "RX 7900 XTX".into(),
+            year: 2022,
+            tdp_w: 355,
+            parts: layout_for("amd7900"),
+        },
+        GpuBoard {
+            id: "zotac3080ti".into(),
+            vendor: "Zotac".into(),
+            model: "RTX 3080 Ti".into(),
+            year: 2021,
+            tdp_w: 350,
+            parts: layout_for("zotac3080ti"),
+        },
+        GpuBoard {
+            id: "xfx7900".into(),
+            vendor: "XFX".into(),
+            model: "RX 7900 XTX".into(),
+            year: 2022,
+            tdp_w: 355,
+            parts: layout_for("xfx7900"),
         },
     ]
 }

@@ -147,6 +147,12 @@ script_mod! {
                             case_025 := Button{text: "Niv.8  5070 Ti  ★★★★★"}
                             case_033 := Button{text: "Niv.9  4090 drink  ★★★★★"}
                             case_044 := Button{text: "Niv.10  5090 SUPRIM  ★★"}
+                            case_035 := Button{text: "Niv.11  5090 fusible  ★★★"}
+                            case_015 := Button{text: "Niv.12  5090 mastic  ★★"}
+                            case_038 := Button{text: "Niv.13  7900 U-gate  ★★★"}
+                            case_050 := Button{text: "Niv.14  3080 Ti  ★★"}
+                            case_040 := Button{text: "Niv.15  cœur mort  ★★★★★"}
+                            stop_case := mod.widgets.ToolTile{text: "Cœur mort — arrêter"}
                             screens_1 := Button{text: "1 écran"}
                             screens_2 := Button{text: "2 écrans"}
                             screens_3 := Button{text: "3 écrans"}
@@ -158,9 +164,9 @@ script_mod! {
                             flow: Down
                             spacing: 6
                             meter_face := mod.widgets.MeterFace{}
-                            mode_r := Button{text: "Cadran Ω"}
-                            mode_d := Button{text: "Cadran diode"}
-                            mode_v := Button{text: "Cadran V"}
+                            mode_r := mod.widgets.ToolTile{text: "Cadran Ω"}
+                            mode_d := mod.widgets.ToolTile{text: "Cadran diode"}
+                            mode_v := mod.widgets.ToolTile{text: "Cadran V"}
                             View{
                                 width: Fill
                                 height: Fit
@@ -178,9 +184,9 @@ script_mod! {
                                 air_flow := mod.widgets.BenchKnob{label: "Débit" unit: "%" min: 10.0 max: 100.0}
                                 iron_temp := mod.widgets.BenchKnob{label: "Fer" unit: "C" min: 250.0 max: 450.0}
                             }
-                            heat := Button{text: "Chauffer"}
-                            stop_heat := Button{text: "Arrêter la chauffe"}
-                            stop_inject := Button{text: "Stop injection"}
+                            heat := mod.widgets.ToolTile{text: "Chauffer"}
+                            stop_heat := mod.widgets.ToolTile{text: "Arrêter la chauffe"}
+                            stop_inject := mod.widgets.ToolTile{text: "Stop injection"}
                             hint_text := Label{
                                 text: "Indice : observe, mesure, puis chauffe."
                                 draw_text.color: #x88ff88
@@ -212,9 +218,9 @@ script_mod! {
                     padding: 10
                     Label{text: "Rack instruments" draw_text.color: #x99eeff}
                     rack_meter := mod.widgets.MeterFace{}
-                    rack_mode_r := Button{text: "Cadran Ω"}
-                    rack_mode_d := Button{text: "Cadran diode"}
-                    rack_mode_v := Button{text: "Cadran V"}
+                    rack_mode_r := mod.widgets.ToolTile{text: "Cadran Ω"}
+                    rack_mode_d := mod.widgets.ToolTile{text: "Cadran diode"}
+                    rack_mode_v := mod.widgets.ToolTile{text: "Cadran V"}
                     View{
                         width: Fill
                         height: Fit
@@ -232,9 +238,9 @@ script_mod! {
                         rack_air_flow := mod.widgets.BenchKnob{label: "Débit" unit: "%" min: 10.0 max: 100.0}
                         rack_iron_temp := mod.widgets.BenchKnob{label: "Fer" unit: "C" min: 250.0 max: 450.0}
                     }
-                    rack_heat := Button{text: "Chauffer"}
-                    rack_stop_heat := Button{text: "Arrêter la chauffe"}
-                    rack_stop_inject := Button{text: "Stop injection"}
+                    rack_heat := mod.widgets.ToolTile{text: "Chauffer"}
+                    rack_stop_heat := mod.widgets.ToolTile{text: "Arrêter la chauffe"}
+                    rack_stop_inject := mod.widgets.ToolTile{text: "Stop injection"}
                     rack_thermal := Label{
                         text: "Caméra thermique : le point chaud suit l'injection."
                         draw_text.color: #xffcc66
@@ -497,6 +503,31 @@ impl App {
         self.ui
             .widget(cx, ids!(shroud))
             .set_tile_active(session.shroud_on);
+        let meter_mode = session.meter_mode;
+        self.ui
+            .widget(cx, ids!(mode_r))
+            .set_tile_active(meter_mode == esr_core::MeterMode::Resistance);
+        self.ui
+            .widget(cx, ids!(mode_d))
+            .set_tile_active(meter_mode == esr_core::MeterMode::Diode);
+        self.ui
+            .widget(cx, ids!(mode_v))
+            .set_tile_active(meter_mode == esr_core::MeterMode::Voltage);
+        self.ui
+            .widget(cx, ids!(rack_mode_r))
+            .set_tile_active(meter_mode == esr_core::MeterMode::Resistance);
+        self.ui
+            .widget(cx, ids!(rack_mode_d))
+            .set_tile_active(meter_mode == esr_core::MeterMode::Diode);
+        self.ui
+            .widget(cx, ids!(rack_mode_v))
+            .set_tile_active(meter_mode == esr_core::MeterMode::Voltage);
+        self.ui
+            .widget(cx, ids!(heat))
+            .set_tile_active(session.heating);
+        self.ui
+            .widget(cx, ids!(rack_heat))
+            .set_tile_active(session.heating);
         self.ui
             .widget(cx, ids!(board_map))
             .set_map_snapshot(session);
@@ -637,6 +668,9 @@ impl MatchEvent for App {
         if self.ui.widget(cx, ids!(shroud)).tile_clicked(actions) {
             self.with_session(cx, |s| s.remove_shroud());
         }
+        if self.ui.widget(cx, ids!(stop_case)).tile_clicked(actions) {
+            self.with_session(cx, |s| s.declare_unrepairable());
+        }
         if self.ui.widget(cx, ids!(flip)).tile_clicked(actions)
             || self.ui.button(cx, ids!(notes_flip)).clicked(actions)
         {
@@ -666,34 +700,42 @@ impl MatchEvent for App {
             self.screens = 3;
             self.apply_layout(cx);
         }
-        if self.ui.button(cx, ids!(rack_heat)).clicked(actions) {
+        if self.ui.widget(cx, ids!(rack_heat)).tile_clicked(actions) {
             self.with_session(cx, |s| s.start_heat());
         }
-        if self.ui.button(cx, ids!(rack_stop_heat)).clicked(actions) {
+        if self
+            .ui
+            .widget(cx, ids!(rack_stop_heat))
+            .tile_clicked(actions)
+        {
             self.with_session(cx, |s| s.stop_heat());
         }
-        if self.ui.button(cx, ids!(rack_stop_inject)).clicked(actions) {
+        if self
+            .ui
+            .widget(cx, ids!(rack_stop_inject))
+            .tile_clicked(actions)
+        {
             self.with_session(cx, |s| s.stop_inject());
         }
-        if self.ui.button(cx, ids!(rack_mode_r)).clicked(actions) {
+        if self.ui.widget(cx, ids!(rack_mode_r)).tile_clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Resistance);
         }
-        if self.ui.button(cx, ids!(rack_mode_d)).clicked(actions) {
+        if self.ui.widget(cx, ids!(rack_mode_d)).tile_clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Diode);
         }
-        if self.ui.button(cx, ids!(rack_mode_v)).clicked(actions) {
+        if self.ui.widget(cx, ids!(rack_mode_v)).tile_clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Voltage);
         }
-        if self.ui.button(cx, ids!(mode_r)).clicked(actions) {
+        if self.ui.widget(cx, ids!(mode_r)).tile_clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Resistance);
         }
-        if self.ui.button(cx, ids!(mode_d)).clicked(actions) {
+        if self.ui.widget(cx, ids!(mode_d)).tile_clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Diode);
         }
-        if self.ui.button(cx, ids!(mode_v)).clicked(actions) {
+        if self.ui.widget(cx, ids!(mode_v)).tile_clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Voltage);
         }
-        if self.ui.button(cx, ids!(heat)).clicked(actions) {
+        if self.ui.widget(cx, ids!(heat)).tile_clicked(actions) {
             self.with_session(cx, |s| s.start_heat());
             if let Some(sfx) = self.sfx.as_ref() {
                 sfx.play("hiss.wav");
@@ -718,6 +760,11 @@ impl MatchEvent for App {
             (ids!(case_025), "nwr-025"),
             (ids!(case_033), "nwr-033"),
             (ids!(case_044), "nwr-044"),
+            (ids!(case_035), "nwr-035"),
+            (ids!(case_015), "nwr-015"),
+            (ids!(case_038), "nwr-038"),
+            (ids!(case_050), "nwr-050"),
+            (ids!(case_040), "nwr-040"),
         ] {
             if self.ui.button(cx, id).clicked(actions) {
                 if let Some(case) = esr_core::case_by_id(case_id) {
@@ -727,10 +774,10 @@ impl MatchEvent for App {
                 }
             }
         }
-        if self.ui.button(cx, ids!(stop_heat)).clicked(actions) {
+        if self.ui.widget(cx, ids!(stop_heat)).tile_clicked(actions) {
             self.with_session(cx, |s| s.stop_heat());
         }
-        if self.ui.button(cx, ids!(stop_inject)).clicked(actions) {
+        if self.ui.widget(cx, ids!(stop_inject)).tile_clicked(actions) {
             self.with_session(cx, |s| s.stop_inject());
         }
         if let Some(v) = self
