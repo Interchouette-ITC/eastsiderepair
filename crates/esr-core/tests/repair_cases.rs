@@ -489,6 +489,19 @@ fn progress_file_roundtrip() {
     assert!(loaded.lesson_done("day-01"));
     assert_eq!(loaded.best_scores[0].1, 900);
     assert!(esr_core::progress_path().ends_with("progress.json"));
+
+    let mut bench = esr_core::Progress::new();
+    bench.complete_case("nwr-001", 950, 3);
+    esr_core::save_progress_file(&bench).unwrap();
+    let merged = esr_core::load_progress_file().unwrap();
+    assert!(merged.lesson_done("day-01"));
+    assert!(merged.case_done("nwr-001"));
+    assert_eq!(merged.best_scores[0].1, 950);
+
+    let mut ui = merged.clone();
+    while ui.take_badge_popup().is_some() {}
+    ui.merge(&merged);
+    assert!(ui.badge_queue.is_empty());
 }
 
 #[test]

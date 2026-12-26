@@ -22,6 +22,8 @@ pub struct Progress {
     pub sessions_done: Vec<String>,
     #[serde(default)]
     pub badge_queue: Vec<String>,
+    #[serde(default)]
+    pub badges_seen: Vec<String>,
 }
 
 fn default_screens() -> u8 {
@@ -84,11 +86,51 @@ impl Progress {
         self.unlock_achievements();
     }
 
+    /// Keep progress from the shell and from the native bench.
+    pub fn merge(&mut self, other: &Progress) {
+        fn union(dst: &mut Vec<String>, src: &[String]) {
+            for item in src {
+                if !dst.iter().any(|seen| seen == item) {
+                    dst.push(item.clone());
+                }
+            }
+        }
+        union(&mut self.completed_lessons, &other.completed_lessons);
+        union(&mut self.completed_cases, &other.completed_cases);
+        union(&mut self.achievements, &other.achievements);
+        union(&mut self.qcm_awarded, &other.qcm_awarded);
+        union(&mut self.sessions_done, &other.sessions_done);
+        union(&mut self.badges_seen, &other.badges_seen);
+        for badge in &other.badge_queue {
+            if !self.badges_seen.iter().any(|seen| seen == badge)
+                && !self.badge_queue.iter().any(|queued| queued == badge)
+            {
+                self.badge_queue.push(badge.clone());
+            }
+        }
+        self.xp = self.xp.max(other.xp);
+        for (id, score) in &other.best_scores {
+            if let Some(slot) = self.best_scores.iter_mut().find(|(case, _)| case == id) {
+                slot.1 = slot.1.max(*score);
+            } else {
+                self.best_scores.push((id.clone(), *score));
+            }
+        }
+        if other.free_play {
+            self.free_play = true;
+        }
+        self.unlock_achievements();
+    }
+
     pub fn take_badge_popup(&mut self) -> Option<String> {
         if self.badge_queue.is_empty() {
             None
         } else {
-            Some(self.badge_queue.remove(0))
+            let badge = self.badge_queue.remove(0);
+            if !self.badges_seen.iter().any(|seen| seen == &badge) {
+                self.badges_seen.push(badge.clone());
+            }
+            Some(badge)
         }
     }
 

@@ -716,11 +716,19 @@ impl Session {
             self.streak += 1;
             self.why = why_for(self.case.fault).into();
             self.score += 80;
-            self.push_log(
-                "Diagnostic confirmé par la mesure. Passe à la réparation, carte hors tension.",
-                "Diagnosis confirmed by measurement. Move to repair, board powered off.",
-                "ok",
-            );
+            if self.case.fault == Fault::TutorialOhm {
+                self.push_log(
+                    "Mesure confirmée. Règle 12 V si besoin, puis mise sous tension pour lire le courant.",
+                    "Measurement confirmed. Set 12 V if needed, then power on to read the current.",
+                    "ok",
+                );
+            } else {
+                self.push_log(
+                    "Diagnostic confirmé par la mesure. Passe à la réparation, carte hors tension.",
+                    "Diagnosis confirmed by measurement. Move to repair, board powered off.",
+                    "ok",
+                );
+            }
         }
     }
 
@@ -1541,7 +1549,11 @@ impl Session {
             {
                 8.5
             } else if self.fault_cleared() {
-                2.4
+                if matches!(self.case.id.as_str(), "niveau-0" | "niveau-06") {
+                    3.0
+                } else {
+                    2.4
+                }
             } else {
                 0.9
             }

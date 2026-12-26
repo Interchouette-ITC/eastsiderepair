@@ -22,6 +22,10 @@ pub fn load_progress_file() -> Option<Progress> {
 
 pub fn save_progress_file(progress: &Progress) -> std::io::Result<()> {
     fs::create_dir_all(save_dir())?;
-    let raw = serde_json::to_string_pretty(progress).unwrap_or_else(|_| "{}".into());
+    let mut merged = progress.clone();
+    if let Some(existing) = load_progress_file() {
+        merged.merge(&existing);
+    }
+    let raw = serde_json::to_string_pretty(&merged).unwrap_or_else(|_| "{}".into());
     fs::write(progress_path(), raw)
 }
