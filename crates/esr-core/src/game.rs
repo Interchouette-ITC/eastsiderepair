@@ -54,6 +54,8 @@ pub enum Fault {
     EnergyDrink,
     /// NWR-044: half-broken resistor on the back of the MSI 5090 SUPRIM.
     HalfBrokenResistor,
+    /// Niveau 0: measure R0 and compute current from the bench supply.
+    TutorialOhm,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -131,11 +133,13 @@ pub struct Session {
     pub held_part: Option<String>,
     pub streak: u32,
     pub why: String,
+    pub shroud_on: bool,
 }
 
 impl Session {
     pub fn start(case: RepairCase) -> Self {
         let board = board_by_id(&case.gpu_id).expect("case gpu exists");
+        let shroud_on = case.fault != Fault::TutorialOhm;
         let mut temps = HashMap::new();
         for p in &board.parts {
             temps.insert(p.id.clone(), 24.0);
@@ -179,6 +183,7 @@ impl Session {
             held_part: None,
             streak: 0,
             why: String::new(),
+            shroud_on,
         };
         for id in &s.case.start_removed {
             s.removed.insert(id.clone());
@@ -229,6 +234,18 @@ impl Session {
 
     pub fn select(&mut self, id: &str) {
         if self.board.part(id).is_none() {
+            return;
+        }
+        if self.shroud_on && id != "SHROUD" {
+            self.push_log(
+                "Retire d'abord le carénage : on ne sonde pas à travers les ventilateurs.",
+                "Remove the shroud first: you cannot probe through the fans.",
+                "warn",
+            );
+            return;
+        }
+        if id == "SHROUD" {
+            self.remove_shroud();
             return;
         }
         self.selected = Some(id.to_string());
@@ -372,6 +389,9 @@ impl Session {
         if self.removed.contains(id) && !self.replaced.contains(id) {
             return "OL".into();
         }
+        if id == "R0" {
+            return "4.0 Ω".into();
+        }
         if id == "RDP"
             && self.case.fault == Fault::HalfBrokenResistor
             && !self.replaced.contains("RDP")
@@ -464,6 +484,7 @@ impl Session {
                     70.0
                 }
             }
+            Fault::TutorialOhm => 4.0,
             Fault::HalfBrokenResistor if id == "RDP" && !cleared => 1000.0,
             Fault::HalfBrokenResistor if rail == "vram" => 4.0,
             Fault::CrackedPcb
@@ -561,6 +582,7 @@ impl Session {
                     _ => 0.0,
                 },
                 Fault::ScrewOfDeath | Fault::EnergyDrink => 0.0,
+                Fault::TutorialOhm => 12.0,
                 Fault::BadB0Resistor => match rail {
                     "12v" => 12.1,
                     "core" => 0.90,
@@ -606,6 +628,7 @@ impl Session {
             Fault::CrackedPcb => id == "CRACK",
             Fault::EnergyDrink => (id == "J12" || id == "QM1") && reading.contains("0.3"),
             Fault::HalfBrokenResistor => id == "RDP" && reading.contains("1000"),
+            Fault::TutorialOhm => id == "R0" && reading.contains("4.0"),
         };
         if hit && !self.diagnosed {
             self.diagnosed = true;
@@ -1005,6 +1028,13 @@ impl Session {
                             "warn",
                         );
                     }
+                    Fault::TutorialOhm => {
+                        self.push_log(
+                            "Exercice : R0 = 4 Ω, U = 12 V, I = 3 A.",
+                            "Exercise: R0 = 4 Ω, V = 12 V, I = 3 A.",
+                            "ok",
+                        );
+                    }
                 }
                 self.powered = false;
             } else {
@@ -1202,8 +1232,23 @@ impl Session {
         self.injecting = false;
     }
 
+    pub fn remove_shroud(&mut self) {
+        if !self.shroud_on {
+            return;
+        }
+        self.shroud_on = false;
+        self.removed.insert("SHROUD".into());
+        self.why =
+            "Le carénage part en premier : on ne sonde pas à travers les ventilateurs.".into();
+        self.push_log(
+            "Carénage retiré. La carte est accessible.",
+            "Shroud removed. The board is reachable.",
+            "ok",
+        );
+    }
+
     pub fn fault_cleared(&self) -> bool {
-        if !self.burned.is_empty() {
+        if !self.burned.is_empty() || self.shroud_on {
             return false;
         }
         match self.case.fault {
@@ -1236,6 +1281,7 @@ impl Session {
             Fault::HalfBrokenResistor => {
                 self.removed.contains("RDP") && self.replaced.contains("RDP")
             }
+            Fault::TutorialOhm => self.diagnosed && (self.inject_volts - 12.0).abs() < 0.2,
         }
     }
 
@@ -1308,6 +1354,43 @@ impl Session {
 
 pub fn cases() -> Vec<RepairCase> {
     vec![
+        RepairCase {
+            id: "niveau-0".into(),
+            gpu_id: "msi3080".into(),
+            title: Text::new("Niveau 0 — Mesurer et calculer", "Level 0 — Measure and compute"),
+            ticket: Text::new(
+                "Exercice d'établi pour le Jour 1.",
+                "Bench exercise for Day 1.",
+            ),
+            symptoms: Text::new(
+                "Pas de panne. R0 doit se mesurer, puis on calcule le courant.",
+                "No fault. R0 must be measured, then current is computed.",
+            ),
+            goal: Text::new(
+                "Mesurer R0 hors tension, régler 12 V, vérifier I = U / R = 3 A.",
+                "Measure R0 power-off, set 12 V, check I = V / R = 3 A.",
+            ),
+            fault: Fault::TutorialOhm,
+            fault_part: "R0".into(),
+            requires_lessons: vec![],
+            requires_cases: vec![],
+            tips: vec![Text::new(
+                "Hors tension pour les ohms. I = U / R.",
+                "Power off for ohms. I = V / R.",
+            )],
+            debrief: Text::new(
+                "R0 = 4 Ω, U = 12 V, donc I = 3 A. C'est la loi d'Ohm du Jour 1.",
+                "R0 = 4 Ω, V = 12 V, so I = 3 A. That is Day 1 Ohm's law.",
+            ),
+            practices: Text::new(
+                "Toujours mesurer la résistance hors tension.",
+                "Always measure resistance with power off.",
+            ),
+            source_id: "NIVEAU-0".into(),
+            video_url: String::new(),
+            video_title: String::new(),
+            start_removed: vec![],
+        },
         RepairCase {
             id: "nwr-001".into(),
             gpu_id: "zotac5090".into(),
@@ -1781,6 +1864,7 @@ fn why_for(fault: Fault) -> &'static str {
         Fault::SagRippedPads => {
             "Le testeur de lignes voit la continuité, pas la qualité du contact sous le cœur."
         }
+        Fault::TutorialOhm => "Niveau 0 : mesurer R0, puis I = U / R avec l'alimentation.",
     }
 }
 

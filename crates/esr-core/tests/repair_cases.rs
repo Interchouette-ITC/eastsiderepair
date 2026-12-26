@@ -2,6 +2,7 @@ use esr_core::game::{MeterMode, Session, Tool};
 use esr_core::{case_by_id, cases, nwr_catalog, solve_ohm, OhmTriple, PLAYABLE_IDS};
 
 fn finish_replace(session: &mut Session, part: &str) {
+    session.remove_shroud();
     session.set_tool(Tool::Flux);
     session.select(part);
     session.set_tool(Tool::HotAir);
@@ -46,8 +47,8 @@ fn catalog_has_83_cases_and_keeps_nulls() {
 #[test]
 fn five_playable_cases_credit_northwestrepair() {
     let playable = cases();
-    assert_eq!(playable.len(), 10);
-    for case in playable {
+    assert_eq!(playable.len(), 11);
+    for case in playable.into_iter().filter(|case| case.id != "niveau-0") {
         assert!(case.debrief.fr.contains("NorthWestRepair"));
         assert!(case.debrief.en.contains("https://www.youtube.com/watch?v="));
         assert!(case
@@ -70,6 +71,7 @@ fn day1_ohm() {
 #[test]
 fn nwr_001_driver_mosfet_happy_path() {
     let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.remove_shroud();
     s.set_tool(Tool::Multimeter);
     s.meter_mode = MeterMode::Resistance;
     s.select("J12");
@@ -90,6 +92,7 @@ fn nwr_001_driver_mosfet_happy_path() {
 #[test]
 fn nwr_048_fuse_and_driver_happy_path() {
     let mut s = Session::start(case_by_id("nwr-048").unwrap());
+    s.remove_shroud();
     s.set_tool(Tool::Multimeter);
     s.meter_mode = MeterMode::Resistance;
     s.select("FUSE");
@@ -111,6 +114,7 @@ fn nwr_048_fuse_and_driver_happy_path() {
 #[test]
 fn nwr_002_pex_regulator_happy_path() {
     let mut s = Session::start(case_by_id("nwr-002").unwrap());
+    s.remove_shroud();
     s.set_tool(Tool::Multimeter);
     s.meter_mode = MeterMode::Resistance;
     s.select("PCIE");
@@ -131,6 +135,7 @@ fn nwr_002_pex_regulator_happy_path() {
 #[test]
 fn nwr_019_back_cap_happy_path() {
     let mut s = Session::start(case_by_id("nwr-019").unwrap());
+    s.remove_shroud();
     assert!(s.removed.contains("C075B"));
     s.set_tool(Tool::Multimeter);
     s.meter_mode = MeterMode::Resistance;
@@ -176,6 +181,7 @@ fn nwr_019_back_cap_happy_path() {
 #[test]
 fn nwr_013_resistor_compare_happy_path() {
     let mut s = Session::start(case_by_id("nwr-013").unwrap());
+    s.remove_shroud();
     s.set_tool(Tool::Multimeter);
     s.meter_mode = MeterMode::Resistance;
     s.select("RN1");
@@ -196,6 +202,7 @@ fn nwr_013_resistor_compare_happy_path() {
 #[test]
 fn hot_air_can_burn_plastic() {
     let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.remove_shroud();
     s.set_tool(Tool::HotAir);
     s.hot_temp_c = 480.0;
     s.hot_flow = 90.0;
@@ -211,6 +218,7 @@ fn hot_air_can_burn_plastic() {
 #[test]
 fn injection_warms_the_shorted_driver() {
     let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    s.remove_shroud();
     s.inject_volts = 1.0;
     s.set_tool(Tool::BenchPsu);
     s.select("J12");
@@ -229,6 +237,7 @@ fn injection_warms_the_shorted_driver() {
 #[test]
 fn new_catalog_cases_can_be_cleared() {
     let mut screw = Session::start(case_by_id("nwr-042").unwrap());
+    screw.remove_shroud();
     screw.inject_limit_a = 4.0;
     screw.inject_volts = 1.0;
     screw.set_tool(Tool::BenchPsu);
@@ -246,6 +255,7 @@ fn new_catalog_cases_can_be_cleared() {
     );
 
     let mut sag = Session::start(case_by_id("nwr-071").unwrap());
+    sag.remove_shroud();
     sag.set_tool(Tool::Flux);
     sag.select("GPU");
     sag.set_tool(Tool::Reball);
@@ -260,6 +270,7 @@ fn new_catalog_cases_can_be_cleared() {
     assert!(sag.fault_cleared(), "temp={}", sag.temp_of("GPU"));
 
     let mut crack = Session::start(case_by_id("nwr-025").unwrap());
+    crack.remove_shroud();
     crack.set_tool(Tool::Spare);
     crack.select("CRACK");
     assert!(crack.fault_cleared());
@@ -271,6 +282,7 @@ fn new_catalog_cases_can_be_cleared() {
     assert!(drink.fault_cleared(), "burned={:?}", drink.burned);
 
     let mut supr = Session::start(case_by_id("nwr-044").unwrap());
+    supr.remove_shroud();
     supr.set_tool(Tool::Multimeter);
     supr.meter_mode = MeterMode::Resistance;
     supr.select("RDP");
@@ -283,7 +295,7 @@ fn new_catalog_cases_can_be_cleared() {
 fn every_case_has_a_winning_playthrough() {
     for id in [
         "nwr-001", "nwr-048", "nwr-002", "nwr-019", "nwr-013", "nwr-042", "nwr-071", "nwr-025",
-        "nwr-033", "nwr-044",
+        "nwr-033", "nwr-044", "niveau-0",
     ] {
         let mut session = Session::start(case_by_id(id).unwrap());
         match id {
@@ -305,6 +317,7 @@ fn every_case_has_a_winning_playthrough() {
                 }
             }
             "nwr-071" => {
+                session.remove_shroud();
                 session.set_tool(Tool::Flux);
                 session.select("GPU");
                 session.set_tool(Tool::Reball);
@@ -317,6 +330,7 @@ fn every_case_has_a_winning_playthrough() {
                 session.stop_heat();
             }
             "nwr-025" => {
+                session.remove_shroud();
                 session.set_tool(Tool::Spare);
                 session.select("CRACK");
             }
@@ -326,6 +340,12 @@ fn every_case_has_a_winning_playthrough() {
                 }
             }
             "nwr-044" => finish_replace(&mut session, "RDP"),
+            "niveau-0" => {
+                session.set_tool(Tool::Multimeter);
+                session.meter_mode = MeterMode::Resistance;
+                session.select("R0");
+                session.inject_volts = 12.0;
+            }
             _ => {}
         }
         assert!(
@@ -336,6 +356,19 @@ fn every_case_has_a_winning_playthrough() {
         session.toggle_power();
         assert!(session.won, "{id} did not post");
     }
+}
+
+#[test]
+fn shroud_blocks_probe_until_removed() {
+    let mut s = Session::start(case_by_id("nwr-001").unwrap());
+    assert!(s.shroud_on);
+    s.set_tool(Tool::Multimeter);
+    s.meter_mode = MeterMode::Resistance;
+    s.select("J12");
+    assert!(s.last_reading.is_none());
+    s.remove_shroud();
+    s.select("J12");
+    assert!(s.last_reading.as_deref().unwrap().contains("0.2"));
 }
 
 #[test]

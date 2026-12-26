@@ -614,6 +614,32 @@ fn layout(vram_count: usize, back_caps: bool) -> Vec<Part> {
         "pcie",
     ));
     parts.push(part(
+        "R0",
+        PartKind::Resistor,
+        "R0",
+        "Résistance d'exercice 4 Ω",
+        "Exercise resistor 4 Ω",
+        Side::Front,
+        640.0,
+        500.0,
+        28.0,
+        14.0,
+        "12v",
+    ));
+    parts.push(part(
+        "SHROUD",
+        PartKind::PowerConnector,
+        "FAN",
+        "Carénage ventilateurs",
+        "Fan shroud",
+        Side::Front,
+        40.0,
+        40.0,
+        120.0,
+        36.0,
+        "fan",
+    ));
+    parts.push(part(
         "FUSE",
         PartKind::Fuse,
         "F1",
