@@ -47,6 +47,8 @@ trunk serve --config crates/esr-ui/Trunk.toml
 
 ```bash
 ESR_CASE=nwr-001 cargo run -p esr-bench
+# 1, 2 ou 3 fenêtres / windows. `--screens 3` ouvre la carte, le rack et le boardview.
+cargo run -p esr-bench -- --screens 3 --case nwr-001
 ```
 
 ### Application Tauri
@@ -56,7 +58,9 @@ cargo build -p esr-bench
 cargo tauri dev
 ```
 
-Depuis un cas, **Ouvrir l'établi 3D** lance `esr-bench`.
+Depuis un cas, **Ouvrir l'établi 3D** lance `esr-bench`. Le nombre d'écrans se choisit à côté du bouton et dans Réglages.
+
+Makepad opens one native window per screen from the same process, so the session in `esr-core` stays shared. Window positions are written to `~/.config/eastsiderepair/bench-layout.json`. A portrait window keeps the board usable: the tool column stays narrow and the board fills the rest.
 
 ### WASM Makepad (prototype, ne démarre pas encore)
 
@@ -76,6 +80,12 @@ cargo test -p esr-core
 ```
 
 GitHub Actions may not start on this organisation while billing or the spending limit blocks runners. Local checks are the ones that count until that is fixed.
+
+## Sons / Sounds
+
+Les effets (bip multimètre, souffle d'air chaud, blip, fanfare de POST) sont générés par `esr-bench` au démarrage. Aucun échantillon tiers. Bouton **Son** pour couper.
+
+The bench generates its own sound effects at startup. No third-party samples. Use the **Son** button to mute.
 
 ## Licence
 

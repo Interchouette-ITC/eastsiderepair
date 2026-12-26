@@ -27,7 +27,7 @@ pub fn save_progress(progress: &Progress) {
     }
 }
 
-pub fn launch_native_bench(case_id: &str) -> bool {
+pub fn launch_native_bench(case_id: &str, screens: u8) -> bool {
     let Some(window) = window() else {
         return false;
     };
@@ -48,6 +48,7 @@ pub fn launch_native_bench(case_id: &str) -> bool {
     };
     let args = js_sys::Object::new();
     let _ = js_sys::Reflect::set(&args, &"caseId".into(), &case_id.into());
+    let _ = js_sys::Reflect::set(&args, &"screens".into(), &screens.into());
     invoke.call2(&core, &"launch_bench".into(), &args).is_ok()
 }
 

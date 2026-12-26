@@ -3,8 +3,10 @@
 
 pub use makepad_widgets;
 
+mod board_map;
 mod board_view;
 mod panel;
+mod sfx;
 
 use makepad_widgets::*;
 
@@ -66,6 +68,22 @@ script_mod! {
                 return self.scene_texture.sample(self.pos)
             }
         }
+        draw_thermal +: {
+            heat: uniform(0.0)
+            bloom: uniform(0.0)
+            pixel: fn() {
+                let t = clamp(self.heat, 0.0, 1.0)
+                let cold = vec3(0.05, 0.08, 0.35)
+                let mid = vec3(0.1, 0.75, 0.35)
+                let hot = vec3(1.0, 0.85, 0.15)
+                let peak = vec3(1.0, 0.2, 0.05)
+                var rgb = mix(cold, mid, smoothstep(0.0, 0.45, t))
+                rgb = mix(rgb, hot, smoothstep(0.4, 0.75, t))
+                rgb = mix(rgb, peak, smoothstep(0.7, 1.0, t))
+                let glow = self.bloom * smoothstep(0.55, 1.0, t)
+                return vec4(rgb + vec3(glow, glow * 0.4, 0.1), 0.42 + t * 0.4)
+            }
+        }
     }
 
     startup() do #(App::script_component(vm)){
@@ -115,6 +133,15 @@ script_mod! {
                             flip := Button{text: "Retourner"}
                             power := Button{text: "Mise sous tension"}
                             hint := Button{text: "Indice"}
+                            mute := Button{text: "Son: on"}
+                            case_001 := Button{text: "NWR-001"}
+                            case_048 := Button{text: "NWR-048"}
+                            case_002 := Button{text: "NWR-002"}
+                            case_019 := Button{text: "NWR-019"}
+                            case_013 := Button{text: "NWR-013"}
+                            screens_1 := Button{text: "1 écran"}
+                            screens_2 := Button{text: "2 écrans"}
+                            screens_3 := Button{text: "3 écrans"}
                         }
                         board := mod.widgets.BoardView{}
                         side := ScrollYView{
@@ -145,6 +172,7 @@ script_mod! {
                             }
                             heat := Button{text: "Chauffer"}
                             stop_heat := Button{text: "Arrêter la chauffe"}
+                            stop_inject := Button{text: "Stop injection"}
                             hint_text := Label{
                                 text: "Indice : observe, mesure, puis chauffe."
                                 draw_text.color: #x88ff88
@@ -165,6 +193,98 @@ script_mod! {
                     }
                 }
             }
+            rack_window := Window{
+                create_on_start: false
+                window.title: "EastSideRepair · instruments"
+                window.inner_size: vec2(520, 900)
+                pass.clear_color: #x07080c
+                body +: {
+                    flow: Down
+                    spacing: 6
+                    padding: 10
+                    Label{text: "Rack instruments" draw_text.color: #x99eeff}
+                    rack_meter := mod.widgets.MeterFace{}
+                    rack_mode_r := Button{text: "Cadran Ω"}
+                    rack_mode_d := Button{text: "Cadran diode"}
+                    rack_mode_v := Button{text: "Cadran V"}
+                    View{
+                        width: Fill
+                        height: Fit
+                        flow: Right
+                        spacing: 4
+                        rack_inject := mod.widgets.BenchKnob{label: "Inject" unit: "V" min: 0.5 max: 12.0}
+                        rack_limit := mod.widgets.BenchKnob{label: "Limite" unit: "A" min: 0.5 max: 5.0}
+                    }
+                    View{
+                        width: Fill
+                        height: Fit
+                        flow: Right
+                        spacing: 4
+                        rack_air_temp := mod.widgets.BenchKnob{label: "Air" unit: "C" min: 180.0 max: 500.0}
+                        rack_air_flow := mod.widgets.BenchKnob{label: "Débit" unit: "%" min: 10.0 max: 100.0}
+                        rack_iron_temp := mod.widgets.BenchKnob{label: "Fer" unit: "C" min: 250.0 max: 450.0}
+                    }
+                    rack_heat := Button{text: "Chauffer"}
+                    rack_stop_heat := Button{text: "Arrêter la chauffe"}
+                    rack_stop_inject := Button{text: "Stop injection"}
+                    rack_thermal := Label{
+                        text: "Caméra thermique : le point chaud suit l'injection."
+                        draw_text.color: #xffcc66
+                        draw_text.text_style.font_size: 12
+                    }
+                    rack_scope := Label{
+                        text: "Oscilloscope : plus tard."
+                        draw_text.color: #x88a0b8
+                        draw_text.text_style.font_size: 12
+                    }
+                    rack_notes := Label{
+                        width: Fill
+                        text: "Notes du cas"
+                        draw_text.color: #x88ff88
+                        draw_text.text_style.font_size: 12
+                    }
+                }
+            }
+            notes_window := Window{
+                create_on_start: false
+                window.title: "EastSideRepair · boardview"
+                window.inner_size: vec2(560, 900)
+                pass.clear_color: #x07080c
+                body +: {
+                    flow: Down
+                    spacing: 6
+                    padding: 10
+                    notes_score := Label{
+                        text: "Score"
+                        draw_text.color: #x99eeff
+                    }
+                    board_map := mod.widgets.BoardMap{}
+                    schematic := Label{
+                        width: Fill
+                        text: "Schéma"
+                        draw_text.color: #xf3efe6
+                        draw_text.text_style.font_size: 12
+                    }
+                    notes_hint := Label{
+                        width: Fill
+                        text: "Notes"
+                        draw_text.color: #x88ff88
+                        draw_text.text_style.font_size: 12
+                    }
+                    notes_log := Label{
+                        width: Fill
+                        text: ""
+                        draw_text.color: #xc5cde0
+                        draw_text.text_style.font_size: 12
+                    }
+                    notes_debrief := Label{
+                        width: Fill
+                        text: ""
+                        draw_text.color: #x99eeff
+                        draw_text.text_style.font_size: 12
+                    }
+                }
+            }
         }
     }
 }
@@ -175,21 +295,138 @@ pub struct App {
     ui: WidgetRef,
     #[rust]
     session: Option<esr_core::Session>,
+    #[rust]
+    sfx: Option<sfx::Sfx>,
+    #[rust]
+    announced_win: bool,
+    #[rust]
+    screens: u8,
+    #[rust]
+    layout_ready: bool,
+    #[rust]
+    hiss_frames: u32,
+    #[rust]
+    place_frames: u8,
 }
 
 impl App {
     fn boot(&mut self, cx: &mut Cx) {
+        if self.sfx.is_none() {
+            self.sfx = Some(sfx::Sfx::new());
+        }
         if self.session.is_some() {
             return;
         }
-        let case_id = std::env::var("ESR_CASE").unwrap_or_else(|_| "nwr-001".into());
+        let case_id = cli_case()
+            .unwrap_or_else(|| std::env::var("ESR_CASE").unwrap_or_else(|_| "nwr-001".into()));
         #[cfg(target_arch = "wasm32")]
         let case_id = "nwr-001".to_string();
         if let Some(case) = esr_core::case_by_id(&case_id) {
             let title = case.title.fr.clone();
-            self.session = Some(esr_core::Session::start(case));
+            let mut session = esr_core::Session::start(case);
+            match std::env::var("ESR_DEMO").ok().as_deref() {
+                Some("thermal") => {
+                    session.inject_volts = 1.0;
+                    session.set_tool(esr_core::Tool::BenchPsu);
+                    session.select("J12");
+                    for _ in 0..50 {
+                        session.tick(0.05);
+                    }
+                    session.set_tool(esr_core::Tool::Thermal);
+                }
+                Some("burn") => {
+                    session.set_tool(esr_core::Tool::HotAir);
+                    session.hot_temp_c = 480.0;
+                    session.hot_flow = 90.0;
+                    session.select("J12");
+                    session.start_heat();
+                    for _ in 0..80 {
+                        session.tick(0.25);
+                    }
+                }
+                Some("post") => {
+                    session.won = true;
+                }
+                _ => {}
+            }
+            self.session = Some(session);
             self.ui.label(cx, ids!(status)).set_text(cx, &title);
+            self.apply_layout(cx);
             self.refresh(cx);
+        }
+    }
+
+    fn apply_layout(&mut self, cx: &mut Cx) {
+        if self.screens == 0 {
+            self.screens = requested_screens();
+        }
+        let screens = self.screens.clamp(1, 3);
+        self.screens = screens;
+        self.ui.widget(cx, ids!(side)).set_visible(cx, screens == 1);
+        if screens >= 2 {
+            self.ui.window(cx, ids!(rack_window)).show(cx);
+        } else {
+            self.ui.window(cx, ids!(rack_window)).set_visible(cx, false);
+        }
+        if screens >= 3 {
+            self.ui.window(cx, ids!(notes_window)).show(cx);
+            place_window(
+                cx,
+                &self.ui,
+                ids!(notes_window),
+                "notes",
+                dvec2(1450.0, 40.0),
+                dvec2(450.0, 860.0),
+            );
+        } else {
+            self.ui
+                .window(cx, ids!(notes_window))
+                .set_visible(cx, false);
+        }
+        if screens >= 2 {
+            place_window(
+                cx,
+                &self.ui,
+                ids!(main_window),
+                "board",
+                dvec2(20.0, 40.0),
+                dvec2(940.0, 860.0),
+            );
+        }
+        self.layout_ready = true;
+        self.place_frames = 8;
+        save_layout(screens);
+    }
+
+    fn place_layout(&mut self, cx: &mut Cx) {
+        let screens = self.screens.clamp(1, 3);
+        if screens >= 2 {
+            place_window(
+                cx,
+                &self.ui,
+                ids!(main_window),
+                "board",
+                dvec2(8.0, 36.0),
+                dvec2(900.0, 980.0),
+            );
+            place_window(
+                cx,
+                &self.ui,
+                ids!(rack_window),
+                "rack",
+                dvec2(920.0, 36.0),
+                dvec2(480.0, 980.0),
+            );
+        }
+        if screens >= 3 {
+            place_window(
+                cx,
+                &self.ui,
+                ids!(notes_window),
+                "notes",
+                dvec2(1410.0, 36.0),
+                dvec2(500.0, 980.0),
+            );
         }
     }
 
@@ -206,11 +443,30 @@ impl App {
             esr_core::MeterMode::Diode => "DIODE",
             esr_core::MeterMode::Voltage => "V",
         };
-        self.ui.widget(cx, ids!(meter_face)).set_meter(
-            reading,
-            mode.into(),
-            format!("{:.2} A", session.supply_amps()),
+        let amps = format!("{:.2} A", session.supply_amps());
+        self.ui
+            .widget(cx, ids!(meter_face))
+            .set_meter(reading.clone(), mode.into(), amps.clone());
+        self.ui
+            .widget(cx, ids!(rack_meter))
+            .set_meter(reading, mode.into(), amps);
+        self.ui
+            .widget(cx, ids!(board_map))
+            .set_map_snapshot(session);
+        let schematic = schematic_text(session);
+        self.ui.label(cx, ids!(schematic)).set_text(cx, &schematic);
+        self.ui.label(cx, ids!(notes_score)).set_text(
+            cx,
+            &format!("Score {} · ★{}", session.score, session.stars()),
         );
+        if session.heating {
+            self.hiss_frames = self.hiss_frames.wrapping_add(1);
+            if self.hiss_frames % 28 == 1 {
+                if let Some(sfx) = self.sfx.as_ref() {
+                    sfx.play("hiss.wav");
+                }
+            }
+        }
         self.ui
             .widget(cx, ids!(inject))
             .set_knob_value(session.inject_volts as f64);
@@ -245,6 +501,22 @@ impl App {
             .collect::<Vec<_>>()
             .join("\n");
         self.ui.label(cx, ids!(log)).set_text(cx, &log);
+        self.ui.label(cx, ids!(notes_log)).set_text(cx, &log);
+        if self.screens == 2 {
+            self.ui.label(cx, ids!(rack_notes)).set_text(
+                cx,
+                &format!("Score {} · {}", session.score, session.case.goal.fr),
+            );
+        }
+        if session.won {
+            let debrief = format!(
+                "{}\n{}\n{}",
+                session.case.debrief.fr, session.case.practices.fr, session.case.video_url
+            );
+            self.ui
+                .label(cx, ids!(notes_debrief))
+                .set_text(cx, &debrief);
+        }
         let score = format!(
             "{} · score {} · {:.2} A",
             session.case.title.fr,
@@ -273,6 +545,9 @@ impl MatchEvent for App {
         }
         if self.ui.button(cx, ids!(tool_meter)).clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::Multimeter));
+            if let Some(sfx) = self.sfx.as_ref() {
+                sfx.play("beep.wav");
+            }
         }
         if self.ui.button(cx, ids!(tool_psu)).clicked(actions) {
             self.with_session(cx, |s| s.set_tool(esr_core::Tool::BenchPsu));
@@ -310,6 +585,38 @@ impl MatchEvent for App {
                 hint = s.use_hint().fr;
             });
             self.ui.label(cx, ids!(hint_text)).set_text(cx, &hint);
+            self.ui.label(cx, ids!(notes_hint)).set_text(cx, &hint);
+            self.ui.label(cx, ids!(rack_notes)).set_text(cx, &hint);
+        }
+        if self.ui.button(cx, ids!(screens_1)).clicked(actions) {
+            self.screens = 1;
+            self.apply_layout(cx);
+        }
+        if self.ui.button(cx, ids!(screens_2)).clicked(actions) {
+            self.screens = 2;
+            self.apply_layout(cx);
+        }
+        if self.ui.button(cx, ids!(screens_3)).clicked(actions) {
+            self.screens = 3;
+            self.apply_layout(cx);
+        }
+        if self.ui.button(cx, ids!(rack_heat)).clicked(actions) {
+            self.with_session(cx, |s| s.start_heat());
+        }
+        if self.ui.button(cx, ids!(rack_stop_heat)).clicked(actions) {
+            self.with_session(cx, |s| s.stop_heat());
+        }
+        if self.ui.button(cx, ids!(rack_stop_inject)).clicked(actions) {
+            self.with_session(cx, |s| s.stop_inject());
+        }
+        if self.ui.button(cx, ids!(rack_mode_r)).clicked(actions) {
+            self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Resistance);
+        }
+        if self.ui.button(cx, ids!(rack_mode_d)).clicked(actions) {
+            self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Diode);
+        }
+        if self.ui.button(cx, ids!(rack_mode_v)).clicked(actions) {
+            self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Voltage);
         }
         if self.ui.button(cx, ids!(mode_r)).clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Resistance);
@@ -322,26 +629,95 @@ impl MatchEvent for App {
         }
         if self.ui.button(cx, ids!(heat)).clicked(actions) {
             self.with_session(cx, |s| s.start_heat());
+            if let Some(sfx) = self.sfx.as_ref() {
+                sfx.play("hiss.wav");
+            }
+        }
+        if self.ui.button(cx, ids!(mute)).clicked(actions) {
+            if let Some(sfx) = self.sfx.as_mut() {
+                sfx.muted = !sfx.muted;
+                let label = if sfx.muted { "Son: off" } else { "Son: on" };
+                self.ui.button(cx, ids!(mute)).set_text(cx, label);
+            }
+        }
+        for (id, case_id) in [
+            (ids!(case_001), "nwr-001"),
+            (ids!(case_048), "nwr-048"),
+            (ids!(case_002), "nwr-002"),
+            (ids!(case_019), "nwr-019"),
+            (ids!(case_013), "nwr-013"),
+        ] {
+            if self.ui.button(cx, id).clicked(actions) {
+                if let Some(case) = esr_core::case_by_id(case_id) {
+                    self.session = Some(esr_core::Session::start(case));
+                    self.announced_win = false;
+                    self.refresh(cx);
+                }
+            }
         }
         if self.ui.button(cx, ids!(stop_heat)).clicked(actions) {
             self.with_session(cx, |s| s.stop_heat());
         }
-        if let Some(v) = self.ui.widget(cx, ids!(inject)).knob_changed(actions) {
+        if self.ui.button(cx, ids!(stop_inject)).clicked(actions) {
+            self.with_session(cx, |s| s.stop_inject());
+        }
+        if let Some(v) = self
+            .ui
+            .widget(cx, ids!(inject))
+            .knob_changed(actions)
+            .or_else(|| self.ui.widget(cx, ids!(rack_inject)).knob_changed(actions))
+        {
             self.with_session(cx, |s| s.inject_volts = v as f32);
         }
-        if let Some(v) = self.ui.widget(cx, ids!(limit)).knob_changed(actions) {
+        if let Some(v) = self
+            .ui
+            .widget(cx, ids!(limit))
+            .knob_changed(actions)
+            .or_else(|| self.ui.widget(cx, ids!(rack_limit)).knob_changed(actions))
+        {
             self.with_session(cx, |s| s.inject_limit_a = v as f32);
         }
-        if let Some(v) = self.ui.widget(cx, ids!(air_temp)).knob_changed(actions) {
+        if let Some(v) = self
+            .ui
+            .widget(cx, ids!(air_temp))
+            .knob_changed(actions)
+            .or_else(|| {
+                self.ui
+                    .widget(cx, ids!(rack_air_temp))
+                    .knob_changed(actions)
+            })
+        {
             self.with_session(cx, |s| s.hot_temp_c = v as f32);
         }
-        if let Some(v) = self.ui.widget(cx, ids!(air_flow)).knob_changed(actions) {
+        if let Some(v) = self
+            .ui
+            .widget(cx, ids!(air_flow))
+            .knob_changed(actions)
+            .or_else(|| {
+                self.ui
+                    .widget(cx, ids!(rack_air_flow))
+                    .knob_changed(actions)
+            })
+        {
             self.with_session(cx, |s| s.hot_flow = v as f32);
         }
-        if let Some(v) = self.ui.widget(cx, ids!(iron_temp)).knob_changed(actions) {
+        if let Some(v) = self
+            .ui
+            .widget(cx, ids!(iron_temp))
+            .knob_changed(actions)
+            .or_else(|| {
+                self.ui
+                    .widget(cx, ids!(rack_iron_temp))
+                    .knob_changed(actions)
+            })
+        {
             self.with_session(cx, |s| s.iron_temp_c = v as f32);
         }
-        if self.session.as_ref().is_some_and(|s| s.won) {
+        if self.session.as_ref().is_some_and(|s| s.won) && !self.announced_win {
+            self.announced_win = true;
+            if let Some(sfx) = self.sfx.as_ref() {
+                sfx.play("post.wav");
+            }
             if let Some(session) = self.session.as_ref() {
                 let payload = serde_json::json!({
                     "event": "won",
@@ -359,6 +735,7 @@ impl AppMain for App {
     fn script_mod(vm: &mut ScriptVm) -> ScriptValue {
         crate::makepad_widgets::script_mod(vm);
         crate::panel::script_mod(vm);
+        crate::board_map::script_mod(vm);
         self::script_mod(vm)
     }
 
@@ -367,6 +744,10 @@ impl AppMain for App {
         if matches!(event, Event::NextFrame(_)) {
             if let Some(session) = self.session.as_mut() {
                 session.tick(0.016);
+            }
+            if self.place_frames > 0 {
+                self.place_frames -= 1;
+                self.place_layout(cx);
             }
             self.refresh(cx);
         }
@@ -383,5 +764,147 @@ impl AppMain for App {
     }
 }
 
+fn cli_case() -> Option<String> {
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--case" {
+            return args.next();
+        }
+        if let Some(value) = arg.strip_prefix("--case=") {
+            return Some(value.to_string());
+        }
+    }
+    None
+}
+
+fn requested_screens() -> u8 {
+    let mut screens = std::env::var("ESR_SCREENS")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(1);
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--screens" {
+            if let Some(value) = args.next().and_then(|value| value.parse().ok()) {
+                screens = value;
+            }
+        } else if let Some(value) = arg.strip_prefix("--screens=") {
+            if let Ok(parsed) = value.parse() {
+                screens = parsed;
+            }
+        } else if arg == "--case" {
+            // Case is read from ESR_CASE; the flag is accepted so launchers can pass both.
+            let _ = args.next();
+        }
+    }
+    if let Ok(saved) = std::fs::read_to_string(layout_path()) {
+        if std::env::var("ESR_SCREENS").is_err()
+            && !std::env::args().any(|arg| arg.starts_with("--screens"))
+        {
+            if let Ok(value) = serde_json::from_str::<serde_json::Value>(&saved) {
+                if let Some(saved_screens) = value.get("screens").and_then(|v| v.as_u64()) {
+                    screens = saved_screens as u8;
+                }
+            }
+        }
+    }
+    screens.clamp(1, 3)
+}
+
+fn layout_path() -> std::path::PathBuf {
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+    std::path::PathBuf::from(home).join(".config/eastsiderepair/bench-layout.json")
+}
+
+fn save_layout(screens: u8) {
+    let path = layout_path();
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let body = serde_json::json!({ "screens": screens });
+    let _ = std::fs::write(path, body.to_string());
+}
+
+fn place_window(
+    cx: &mut Cx,
+    ui: &WidgetRef,
+    id: &[LiveId],
+    key: &str,
+    fallback_pos: Vec2d,
+    fallback_size: Vec2d,
+) {
+    let mut pos = fallback_pos;
+    let mut size = fallback_size;
+    if let Ok(saved) = std::fs::read_to_string(layout_path()) {
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(&saved) {
+            if let Some(window) = value.get(key) {
+                if let (Some(x), Some(y), Some(w), Some(h)) = (
+                    window.get("x").and_then(|v| v.as_f64()),
+                    window.get("y").and_then(|v| v.as_f64()),
+                    window.get("w").and_then(|v| v.as_f64()),
+                    window.get("h").and_then(|v| v.as_f64()),
+                ) {
+                    pos = dvec2(x, y);
+                    size = dvec2(w, h);
+                }
+            }
+        }
+    }
+    let window = ui.window(cx, id);
+    window.resize(cx, size);
+    window.reposition(cx, pos);
+    let title = match key {
+        "rack" => "instruments",
+        "notes" => "boardview",
+        _ => "EastSideRepair bench",
+    };
+    // This X11 session ignores Makepad resize, so the saved size is applied with xdotool.
+    if let Ok(output) = std::process::Command::new("xdotool")
+        .args(["search", "--name", title])
+        .output()
+    {
+        if let Some(xid) = String::from_utf8_lossy(&output.stdout).lines().next() {
+            let _ = std::process::Command::new("xdotool")
+                .args([
+                    "windowsize",
+                    xid,
+                    &format!("{}", size.x as i32),
+                    &format!("{}", size.y as i32),
+                    "windowmove",
+                    xid,
+                    &format!("{}", pos.x as i32),
+                    &format!("{}", pos.y as i32),
+                ])
+                .status();
+        }
+    }
+}
+
+fn schematic_text(session: &esr_core::Session) -> String {
+    let rail = session
+        .selected
+        .as_ref()
+        .and_then(|id| session.board.part(id))
+        .map(|part| part.rail.as_str())
+        .unwrap_or("—");
+    let net = match session.case.fault {
+        esr_core::Fault::DriverMosfetDualShort => {
+            "12 V et mémoire en court. Un driver MOSFET peut tenir les deux rails."
+        }
+        esr_core::Fault::BlownFuseDriver => {
+            "Fusible 12 V ouvert, driver AL00, PMIC tiède après remplacement du driver."
+        }
+        esr_core::Fault::DeadPexRegulator => {
+            "PEX à 0 V. 12 V, 1,8 V, mémoire et cœur présents. Régulateur GS9216."
+        }
+        esr_core::Fault::Shorted075Cap => "Rail 0,75 V en court au dos. Rien de chaud à l'avant.",
+        esr_core::Fault::BadB0Resistor => {
+            "Pas un court. RB0 se compare à la résistance voisine près de B0."
+        }
+    };
+    format!("SCHÉMA  rail sondé : {rail}\n{net}")
+}
+
+pub use board_map::{BoardMap, BoardMapExt};
 pub use board_view::{BoardView, BoardWidgetExt, DrawLitMesh};
 pub use panel::{BenchKnob, MeterFace, PanelWidgetExt};

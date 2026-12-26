@@ -461,9 +461,25 @@ fn repair_view(
         </div>
         <div class="hud">
             <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Quitter", "Leave")}</button>
+            <label class="muted">
+                {move || t(lang.get(), "Écrans de l'établi", "Bench screens")}
+                <select
+                    prop:value=move || progress.get().bench_screens.to_string()
+                    on:change=move |e| {
+                        let value = event_target_value(&e).parse::<u8>().unwrap_or(1).clamp(1, 3);
+                        progress.update(|p| p.bench_screens = value);
+                        persist();
+                    }
+                >
+                    <option value="1">"1"</option>
+                    <option value="2">"2"</option>
+                    <option value="3">"3"</option>
+                </select>
+            </label>
             <button class="primary" on:click=move |_| {
                 let id = session.get_untracked().map(|s| s.case.id.clone()).unwrap_or_default();
-                if !launch_native_bench(&id) {
+                let screens = progress.get_untracked().bench_screens.clamp(1, 3);
+                if !launch_native_bench(&id, screens) {
                     hint.set(t(lang.get(),
                         "L'établi 3D Makepad s'ouvre depuis l'application Tauri. Dans le navigateur, l'établi 2D ci-dessous reste jouable.",
                         "The Makepad 3D bench opens from the Tauri app. In the browser, the 2D bench below stays playable.").into());
@@ -636,6 +652,23 @@ fn settings_view(
                         } />
                     " "
                     {move || t(lang.get(), "Activer le tuteur IA (désactivé par défaut)", "Enable AI tutor (off by default)")}
+                </label>
+            </p>
+            <p>
+                <label>
+                    {move || t(lang.get(), "Écrans de l'établi Makepad", "Makepad bench screens")}
+                    <select
+                        prop:value=move || progress.get().bench_screens.to_string()
+                        on:change=move |e| {
+                            let value = event_target_value(&e).parse::<u8>().unwrap_or(1).clamp(1, 3);
+                            progress.update(|p| p.bench_screens = value);
+                            persist();
+                        }
+                    >
+                        <option value="1">{move || t(lang.get(), "1 écran", "1 screen")}</option>
+                        <option value="2">{move || t(lang.get(), "2 écrans", "2 screens")}</option>
+                        <option value="3">{move || t(lang.get(), "3 écrans", "3 screens")}</option>
+                    </select>
                 </label>
             </p>
             <p>

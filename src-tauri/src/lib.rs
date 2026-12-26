@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 #[tauri::command]
-fn launch_bench(case_id: String) -> Result<String, String> {
+fn launch_bench(case_id: String, screens: Option<u8>) -> Result<String, String> {
     let mut candidates = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
@@ -15,8 +15,14 @@ fn launch_bench(case_id: String) -> Result<String, String> {
         .into_iter()
         .find(|path| path.exists())
         .ok_or_else(|| "esr-bench introuvable / not found".to_string())?;
+    let screens = screens.unwrap_or(1).clamp(1, 3);
     std::process::Command::new(&bin)
         .env("ESR_CASE", &case_id)
+        .env("ESR_SCREENS", screens.to_string())
+        .arg("--screens")
+        .arg(screens.to_string())
+        .arg("--case")
+        .arg(&case_id)
         .spawn()
         .map_err(|err| err.to_string())?;
     Ok(bin.display().to_string())

@@ -8,6 +8,11 @@ pub struct BoardSnapshot {
     pub meter: bool,
     pub smoke: f32,
     pub won: bool,
+    pub score: i32,
+    pub injecting: bool,
+    pub heating: bool,
+    pub microscope: bool,
+    pub fault_part: String,
     pub model: String,
     pub parts: Vec<PartDraw>,
 }
@@ -54,6 +59,11 @@ impl BoardSnapshot {
             meter: session.tool == esr_core::Tool::Multimeter,
             smoke: session.smoke,
             won: session.won,
+            score: session.score,
+            injecting: session.injecting,
+            heating: session.heating,
+            microscope: session.tool == esr_core::Tool::Microscope,
+            fault_part: session.case.fault_part.clone(),
             model: session.board.model.clone(),
             parts,
         }
@@ -158,6 +168,22 @@ pub struct BoardView {
     draw_text: DrawText,
     #[live]
     draw_fx: DrawQuad,
+    #[live]
+    draw_thermal: DrawQuad,
+    #[rust]
+    fan_spin: f32,
+    #[rust]
+    particles: Vec<Particle>,
+}
+
+#[derive(Clone)]
+struct Particle {
+    x: f64,
+    y: f64,
+    vx: f64,
+    vy: f64,
+    life: f32,
+    spark: bool,
 }
 
 impl BoardView {
@@ -212,6 +238,13 @@ impl Widget for BoardView {
             return DrawStep::done();
         }
         let aspect = (rect.size.x / rect.size.y) as f32;
+        if self
+            .snapshot
+            .as_ref()
+            .is_some_and(|snapshot| snapshot.microscope)
+        {
+            self.camera.distance = self.camera.distance.min(9.0);
+        }
         self.pass
             .set_camera(cx, self.camera.view(), self.camera.projection(aspect));
         cx.make_child_pass(&self.pass);
@@ -233,6 +266,13 @@ impl Widget for BoardView {
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
         if self.next_frame.is_event(event).is_some() {
             self.next_frame = cx.new_next_frame();
+            self.fan_spin += 0.35;
+            for particle in &mut self.particles {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.life -= 0.03;
+            }
+            self.particles.retain(|particle| particle.life > 0.0);
             self.area.redraw(cx);
         }
         match event.hits(cx, self.area) {
@@ -288,11 +328,7 @@ impl BoardView {
             vec3(6.4, 0.08, 4.0 * squash),
             vec3(0.0, 0.0, 0.0),
         );
-        self.draw_mesh.color = if snapshot.side_back {
-            vec4(0.08, 0.32, 0.42, 1.0)
-        } else {
-            vec4(0.07, 0.38, 0.24, 1.0)
-        };
+        self.draw_mesh.color = board_tint(&snapshot.model, snapshot.side_back);
         self.draw_mesh.draw(cx, mesh);
 
         for part in snapshot
@@ -389,21 +425,136 @@ impl BoardView {
                 }
             }
         }
-        if snapshot.smoke > 0.05 {
+        if snapshot.thermal {
+            let mut hottest = 24.0f32;
+            for part in snapshot
+                .parts
+                .iter()
+                .filter(|p| p.back == snapshot.side_back)
+            {
+                hottest = hottest.max(part.temp);
+                let heat = ((part.temp - 24.0) / 70.0).clamp(0.0, 1.0);
+                let (x, z) = part_center(part, flip);
+                let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
+                let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
+                let bloom = if snapshot.injecting && part.id == snapshot.fault_part {
+                    1.0
+                } else if heat > 0.55 {
+                    0.55
+                } else {
+                    0.08
+                };
+                self.draw_thermal
+                    .set_uniform(cx, live_id!(heat), &[heat.max(0.12)]);
+                self.draw_thermal.set_uniform(cx, live_id!(bloom), &[bloom]);
+                let size = 22.0 + heat as f64 * 54.0 + if bloom > 0.8 { 28.0 } else { 0.0 };
+                self.draw_thermal.draw_abs(
+                    cx,
+                    Rect {
+                        pos: dvec2(sx - size * 0.5, sy - size * 0.5),
+                        size: dvec2(size, size),
+                    },
+                );
+            }
             self.draw_text.draw_abs(
                 cx,
-                dvec2(rect.pos.x + rect.size.x * 0.45, rect.pos.y + 36.0),
-                "SMOKE",
+                dvec2(rect.pos.x + 12.0, rect.pos.y + 28.0),
+                &format!("THERMAL  peak {:.0} C", hottest),
             );
+        }
+        let origin = snapshot
+            .parts
+            .iter()
+            .find(|part| part.id == snapshot.fault_part && part.back == snapshot.side_back)
+            .or_else(|| {
+                snapshot
+                    .parts
+                    .iter()
+                    .find(|part| part.burned && part.back == snapshot.side_back)
+            });
+        let smoking = snapshot.smoke > 0.05 || snapshot.parts.iter().any(|part| part.burned);
+        if smoking {
+            if let Some(part) = origin {
+                let (x, z) = part_center(part, flip);
+                let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
+                let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
+                if self.particles.len() < 48 {
+                    let spark = snapshot.parts.iter().any(|part| part.burned);
+                    self.particles.push(Particle {
+                        x: sx,
+                        y: sy,
+                        vx: if spark { 1.6 } else { 0.3 },
+                        vy: if spark { -0.4 } else { -1.4 },
+                        life: 1.0,
+                        spark,
+                    });
+                    if spark {
+                        self.particles.push(Particle {
+                            x: sx + 6.0,
+                            y: sy,
+                            vx: -1.4,
+                            vy: -1.1,
+                            life: 0.6,
+                            spark: true,
+                        });
+                    }
+                }
+            }
+        }
+        for particle in &self.particles {
+            let mark = if particle.spark { "*" } else { "o" };
+            self.draw_text
+                .draw_abs(cx, dvec2(particle.x, particle.y), mark);
+        }
+        for part in snapshot
+            .parts
+            .iter()
+            .filter(|part| part.burned && part.back == snapshot.side_back)
+        {
+            let (x, z) = part_center(part, flip);
+            let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
+            let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
+            self.draw_thermal.set_uniform(cx, live_id!(heat), &[0.0]);
+            self.draw_thermal.set_uniform(cx, live_id!(bloom), &[0.0]);
+            self.draw_fx.draw_abs(
+                cx,
+                Rect {
+                    pos: dvec2(sx - 16.0, sy - 10.0),
+                    size: dvec2(32.0, 20.0),
+                },
+            );
+            self.draw_text
+                .draw_abs(cx, dvec2(sx - 14.0, sy + 8.0), "CHAR");
         }
         if snapshot.won {
+            let fan_x = rect.pos.x + 28.0;
+            let fan_y = rect.pos.y + 64.0;
+            let blade = match (self.fan_spin as i32).rem_euclid(4) {
+                0 => "+",
+                1 => "x",
+                2 => "+",
+                _ => "x",
+            };
+            self.draw_text
+                .draw_abs(cx, dvec2(fan_x, fan_y), &format!("{blade} FAN {blade}"));
+            self.draw_fx.draw_abs(
+                cx,
+                Rect {
+                    pos: dvec2(rect.pos.x + rect.size.x - 168.0, rect.pos.y + 56.0),
+                    size: dvec2(140.0, 78.0),
+                },
+            );
             self.draw_text.draw_abs(
                 cx,
-                dvec2(rect.pos.x + 24.0, rect.pos.y + rect.size.y - 36.0),
-                "POST  ·  fans spin  ·  image OK",
+                dvec2(rect.pos.x + rect.size.x - 150.0, rect.pos.y + 84.0),
+                "POST  IMAGE",
+            );
+            self.draw_text.draw_abs(
+                cx,
+                dvec2(rect.pos.x + rect.size.x * 0.32, rect.pos.y + 52.0),
+                &format!("SCORE {}", snapshot.score),
             );
         }
-        let _ = &self.draw_fx;
     }
 }
 
@@ -411,6 +562,21 @@ pub fn part_center(part: &PartDraw, flip: f32) -> (f32, f32) {
     let x = ((part.x + part.w * 0.5) - 500.0) / 80.0;
     let z = (((part.y + part.h * 0.5) - 310.0) / 80.0) * flip;
     (x, z)
+}
+
+fn board_tint(model: &str, back: bool) -> Vec4f {
+    if back {
+        return vec4(0.08, 0.28, 0.4, 1.0);
+    }
+    if model.contains("7900") {
+        vec4(0.12, 0.28, 0.22, 1.0)
+    } else if model.contains("5090") {
+        vec4(0.05, 0.22, 0.18, 1.0)
+    } else if model.contains("3090") {
+        vec4(0.08, 0.32, 0.2, 1.0)
+    } else {
+        vec4(0.07, 0.36, 0.24, 1.0)
+    }
 }
 
 fn part_height(kind: esr_core::PartKind) -> f32 {
@@ -428,7 +594,7 @@ fn part_color(part: &PartDraw, thermal: bool, selected: Option<&str>) -> Vec4f {
         return vec4(0.55, 0.95, 1.0, 1.0);
     }
     if part.burned {
-        return vec4(0.18, 0.06, 0.05, 1.0);
+        return vec4(0.07, 0.05, 0.04, 1.0);
     }
     if part.removed {
         return vec4(0.12, 0.2, 0.16, 1.0);

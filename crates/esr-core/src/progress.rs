@@ -12,6 +12,12 @@ pub struct Progress {
     pub best_scores: Vec<(String, i32)>,
     pub tutor_enabled: bool,
     pub tutor_url: String,
+    #[serde(default = "default_screens")]
+    pub bench_screens: u8,
+}
+
+fn default_screens() -> u8 {
+    1
 }
 
 impl Progress {
@@ -19,6 +25,7 @@ impl Progress {
         Self {
             lang: Lang::Fr,
             tutor_url: "http://127.0.0.1:11434".into(),
+            bench_screens: 1,
             ..Self::default()
         }
     }
