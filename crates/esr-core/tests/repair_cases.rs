@@ -280,6 +280,65 @@ fn new_catalog_cases_can_be_cleared() {
 }
 
 #[test]
+fn every_case_has_a_winning_playthrough() {
+    for id in [
+        "nwr-001", "nwr-048", "nwr-002", "nwr-019", "nwr-013", "nwr-042", "nwr-071", "nwr-025",
+        "nwr-033", "nwr-044",
+    ] {
+        let mut session = Session::start(case_by_id(id).unwrap());
+        match id {
+            "nwr-001" => finish_replace(&mut session, "DRV"),
+            "nwr-048" => {
+                finish_replace(&mut session, "FUSE");
+                finish_replace(&mut session, "AL00");
+            }
+            "nwr-002" => finish_replace(&mut session, "GS9216"),
+            "nwr-019" => {
+                finish_replace(&mut session, "C075");
+                finish_replace(&mut session, "C075B");
+                finish_replace(&mut session, "C075C");
+            }
+            "nwr-013" => finish_replace(&mut session, "RB0"),
+            "nwr-042" => {
+                for part in ["DRV", "AL00", "Q10", "PWM"] {
+                    finish_replace(&mut session, part);
+                }
+            }
+            "nwr-071" => {
+                session.set_tool(Tool::Flux);
+                session.select("GPU");
+                session.set_tool(Tool::Reball);
+                session.hot_temp_c = 260.0;
+                session.select("GPU");
+                session.start_heat();
+                for _ in 0..24 {
+                    session.tick(0.25);
+                }
+                session.stop_heat();
+            }
+            "nwr-025" => {
+                session.set_tool(Tool::Spare);
+                session.select("CRACK");
+            }
+            "nwr-033" => {
+                for part in ["QM1", "DRV", "C12A", "LM1"] {
+                    finish_replace(&mut session, part);
+                }
+            }
+            "nwr-044" => finish_replace(&mut session, "RDP"),
+            _ => {}
+        }
+        assert!(
+            session.fault_cleared(),
+            "{id} not cleared burned={:?}",
+            session.burned
+        );
+        session.toggle_power();
+        assert!(session.won, "{id} did not post");
+    }
+}
+
+#[test]
 fn powering_a_short_does_not_win() {
     let mut s = Session::start(case_by_id("nwr-001").unwrap());
     s.toggle_power();

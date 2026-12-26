@@ -33,14 +33,36 @@ script_mod! {
     mod.widgets.MeterFaceBase = #(MeterFace::register_widget(vm))
     mod.widgets.MeterFace = set_type_default() do mod.widgets.MeterFaceBase {
         width: Fill
-        height: 150
+        height: 168
         draw_bg +: {
             pixel: fn() {
                 let p = self.pos * self.rect_size
                 let bezel = step(0.0, p.x) * step(0.0, p.y)
-                let lcd = step(8.0, p.x) * step(8.0, p.y) * step(p.x, self.rect_size.x - 8.0) * step(p.y, 62.0)
-                let body = mix(vec3(0.08, 0.09, 0.11), vec3(0.05, 0.16, 0.08), lcd)
+                let lcd = step(8.0, p.x) * step(8.0, p.y) * step(p.x, self.rect_size.x - 8.0) * step(p.y, 78.0)
+                let body = mix(vec3(0.08, 0.09, 0.11), vec3(0.04, 0.14, 0.07), lcd)
                 return vec4(body * bezel, 1.0)
+            }
+        }
+        draw_seg +: {
+            lit: uniform(1.0)
+            pixel: fn() {
+                let ink = mix(vec3(0.05, 0.12, 0.06), vec3(0.55, 1.0, 0.62), self.lit)
+                return vec4(ink, 1.0)
+            }
+        }
+        draw_dial +: {
+            mode: uniform(0.0)
+            pixel: fn() {
+                let p = self.pos * self.rect_size
+                let c = vec2(self.rect_size.x * 0.5, self.rect_size.y * 0.5)
+                let q = p - c
+                let d = length(q)
+                let body = smoothstep(28.0, 26.0, d)
+                let ang = atan2(q.y, q.x)
+                let needle_ang = -2.2 + self.mode * 2.2
+                let needle = smoothstep(0.22, 0.0, abs(ang - needle_ang)) * smoothstep(24.0, 8.0, d)
+                let rgb = mix(vec3(0.18, 0.16, 0.12), vec3(0.95, 0.78, 0.28), needle)
+                return vec4(rgb, body)
             }
         }
     }
@@ -146,6 +168,10 @@ pub struct MeterFace {
     #[live]
     draw_bg: DrawQuad,
     #[live]
+    draw_seg: DrawQuad,
+    #[live]
+    draw_dial: DrawQuad,
+    #[live]
     draw_text: DrawText,
     #[rust]
     reading: String,
@@ -167,30 +193,106 @@ impl Widget for MeterFace {
     fn draw_walk(&mut self, cx: &mut Cx2d, _scope: &mut Scope, walk: Walk) -> DrawStep {
         let rect = cx.walk_turtle(walk);
         self.draw_bg.draw_abs(cx, rect);
-        self.draw_text.draw_abs(
-            cx,
-            dvec2(rect.pos.x + 16.0, rect.pos.y + 16.0),
-            &self.reading,
-        );
-        self.draw_text.draw_abs(
-            cx,
-            dvec2(rect.pos.x + 16.0, rect.pos.y + 48.0),
-            &format!("7-SEG  {}", self.reading),
-        );
-        let dial = match self.mode.as_str() {
-            "Ω" => "◉ Ω   ○ diode   ○ V",
-            "DIODE" => "○ Ω   ◉ diode   ○ V",
-            _ => "○ Ω   ○ diode   ◉ V",
+        let digits: String = self
+            .reading
+            .chars()
+            .filter(|ch| ch.is_ascii_digit() || *ch == '.' || *ch == '-')
+            .take(6)
+            .collect();
+        let shown = if digits.is_empty() {
+            "------".to_string()
+        } else {
+            digits
+        };
+        for (i, ch) in shown.chars().enumerate() {
+            draw_digit(
+                cx,
+                &mut self.draw_seg,
+                rect.pos.x + 14.0 + i as f64 * 28.0,
+                rect.pos.y + 16.0,
+                ch,
+            );
+        }
+        let unit = if self.reading.contains('Ω') {
+            "Ω"
+        } else if self.reading.contains('V') {
+            "V"
+        } else if self.mode == "DIODE" {
+            "V diode"
+        } else {
+            self.mode.as_str()
         };
         self.draw_text
-            .draw_abs(cx, dvec2(rect.pos.x + 16.0, rect.pos.y + 88.0), dial);
-        self.draw_text
-            .draw_abs(cx, dvec2(rect.pos.x + 16.0, rect.pos.y + 112.0), &self.amps);
+            .draw_abs(cx, dvec2(rect.pos.x + 190.0, rect.pos.y + 28.0), unit);
+        if self.mode == "Ω" && self.reading.contains("0.") {
+            self.draw_text
+                .draw_abs(cx, dvec2(rect.pos.x + 190.0, rect.pos.y + 48.0), "♪ beep");
+        }
+        let mode_u = match self.mode.as_str() {
+            "Ω" => 0.0,
+            "DIODE" => 1.0,
+            _ => 2.0,
+        };
+        self.draw_dial.set_uniform(cx, live_id!(mode), &[mode_u]);
+        self.draw_dial.draw_abs(
+            cx,
+            Rect {
+                pos: dvec2(rect.pos.x + rect.size.x - 78.0, rect.pos.y + 88.0),
+                size: dvec2(64.0, 64.0),
+            },
+        );
+        self.draw_text.draw_abs(
+            cx,
+            dvec2(rect.pos.x + 16.0, rect.pos.y + 96.0),
+            &format!("{}   {}", self.mode, self.amps),
+        );
+        self.draw_text.draw_abs(
+            cx,
+            dvec2(rect.pos.x + 16.0, rect.pos.y + 124.0),
+            "Ω   diode   V",
+        );
         self.area = self.draw_bg.area();
         DrawStep::done()
     }
 
     fn handle_event(&mut self, _cx: &mut Cx, _event: &Event, _scope: &mut Scope) {}
+}
+
+fn draw_digit(cx: &mut Cx2d, seg: &mut DrawQuad, x: f64, y: f64, ch: char) {
+    let bits = match ch {
+        '0' => 0b1111110,
+        '1' => 0b0110000,
+        '2' => 0b1101101,
+        '3' => 0b1111001,
+        '4' => 0b0110011,
+        '5' => 0b1011011,
+        '6' => 0b1011111,
+        '7' => 0b1110000,
+        '8' => 0b1111111,
+        '9' => 0b1111011,
+        '-' => 0b0000001,
+        _ => 0,
+    };
+    let places = [
+        (4.0, 0.0, 16.0, 3.0, 0b1000000),
+        (18.0, 3.0, 3.0, 14.0, 0b0100000),
+        (18.0, 19.0, 3.0, 14.0, 0b0010000),
+        (4.0, 32.0, 16.0, 3.0, 0b0001000),
+        (1.0, 19.0, 3.0, 14.0, 0b0000100),
+        (1.0, 3.0, 3.0, 14.0, 0b0000010),
+        (4.0, 16.0, 16.0, 3.0, 0b0000001),
+    ];
+    for (dx, dy, w, h, mask) in places {
+        let lit = if bits & mask != 0 { 1.0 } else { 0.12 };
+        seg.set_uniform(cx, live_id!(lit), &[lit]);
+        seg.draw_abs(
+            cx,
+            Rect {
+                pos: dvec2(x + dx, y + dy),
+                size: dvec2(w, h),
+            },
+        );
+    }
 }
 
 pub trait PanelWidgetExt {

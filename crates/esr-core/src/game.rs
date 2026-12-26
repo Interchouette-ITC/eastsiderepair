@@ -129,6 +129,8 @@ pub struct Session {
     pub won: bool,
     pub smoke: f32,
     pub held_part: Option<String>,
+    pub streak: u32,
+    pub why: String,
 }
 
 impl Session {
@@ -175,6 +177,8 @@ impl Session {
             won: false,
             smoke: 0.0,
             held_part: None,
+            streak: 0,
+            why: String::new(),
         };
         for id in &s.case.start_removed {
             s.removed.insert(id.clone());
@@ -605,6 +609,8 @@ impl Session {
         };
         if hit && !self.diagnosed {
             self.diagnosed = true;
+            self.streak += 1;
+            self.why = why_for(self.case.fault).into();
             self.score += 80;
             self.push_log(
                 "Diagnostic confirmé par la mesure. Passe à la réparation, carte hors tension.",
@@ -722,6 +728,8 @@ impl Session {
             return;
         }
         self.flux.insert(id.to_string());
+        self.streak += 1;
+        self.why = "Le flux aide la chaleur à passer et limite l'oxydation des pads.".into();
         self.fx("flux", Some(id), 0.7);
         self.push_log(
             &format!("Flux posé sur {id}. Ça aide la chaleur à passer et limite l'oxydation."),
@@ -910,6 +918,8 @@ impl Session {
 
     pub fn stop_inject(&mut self) {
         self.injecting = false;
+        self.why =
+            "Couper l'injection avant de chauffer : on ne soude pas une carte alimentée.".into();
         self.push_log("Injection coupée.", "Injection stopped.", "info");
     }
 
@@ -1749,6 +1759,29 @@ pub fn cases() -> Vec<RepairCase> {
             start_removed: vec![],
         },
     ]
+}
+
+fn why_for(fault: Fault) -> &'static str {
+    match fault {
+        Fault::DriverMosfetDualShort | Fault::ScrewOfDeath | Fault::EnergyDrink => {
+            "Injecter 1 V d'abord : le courant limité chauffe le court sans nourrir toute la carte."
+        }
+        Fault::BlownFuseDriver => {
+            "Un fusible se juge à l'ohmmètre. 440 kΩ veut dire ouvert, pas une bonne continuité."
+        }
+        Fault::DeadPexRegulator | Fault::HalfBrokenResistor | Fault::CrackedPcb => {
+            "Mesurer hors tension, puis sous tension. Un rail absent oriente la pièce, il ne la condamne pas seul."
+        }
+        Fault::Shorted075Cap => {
+            "Rien de chaud à l'avant : retourner la carte avant de conclure."
+        }
+        Fault::BadB0Resistor => {
+            "Comparer avec la résistance voisine. 6 kΩ contre 360 Ω, ce n'est pas une tolérance."
+        }
+        Fault::SagRippedPads => {
+            "Le testeur de lignes voit la continuité, pas la qualité du contact sous le cœur."
+        }
+    }
 }
 
 pub fn case_by_id(id: &str) -> Option<RepairCase> {

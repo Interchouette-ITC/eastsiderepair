@@ -130,6 +130,193 @@ fn part(
     }
 }
 
+struct BoardSpec {
+    vram: usize,
+    phases: usize,
+    die_x: f32,
+    die_y: f32,
+    die: f32,
+    length: f32,
+    hpwr: bool,
+    pins8: u8,
+}
+
+fn spec_for(id: &str) -> BoardSpec {
+    match id {
+        "zotac5090" | "msi5090" => BoardSpec {
+            vram: 12,
+            phases: 8,
+            die_x: 400.0,
+            die_y: 200.0,
+            die: 168.0,
+            length: 980.0,
+            hpwr: true,
+            pins8: 0,
+        },
+        "sapphire7900" | "rx7900xtx" => BoardSpec {
+            vram: 12,
+            phases: 6,
+            die_x: 360.0,
+            die_y: 230.0,
+            die: 140.0,
+            length: 860.0,
+            hpwr: false,
+            pins8: 2,
+        },
+        "strix3090" => BoardSpec {
+            vram: 12,
+            phases: 7,
+            die_x: 410.0,
+            die_y: 215.0,
+            die: 150.0,
+            length: 940.0,
+            hpwr: false,
+            pins8: 3,
+        },
+        "evga3090" => BoardSpec {
+            vram: 12,
+            phases: 6,
+            die_x: 380.0,
+            die_y: 220.0,
+            die: 148.0,
+            length: 900.0,
+            hpwr: false,
+            pins8: 3,
+        },
+        "msi3080" => BoardSpec {
+            vram: 10,
+            phases: 5,
+            die_x: 370.0,
+            die_y: 225.0,
+            die: 136.0,
+            length: 820.0,
+            hpwr: false,
+            pins8: 2,
+        },
+        "msi4080" => BoardSpec {
+            vram: 8,
+            phases: 6,
+            die_x: 390.0,
+            die_y: 210.0,
+            die: 146.0,
+            length: 880.0,
+            hpwr: true,
+            pins8: 0,
+        },
+        "rtx5070ti" => BoardSpec {
+            vram: 8,
+            phases: 5,
+            die_x: 385.0,
+            die_y: 218.0,
+            die: 142.0,
+            length: 840.0,
+            hpwr: true,
+            pins8: 0,
+        },
+        "msi4090" => BoardSpec {
+            vram: 12,
+            phases: 8,
+            die_x: 405.0,
+            die_y: 205.0,
+            die: 160.0,
+            length: 960.0,
+            hpwr: true,
+            pins8: 0,
+        },
+        _ => BoardSpec {
+            vram: 8,
+            phases: 4,
+            die_x: 390.0,
+            die_y: 210.0,
+            die: 150.0,
+            length: 900.0,
+            hpwr: false,
+            pins8: 1,
+        },
+    }
+}
+
+fn layout_for(id: &str) -> Vec<Part> {
+    let spec = spec_for(id);
+    let mut parts = layout(spec.vram, true);
+    if let Some(gpu) = parts.iter_mut().find(|part| part.id == "GPU") {
+        gpu.x = spec.die_x;
+        gpu.y = spec.die_y;
+        gpu.w = spec.die;
+        gpu.h = spec.die;
+    }
+    if let Some(pcie) = parts.iter_mut().find(|part| part.id == "PCIE") {
+        pcie.w = spec.length * 0.52;
+    }
+    if let Some(jack) = parts.iter_mut().find(|part| part.id == "J12") {
+        if spec.hpwr {
+            jack.label = "12VHPWR".into();
+            jack.w = 150.0;
+            jack.h = 42.0;
+        } else {
+            jack.label = "8-pin".into();
+            jack.w = 70.0;
+        }
+    }
+    for extra in 1..spec.pins8 {
+        parts.push(part(
+            &format!("J8{extra}"),
+            PartKind::PowerConnector,
+            "8-pin",
+            "Connecteur PCIe 8 broches",
+            "PCIe 8-pin connector",
+            Side::Front,
+            860.0 - extra as f32 * 78.0,
+            36.0,
+            68.0,
+            42.0,
+            "12v",
+        ));
+    }
+    // Drop unused VRM phases so the phase count reads on the board.
+    let keep_phase = spec.phases;
+    parts.retain(|part| {
+        if let Some(index) = part
+            .id
+            .strip_prefix('Q')
+            .and_then(|n| n.parse::<usize>().ok())
+        {
+            let phase = if index >= 20 {
+                index - 20
+            } else {
+                index.saturating_sub(10)
+            };
+            phase < keep_phase
+        } else if let Some(index) = part
+            .id
+            .strip_prefix('L')
+            .and_then(|n| n.parse::<usize>().ok())
+        {
+            index <= keep_phase
+        } else {
+            true
+        }
+    });
+    for i in 0..12 {
+        let x = 300.0 + (i % 6) as f32 * 28.0;
+        let y = 250.0 + (i / 6) as f32 * 22.0;
+        parts.push(part(
+            &format!("ML{}", i + 1),
+            PartKind::Capacitor,
+            &format!("ML{}", i + 1),
+            "MLCC arrière",
+            "Back MLCC",
+            Side::Back,
+            x,
+            y,
+            12.0,
+            8.0,
+            "core",
+        ));
+    }
+    parts
+}
+
 /// Shared dual-slot layout. Positions are in a 1000×620 board space.
 fn layout(vram_count: usize, back_caps: bool) -> Vec<Part> {
     let mut parts = vec![
@@ -639,7 +826,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RX 7900 XTX".into(),
             year: 2022,
             tdp_w: 355,
-            parts: layout(12, true),
+            parts: layout_for("rx7900xtx"),
         },
         GpuBoard {
             id: "zotac5090".into(),
@@ -647,7 +834,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 5090".into(),
             year: 2025,
             tdp_w: 575,
-            parts: layout(12, true),
+            parts: layout_for("zotac5090"),
         },
         GpuBoard {
             id: "strix3090".into(),
@@ -655,7 +842,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "ROG Strix RTX 3090".into(),
             year: 2020,
             tdp_w: 350,
-            parts: layout(12, true),
+            parts: layout_for("strix3090"),
         },
         GpuBoard {
             id: "evga3090".into(),
@@ -663,7 +850,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 3090".into(),
             year: 2020,
             tdp_w: 350,
-            parts: layout(12, true),
+            parts: layout_for("evga3090"),
         },
         GpuBoard {
             id: "msi3080".into(),
@@ -671,7 +858,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 3080".into(),
             year: 2020,
             tdp_w: 320,
-            parts: layout(10, true),
+            parts: layout_for("msi3080"),
         },
         GpuBoard {
             id: "sapphire7900".into(),
@@ -679,7 +866,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RX 7900 XTX Gaming OC".into(),
             year: 2022,
             tdp_w: 355,
-            parts: layout(12, true),
+            parts: layout_for("sapphire7900"),
         },
         GpuBoard {
             id: "msi4080".into(),
@@ -687,7 +874,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 4080".into(),
             year: 2022,
             tdp_w: 320,
-            parts: layout(8, true),
+            parts: layout_for("msi4080"),
         },
         GpuBoard {
             id: "rtx5070ti".into(),
@@ -695,7 +882,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 5070 Ti".into(),
             year: 2025,
             tdp_w: 300,
-            parts: with_crack(layout(8, true)),
+            parts: with_crack(layout_for("rtx5070ti")),
         },
         GpuBoard {
             id: "msi4090".into(),
@@ -703,7 +890,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 4090".into(),
             year: 2022,
             tdp_w: 450,
-            parts: layout(12, true),
+            parts: layout_for("msi4090"),
         },
         GpuBoard {
             id: "msi5090".into(),
@@ -711,7 +898,7 @@ pub fn catalog() -> Vec<GpuBoard> {
             model: "RTX 5090 SUPRIM".into(),
             year: 2025,
             tdp_w: 575,
-            parts: with_dp_resistor(layout(12, true)),
+            parts: with_dp_resistor(layout_for("msi5090")),
         },
     ]
 }

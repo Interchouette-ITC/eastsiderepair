@@ -110,31 +110,36 @@ script_mod! {
                             height: Fill
                             flow: Down
                             spacing: 4
-                            tool_inspect := Button{text: "Inspecter"}
-                            tool_meter := Button{text: "Multimètre"}
-                            tool_psu := Button{text: "Alim / injection"}
-                            tool_thermal := Button{text: "Caméra thermique"}
-                            tool_scope := Button{text: "Microscope"}
-                            tool_flux := Button{text: "Flux"}
-                            tool_iron := Button{text: "Fer"}
-                            tool_air := Button{text: "Air chaud"}
-                            tool_tweezer := Button{text: "Pince"}
-                            tool_spare := Button{text: "Pièce neuve"}
-                            flip := Button{text: "Retourner"}
-                            power := Button{text: "Mise sous tension"}
-                            hint := Button{text: "Indice"}
-                            mute := Button{text: "Son: on"}
-                            case_001 := Button{text: "NWR-001"}
-                            case_048 := Button{text: "NWR-048"}
-                            case_002 := Button{text: "NWR-002"}
-                            case_019 := Button{text: "NWR-019"}
-                            case_013 := Button{text: "NWR-013"}
-                            case_042 := Button{text: "NWR-042"}
-                            case_071 := Button{text: "NWR-071"}
-                            case_025 := Button{text: "NWR-025"}
-                            case_033 := Button{text: "NWR-033"}
-                            case_044 := Button{text: "NWR-044"}
-                            tool_reball := Button{text: "Reball"}
+                            Label{text: "MESURE" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
+                            tool_inspect := Button{text: "◉ Inspecter"}
+                            tool_meter := Button{text: "Ω Multimètre"}
+                            tool_thermal := Button{text: "▣ Thermique"}
+                            tool_scope := Button{text: "◎ Microscope"}
+                            Label{text: "ALIMENTATION" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
+                            tool_psu := Button{text: "⚡ Injection"}
+                            power := Button{text: "⏻ Tension"}
+                            Label{text: "CHAUFFE" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
+                            tool_flux := Button{text: "≈ Flux"}
+                            tool_iron := Button{text: "† Fer"}
+                            tool_air := Button{text: "≋ Air chaud"}
+                            tool_reball := Button{text: "▦ Reball"}
+                            Label{text: "PIÈCES" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
+                            tool_tweezer := Button{text: "⌖ Pince"}
+                            tool_spare := Button{text: "✚ Pièce neuve"}
+                            flip := Button{text: "↻ Retourner"}
+                            Label{text: "PARTIE" draw_text.color: #x7dffb0 draw_text.text_style.font_size: 11}
+                            hint := Button{text: "? Indice"}
+                            mute := Button{text: "♪ Son: on"}
+                            case_001 := Button{text: "Niv.1  5090  ★★★"}
+                            case_048 := Button{text: "Niv.2  EVGA 3090  ★★★"}
+                            case_002 := Button{text: "Niv.3  Strix 3090  ★★★"}
+                            case_019 := Button{text: "Niv.4  7900 XTX  ★★★"}
+                            case_013 := Button{text: "Niv.5  MSI 3080  ★★"}
+                            case_042 := Button{text: "Niv.6  Strix vis  ★★★★"}
+                            case_071 := Button{text: "Niv.7  4080 sag  ★★★★"}
+                            case_025 := Button{text: "Niv.8  5070 Ti  ★★★★★"}
+                            case_033 := Button{text: "Niv.9  4090 drink  ★★★★★"}
+                            case_044 := Button{text: "Niv.10  5090 SUPRIM  ★★"}
                             screens_1 := Button{text: "1 écran"}
                             screens_2 := Button{text: "2 écrans"}
                             screens_3 := Button{text: "3 écrans"}
@@ -451,8 +456,18 @@ impl App {
         self.ui.widget(cx, ids!(schematic)).set_schematic(session);
         self.ui.label(cx, ids!(notes_score)).set_text(
             cx,
-            &format!("Score {} · ★{}", session.score, session.stars()),
+            &format!(
+                "Score {} · ★{} · combo {}",
+                session.score,
+                session.stars(),
+                session.streak
+            ),
         );
+        if !session.why.is_empty() {
+            self.ui
+                .label(cx, ids!(hint_text))
+                .set_text(cx, &session.why);
+        }
         if session.heating {
             self.hiss_frames = self.hiss_frames.wrapping_add(1);
             if self.hiss_frames % 28 == 1 {
@@ -517,7 +532,9 @@ impl App {
             session.score,
             session.supply_amps()
         );
-        self.ui.label(cx, ids!(status)).set_text(cx, &score);
+        self.ui
+            .label(cx, ids!(status))
+            .set_text(cx, &format!("{score} · combo {}", session.streak));
         self.ui
             .widget(cx, ids!(board))
             .set_session_snapshot(session);

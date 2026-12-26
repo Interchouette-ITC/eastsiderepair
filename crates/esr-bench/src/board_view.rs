@@ -102,9 +102,9 @@ struct OrbitCamera {
 impl Default for OrbitCamera {
     fn default() -> Self {
         Self {
-            yaw: 0.7,
-            pitch: 0.55,
-            distance: 16.0,
+            yaw: 0.95,
+            pitch: 0.72,
+            distance: 15.0,
         }
     }
 }
@@ -387,6 +387,22 @@ impl BoardView {
             let highlight = snapshot.selected.as_deref().or(self.hover.as_deref());
             self.draw_mesh.color = part_color(part, snapshot.thermal, highlight);
             self.draw_mesh.draw(cx, mesh);
+            if part.kind == esr_core::PartKind::Inductor {
+                self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                    vec3(part.w / 220.0, height * 0.45, part.h / 220.0),
+                    vec3(cx3, 0.08 + height * 1.7, cz),
+                );
+                self.draw_mesh.color = vec4(0.55, 0.56, 0.58, 1.0);
+                self.draw_mesh.draw(cx, mesh);
+            }
+            if part.temp > 55.0 {
+                self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+                    vec3(part.w / 140.0, 0.03, part.h / 140.0),
+                    vec3(cx3, 0.1, cz),
+                );
+                self.draw_mesh.color = vec4(1.0, 0.45, 0.12, 1.0);
+                self.draw_mesh.draw(cx, mesh);
+            }
         }
     }
 
@@ -499,12 +515,27 @@ impl BoardView {
             };
             self.draw_text
                 .draw_abs(cx, dvec2(cxh.x - 6.0, cxh.y - 8.0), "+");
-            let sample = sample_temp(&snapshot, flip, view, cxh);
+            let (sample, part_name) = sample_part(&snapshot, flip, view, cxh);
             self.draw_text.draw_abs(
                 cx,
                 dvec2(rect.pos.x + 12.0, rect.pos.y + 28.0),
-                &format!("FLIR  {sample:.1} C   peak {peak:.0} C"),
+                &format!("FLIR  {part_name}  {sample:.1} C   peak {peak:.0} C"),
             );
+            for part in snapshot
+                .parts
+                .iter()
+                .filter(|part| part.back == snapshot.side_back)
+            {
+                let (x, z) = part_center(part, flip);
+                let sx = view.pos.x + ((x as f64 / 12.8) + 0.5) * view.size.x;
+                let sy = view.pos.y + ((z as f64 / 8.0) + 0.5) * view.size.y;
+                if part.kind == esr_core::PartKind::GpuDie
+                    || part.id == snapshot.fault_part
+                    || self.hover.as_deref() == Some(part.id.as_str())
+                {
+                    self.draw_text.draw_abs(cx, dvec2(sx, sy), &part.label);
+                }
+            }
         }
         let origin = snapshot
             .parts
@@ -666,13 +697,34 @@ fn raster_ironbow(snapshot: &BoardSnapshot, flip: f32) -> (Vec<u32>, f32) {
                 let local = ((part.temp - 24.0) / span).clamp(0.0, 1.0);
                 heat = heat.max(local * falloff);
             }
-            // PCB body stays a little above black so the outline reads.
-            let body = if px.abs() < 6.4 && pz.abs() < 4.0 {
-                0.08
-            } else {
-                0.0
-            };
-            let (r, g, b) = ironbow(heat.max(body));
+            let on_board = px.abs() < 6.4 && pz.abs() < 4.0;
+            let mut edge = 0.0f32;
+            if on_board {
+                edge = 0.16;
+                for part in snapshot
+                    .parts
+                    .iter()
+                    .filter(|part| part.back == snapshot.side_back)
+                {
+                    let (cx, cz) = part_center(part, flip);
+                    let hw = (part.w / 160.0).max(0.08);
+                    let hh = (part.h / 160.0).max(0.08);
+                    let inside = (px - cx).abs() < hw && (pz - cz).abs() < hh;
+                    let border =
+                        (px - cx).abs() < hw + 0.04 && (pz - cz).abs() < hh + 0.04 && !inside;
+                    if inside {
+                        edge = edge.max(0.34);
+                    } else if border {
+                        edge = edge.max(0.55);
+                    }
+                }
+            }
+            let (hr, hg, hb) = ironbow(heat.max(if on_board { 0.06 } else { 0.0 }));
+            let gray = (edge * 255.0) as u8;
+            let mix = (heat * 0.82).clamp(0.0, 0.92);
+            let r = ((gray as f32) * (1.0 - mix) + hr as f32 * mix) as u8;
+            let g = ((gray as f32) * (1.0 - mix) + hg as f32 * mix) as u8;
+            let b = ((gray as f32) * (1.0 - mix) + hb as f32 * mix) as u8;
             pixels[y * w + x] = pack_bgra(r, g, b);
         }
     }
@@ -687,9 +739,9 @@ fn raster_ironbow(snapshot: &BoardSnapshot, flip: f32) -> (Vec<u32>, f32) {
     (pixels, peak)
 }
 
-fn sample_temp(snapshot: &BoardSnapshot, flip: f32, view: Rect, at: Vec2d) -> f32 {
+fn sample_part(snapshot: &BoardSnapshot, flip: f32, view: Rect, at: Vec2d) -> (f32, String) {
     if view.size.x < 1.0 || view.size.y < 1.0 {
-        return 24.0;
+        return (24.0, "—".into());
     }
     let nx = ((at.x - view.pos.x) / view.size.x) as f32;
     let ny = ((at.y - view.pos.y) / view.size.y) as f32;
@@ -697,6 +749,7 @@ fn sample_temp(snapshot: &BoardSnapshot, flip: f32, view: Rect, at: Vec2d) -> f3
     let pz = (ny - 0.5) * 8.0;
     let mut best = 24.0f32;
     let mut best_d = f32::MAX;
+    let mut name = "PCB".to_string();
     for part in snapshot
         .parts
         .iter()
@@ -707,9 +760,10 @@ fn sample_temp(snapshot: &BoardSnapshot, flip: f32, view: Rect, at: Vec2d) -> f3
         if d < best_d {
             best_d = d;
             best = part.temp;
+            name = part.label.clone();
         }
     }
-    best
+    (best, name)
 }
 
 fn board_tint(gpu_id: &str, back: bool) -> Vec4f {
