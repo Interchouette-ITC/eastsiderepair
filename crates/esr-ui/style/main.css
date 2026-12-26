@@ -1,0 +1,104 @@
+:root {
+  --bg: #0b0714;
+  --bg2: #140c24;
+  --panel: #1b1230;
+  --line: #3a2a62;
+  --text: #f4eefe;
+  --muted: #b7a8d6;
+  --cyan: #5cf2ff;
+  --gold: #f4c15d;
+  --pink: #ff4fd8;
+  --ok: #5dffb0;
+  --bad: #ff6b7a;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(1200px 600px at 10% -10%, #2a1450, var(--bg)); color: var(--text); }
+button, input, select, textarea { font: inherit; }
+a { color: var(--cyan); }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.top {
+  display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+  border-bottom: 1px solid var(--line); background: rgba(12, 8, 22, 0.9);
+  position: sticky; top: 0; z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.brand img { width: 36px; height: 36px; }
+.brand strong { letter-spacing: 0.04em; }
+.brand span { color: var(--gold); font-size: 12px; display: block; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.nav button, .btn {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer;
+}
+.nav button.active, .btn.primary { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
+.btn.gold { border-color: var(--gold); color: var(--gold); }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+main { flex: 1; padding: 22px; max-width: 1200px; width: 100%; margin: 0 auto; }
+footer {
+  padding: 14px 20px; border-top: 1px solid var(--line); color: var(--muted);
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+
+.hero {
+  display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; align-items: stretch;
+}
+.card {
+  background: linear-gradient(180deg, rgba(40, 24, 70, 0.9), rgba(18, 12, 32, 0.95));
+  border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow);
+}
+.card h1, .card h2, .card h3 { margin-top: 0; }
+.muted { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; color: var(--gold); }
+.locked { opacity: 0.55; }
+
+.lesson-body { white-space: pre-wrap; line-height: 1.55; }
+.qcm { display: grid; gap: 10px; }
+.choice { text-align: left; width: 100%; }
+.choice.good { border-color: var(--ok); }
+.choice.bad { border-color: var(--bad); }
+
+.lab, .bench { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+.meter {
+  background: #07140f; border: 2px solid #1f6b4a; border-radius: 12px; padding: 16px;
+  font-family: "Courier New", monospace; color: #9dffc4; min-height: 90px;
+}
+.meter .big { font-size: 32px; }
+
+.board-wrap { position: relative; background: #0a1a12; border-radius: 16px; border: 1px solid #245c3d; overflow: hidden; }
+.board {
+  position: relative; width: 100%; aspect-ratio: 16/10;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+    #123524;
+}
+.board.back { background-color: #10281d; }
+.part {
+  position: absolute; transform: translate(-50%, -50%);
+  min-width: 54px; padding: 6px 8px; border-radius: 8px; border: 1px solid #8ad7a4;
+  background: #1d4a34; color: #e9fff2; font-size: 11px; cursor: pointer;
+}
+.part.sel { outline: 2px solid var(--cyan); }
+.part.fail { border-color: var(--bad); background: #5a2230; }
+.part.hot { box-shadow: 0 0 16px #ff7a18; }
+.part.offside { display: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools button.active { border-color: var(--pink); color: var(--pink); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.score { font-size: 28px; color: var(--gold); }
+.log { max-height: 180px; overflow: auto; font-size: 13px; color: var(--muted); }
+.gpu-card { border-top: 4px solid var(--gold); }
+.progressbar { height: 8px; background: #2a2044; border-radius: 99px; overflow: hidden; }
+.progressbar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--cyan)); }
+
+@media (max-width: 860px) {
+  .hero, .lab, .bench { grid-template-columns: 1fr; }
+  .top { flex-wrap: wrap; }
+}

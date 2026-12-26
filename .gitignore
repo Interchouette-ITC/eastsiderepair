@@ -1,0 +1,14 @@
+/target
+**/target
+/dist
+**/dist
+**/*.rs.bk
+.DS_Store
+node_modules
+src-tauri/gen
+src-tauri/target
+crates/esr-ui/dist
+.trunk
+*.log
+.idea
+.vscode

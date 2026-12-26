@@ -1,0 +1,158 @@
+{
+  "id": "day-01",
+  "track": "main",
+  "order": 1,
+  "month": 1,
+  "day": 1,
+  "title": {
+    "fr": "Jour 1 — Qu'est-ce que l'électricité ?",
+    "en": "Day 1 — What is electricity?"
+  },
+  "summary": {
+    "fr": "Tension, courant, résistance, loi d'Ohm, puissance. Pas de QCM aujourd'hui.",
+    "en": "Voltage, current, resistance, Ohm's law, power. No quiz today."
+  },
+  "unlocks_cases": [],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Partie 1 : Théorie (25 min)",
+        "en": "Part 1: Theory (25 min)"
+      },
+      "body": {
+        "fr": "Tout est fait d'atomes. Certains matériaux (cuivre, or) laissent de minuscules particules, les électrons, circuler facilement : ce sont des conducteurs. D'autres (plastique, caoutchouc) non : ce sont des isolants.\n\nImagine un circuit d'eau :\n- Pression → Tension (la poussée), unité Volt, symbole V (en France on écrit souvent U)\n- Débit d'eau → Courant (flux d'électrons), Ampère, A, symbole I\n- Tuyau étroit → Résistance (opposition), Ohm, Ω, symbole R\n\n• Tension (U ou V) : la « poussée » qui fait bouger les électrons. Une pile la fournit.\n• Courant (I) : combien d'électrons passent par seconde.\n• Résistance (R) : à quel point un composant freine le passage.\n\nLe courant ne circule que dans une boucle fermée (circuit) : pile → fil → composant → fil → retour à la pile. Si la boucle est coupée, rien ne passe (circuit ouvert). Si le courant prend un raccourci sans quasiment aucune résistance, c'est un court-circuit, le problème n°1 que tu chercheras en réparation de GPU.\n\nLoi d'Ohm, la formule la plus importante de l'électronique :\nU = R × I    (en anglais V = I × R)\n\n• Exemple : pile de 10 V, résistance de 5 Ω → I = U / R = 10 / 5 = 2 A\n• Exemple : 2 A dans 3 Ω → U = 2 × 3 = 6 V",
+        "en": "Everything is made of atoms. Some materials (copper, gold) let tiny particles called electrons move easily: they are conductors. Others (plastic, rubber) don't: they are insulators.\n\nThink of a water pipe system:\n- Pressure → Voltage (push), Volt, V\n- Flow of water → Current (flow of electrons), Ampere, A, symbol I\n- Narrow pipe → Resistance (opposition), Ohm, Ω, symbol R\n\n• Voltage (V): the \"push\" that makes electrons move. A battery provides it.\n• Current (I): how many electrons pass per second.\n• Resistance (R): how much a component resists the flow.\n\nCurrent only flows in a closed loop (circuit): battery → wire → component → wire → back to battery. If the loop is broken, nothing flows (open circuit). If the current takes a shortcut with almost no resistance, that's a short circuit, the #1 problem you'll hunt in GPU repair.\n\nOhm's law, the most important formula in electronics:\nV = I × R\n\n• Example: 10 V battery, 5 Ω resistor → I = V / R = 10 / 5 = 2 A\n• Example: 2 A through 3 Ω → V = 2 × 3 = 6 V"
+      }
+    },
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Partie 2 : Puissance (10 min)",
+        "en": "Part 2: Power (10 min)"
+      },
+      "body": {
+        "fr": "P = U × I (Watts). Un GPU en 12 V qui consomme 25 A = 300 W. C'est énorme en courant, d'où des circuits d'alimentation costauds qui tombent souvent en panne.",
+        "en": "P = V × I (Watts). A GPU at 12 V drawing 25 A = 300 W. That's a lot of current, which is why GPU boards have big power circuits that fail often."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "ohm_sim",
+      "title": {
+        "fr": "Simulateur : joue avec U, R, I",
+        "en": "Simulator: play with V, R, I"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d1e1",
+          "prompt": {
+            "fr": "U = 12 V, R = 4 Ω → I = ?",
+            "en": "V = 12 V, R = 4 Ω → I = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 3,
+          "unit": "A",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "I = U/R = 12/4 = 3 A.",
+            "en": "I = V/R = 12/4 = 3 A."
+          }
+        },
+        {
+          "id": "d1e2",
+          "prompt": {
+            "fr": "I = 0,5 A, R = 100 Ω → U = ?",
+            "en": "I = 0.5 A, R = 100 Ω → V = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 50,
+          "unit": "V",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "U = R×I = 100×0,5 = 50 V.",
+            "en": "V = R×I = 100×0.5 = 50 V."
+          }
+        },
+        {
+          "id": "d1e3",
+          "prompt": {
+            "fr": "U = 5 V, I = 0,01 A → R = ?",
+            "en": "V = 5 V, I = 0.01 A → R = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 500,
+          "unit": "Ω",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "R = U/I = 5/0,01 = 500 Ω.",
+            "en": "R = V/I = 5/0.01 = 500 Ω."
+          }
+        },
+        {
+          "id": "d1e4",
+          "prompt": {
+            "fr": "12 V et 10 A → combien de Watts ?",
+            "en": "12 V and 10 A → how many Watts?"
+          },
+          "answer_kind": "numeric",
+          "answer": 120,
+          "unit": "W",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "P = U×I = 12×10 = 120 W.",
+            "en": "P = V×I = 12×10 = 120 W."
+          }
+        },
+        {
+          "id": "d1e5",
+          "prompt": {
+            "fr": "Pourquoi un court-circuit est-il dangereux ?",
+            "en": "Why is a short circuit dangerous?"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "Résistance quasi nulle, donc courant énorme : chaleur, composants brûlés, incendie",
+              "en": "Almost no resistance, so huge current: heat, burnt parts, fire"
+            },
+            {
+              "fr": "Parce que la tension disparaît pour toujours",
+              "en": "Because voltage vanishes forever"
+            },
+            {
+              "fr": "Parce que les isolants deviennent des piles",
+              "en": "Because insulators become batteries"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "I = U/R avec R≈0 : le courant explose.",
+            "en": "I = V/R with R≈0: current explodes."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Écris à la main : les 3 grandeurs (U/V, I, R), leurs unités (V, A, Ω) et les 2 formules (U = R×I, P = U×I). Demain : QCM sur le jour 1, puis résistances en série et en parallèle.",
+        "en": "Write by hand: the 3 quantities (V, I, R), their units (V, A, Ω) and the 2 formulas (V = I×R, P = V×I). Tomorrow: quiz on Day 1, then resistors in series and parallel."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "qcm": []
+}

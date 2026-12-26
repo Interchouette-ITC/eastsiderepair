@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Interchouette owl">
+  <rect width="64" height="64" rx="14" fill="#12081f"/>
+  <ellipse cx="32" cy="36" rx="18" ry="16" fill="#f4c15d"/>
+  <circle cx="24" cy="32" r="8" fill="#1b1030"/>
+  <circle cx="40" cy="32" r="8" fill="#1b1030"/>
+  <circle cx="24" cy="32" r="3.2" fill="#5cf2ff"/>
+  <circle cx="40" cy="32" r="3.2" fill="#5cf2ff"/>
+  <polygon points="32,36 28,42 36,42" fill="#ff6b4a"/>
+  <path d="M16 22 L24 28 L20 16 Z" fill="#f4c15d"/>
+  <path d="M48 22 L40 28 L44 16 Z" fill="#f4c15d"/>
+</svg>

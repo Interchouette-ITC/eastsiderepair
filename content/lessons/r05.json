@@ -1,0 +1,133 @@
+{
+  "id": "r05",
+  "track": "remedial",
+  "order": 5,
+  "month": 0,
+  "day": 5,
+  "title": {
+    "fr": "Oxydation, flux, étain et plomb",
+    "en": "Oxidation, flux, tin and lead"
+  },
+  "summary": {
+    "fr": "Pourquoi le flux existe, et pourquoi on ne respire pas la fumée de soudure.",
+    "en": "Why flux exists, and why you never breathe solder fume."
+  },
+  "qcm": [
+    {
+      "id": "r05q1",
+      "prompt": {
+        "fr": "Équilibrer une équation, c'est…",
+        "en": "Balancing an equation means…"
+      },
+      "choices": [
+        {
+          "fr": "avoir le même nombre d'atomes des deux côtés",
+          "en": "having the same atom count on both sides"
+        },
+        {
+          "fr": "ajouter de l'eau",
+          "en": "adding water"
+        },
+        {
+          "fr": "changer H2O en HO",
+          "en": "changing H2O into HO"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Conservation de la matière.",
+        "en": "Conservation of matter."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "L'oxygène de l'air attaque les métaux chauds : c'est l'oxydation. Le cuivre oxydé devient terne. La soudure n'aime pas ça : elle perle au lieu de s'étaler.\n\nLe flux est une pâte ou un liquide qui :\n1. enlève les oxydes,\n2. protège le métal pendant la chauffe,\n3. aide l'étain à « mouiller » les pads.\n\nSans flux, tu forces, tu chauffes trop, tu arraches des pads.\n\nLa soudure moderne sans plomb (souvent Sn-Ag-Cu, notée SAC) fond plus haut (~217 °C) que l'ancienne Sn-Pb (~183 °C). Le plomb rendait la soudure facile, mais Pb est toxique. Les fumées de flux irritent aussi les poumons.\n\nDans EastSideRepair tu apprends le geste sans respirer quoi que ce soit. En vrai atelier : aspiration, lunettes, jamais de visage au-dessus du fer.\n\nPourquoi ça compte pour un GPU : un BGA (la grosse puce) a des billes cachées dessous. Si l'oxydation ou un choc fissure une bille, la carte plante. D'où reflow / rebillard plus tard.",
+        "en": "Oxygen in air attacks hot metals: that is oxidation. Oxidised copper looks dull. Solder hates that: it beads instead of spreading.\n\nFlux is a paste or liquid that:\n1. removes oxides,\n2. shields the metal while heating,\n3. helps tin wet the pads.\n\nWithout flux you force, overheat, and lift pads.\n\nModern lead-free solder (often Sn-Ag-Cu, marked SAC) melts higher (~217 °C) than old Sn-Pb (~183 °C). Lead made soldering easy, but Pb is toxic. Flux fumes also irritate lungs.\n\nIn EastSideRepair you learn the move without breathing anything. In a real shop: fume extraction, glasses, never put your face over the iron.\n\nWhy it matters on a GPU: a BGA (the big chip) has hidden balls underneath. If oxidation or a shock cracks a ball, the card crashes. Hence reflow / reball later."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "r05e1",
+          "prompt": {
+            "fr": "Le rôle principal du flux est de…",
+            "en": "The main job of flux is to…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "refroidir la carte",
+              "en": "cool the board"
+            },
+            {
+              "fr": "nettoyer les oxydes et aider la soudure",
+              "en": "clean oxides and help solder wet"
+            },
+            {
+              "fr": "remplacer le multimètre",
+              "en": "replace the multimeter"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Pas de flux = soudure difficile et risque de pads arrachés.",
+            "en": "No flux = hard joints and lifted-pad risk."
+          }
+        },
+        {
+          "id": "r05e2",
+          "prompt": {
+            "fr": "Pourquoi éviter la soudure au plomb et ses fumées ?",
+            "en": "Why avoid lead solder and its fumes?"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "le plomb est toxique",
+              "en": "lead is toxic"
+            },
+            {
+              "fr": "le plomb conduit trop bien",
+              "en": "lead conducts too well"
+            },
+            {
+              "fr": "le plomb est un isolant",
+              "en": "lead is an insulator"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Pb s'accumule dans le corps. On ne respire pas la fumée.",
+            "en": "Pb builds up in the body. Do not breathe the fume."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Oxydation = métal + oxygène. Flux = nettoyage. Plomb = toxique. Toujours aspirer en vrai.",
+        "en": "Oxidation = metal + oxygen. Flux = cleaning. Lead = toxic. Always extract fumes in real life."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "unlocks_cases": []
+}

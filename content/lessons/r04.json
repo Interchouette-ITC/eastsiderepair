@@ -1,0 +1,133 @@
+{
+  "id": "r04",
+  "track": "remedial",
+  "order": 4,
+  "month": 0,
+  "day": 4,
+  "title": {
+    "fr": "Équilibrer une équation simple",
+    "en": "Balancing a simple equation"
+  },
+  "summary": {
+    "fr": "Rien ne se perd : autant d'atomes à gauche qu'à droite.",
+    "en": "Nothing vanishes: same atom count on both sides."
+  },
+  "qcm": [
+    {
+      "id": "r04q1",
+      "prompt": {
+        "fr": "Dans H2O, le 2 signifie…",
+        "en": "In H2O, the 2 means…"
+      },
+      "choices": [
+        {
+          "fr": "2 oxygènes",
+          "en": "2 oxygens"
+        },
+        {
+          "fr": "2 hydrogènes",
+          "en": "2 hydrogens"
+        },
+        {
+          "fr": "2 molécules",
+          "en": "2 molecules"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "L'indice porte sur l'atome juste avant.",
+        "en": "The subscript applies to the atom just before it."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Une équation chimique raconte une transformation.\n\nExemple : hydrogène + oxygène → eau\nH2 + O2 → H2O   (pas encore équilibrée)\n\nÀ gauche : 2 H et 2 O. À droite : 2 H et 1 O. Il manque un oxygène à droite.\n\nOn ajuste les coefficients (les grands chiffres devant) :\n2 H2 + O2 → 2 H2O\n\nMaintenant : 4 H et 2 O de chaque côté.\n\nRègle d'or : on ne change jamais les indices (H2O reste H2O). On change seulement les coefficients.\n\nEn réparation, l'oxydation du cuivre ressemble à : 2 Cu + O2 → 2 CuO. Le flux sert justement à nettoyer ces oxydes pour que la soudure accroche.",
+        "en": "A chemical equation describes a change.\n\nExample: hydrogen + oxygen → water\nH2 + O2 → H2O   (not balanced yet)\n\nLeft: 2 H and 2 O. Right: 2 H and 1 O. One oxygen is missing on the right.\n\nAdjust coefficients (big numbers in front):\n2 H2 + O2 → 2 H2O\n\nNow: 4 H and 2 O on each side.\n\nGolden rule: never change subscripts (H2O stays H2O). Only change coefficients.\n\nIn repair, copper oxidation looks like: 2 Cu + O2 → 2 CuO. Flux exists to clean those oxides so solder can wet."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "r04e1",
+          "prompt": {
+            "fr": "Quelle équation est équilibrée ?",
+            "en": "Which equation is balanced?"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "H2 + O2 → H2O",
+              "en": "H2 + O2 → H2O"
+            },
+            {
+              "fr": "2 H2 + O2 → 2 H2O",
+              "en": "2 H2 + O2 → 2 H2O"
+            },
+            {
+              "fr": "H2 + O2 → 2 H2O",
+              "en": "H2 + O2 → 2 H2O"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "4 H et 2 O de chaque côté.",
+            "en": "4 H and 2 O on each side."
+          }
+        },
+        {
+          "id": "r04e2",
+          "prompt": {
+            "fr": "Pour équilibrer, on a le droit de…",
+            "en": "To balance, you may…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "changer H2O en H2O2",
+              "en": "change H2O into H2O2"
+            },
+            {
+              "fr": "mettre un coefficient devant",
+              "en": "put a coefficient in front"
+            },
+            {
+              "fr": "effacer un oxygène",
+              "en": "delete an oxygen"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "On ne change pas la formule d'une substance.",
+            "en": "You do not change a substance's formula."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Compte les atomes. Ajuste les coefficients. Les indices restent.",
+        "en": "Count atoms. Adjust coefficients. Subscripts stay."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "unlocks_cases": []
+}

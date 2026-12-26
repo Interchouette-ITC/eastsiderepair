@@ -1,0 +1,197 @@
+{
+  "id": "day-10",
+  "track": "main",
+  "order": 10,
+  "month": 3,
+  "day": 10,
+  "title": {
+    "fr": "Jour 10 — MOSFET, high-side, low-side",
+    "en": "Day 10 — MOSFETs, high-side, low-side"
+  },
+  "summary": {
+    "fr": "Grille, drain, source, et le duo du VRM.",
+    "en": "Gate, drain, source, and the VRM pair."
+  },
+  "qcm": [
+    {
+      "id": "d10q1",
+      "prompt": {
+        "fr": "Un transistor commande…",
+        "en": "A transistor controls…"
+      },
+      "choices": [
+        {
+          "fr": "un courant",
+          "en": "a current"
+        },
+        {
+          "fr": "la date",
+          "en": "the date"
+        },
+        {
+          "fr": "le HDMI seulement",
+          "en": "HDMI only"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Oui.",
+        "en": "Yes."
+      }
+    },
+    {
+      "id": "d10q2",
+      "prompt": {
+        "fr": "Court 12 V vers masse : suspect n°1 souvent…",
+        "en": "12 V to ground short: frequent suspect #1…"
+      },
+      "choices": [
+        {
+          "fr": "le MOSFET d'entrée",
+          "en": "the input MOSFET"
+        },
+        {
+          "fr": "le logo RGB",
+          "en": "the RGB logo"
+        },
+        {
+          "fr": "le pad thermique",
+          "en": "the thermal pad"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Étage d'entrée.",
+        "en": "Input stage."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "MOSFET : Gate (grille), Drain, Source. La grille est isolée : on la commande en tension, presque sans courant continu.\n\n- N-MOSFET : grille positive par rapport à la source → il conduit.\n- En VRM GPU, chaque phase a souvent un high-side (vers 12 V) et un low-side (vers la masse). Le contrôleur PWM les alterne. La bobine + condos fabriquent VCORE.\n\nPannes classiques :\n- high-side en court : 12 V fuit vers la phase, parfois vers VCORE (danger : on peut tuer le GPU en 1 V avec du 12 V),\n- low-side en court : la phase / le rail tombe à la masse,\n- grille morte : plus de commutation, rail absent, pas forcément de court.\n\nMesures : Ω et diode sur drain-source, comparer les phases entre elles. Une phase « différente » des autres est suspecte.\n\nChaleur : un MOSFET qui commute mal chauffe. Caméra thermique sous injection limitée.\n\nRemplacement : flux, air chaud contrôlé, même référence ou équivalent, vérifier le sens, remesurer avant de remettre 12 V.",
+        "en": "MOSFET: Gate, Drain, Source. The gate is insulated: you drive it with voltage, almost no DC current.\n\n- N-MOSFET: gate positive vs source → it conducts.\n- In a GPU VRM, each phase often has a high-side (to 12 V) and a low-side (to ground). The PWM controller alternates them. Coil + caps make VCORE.\n\nClassic faults:\n- shorted high-side: 12 V leaks into the phase, sometimes into VCORE (danger: 12 V on a 1 V GPU can kill it),\n- shorted low-side: the phase / rail falls to ground,\n- dead gate: no switching, missing rail, not always a short.\n\nMeasures: Ω and diode on drain-source, compare phases with each other. One phase that differs is suspect.\n\nHeat: a MOSFET that switches badly gets hot. Thermal camera under limited injection.\n\nReplacement: flux, controlled hot air, same part or equivalent, check orientation, remeasure before putting 12 V back."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "ohm_sim",
+      "title": {
+        "fr": "Rappel simulateur Ohm",
+        "en": "Ohm simulator recap"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d10e1",
+          "prompt": {
+            "fr": "Les trois pattes d'un MOSFET sont…",
+            "en": "The three MOSFET legs are…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "Gate, Drain, Source",
+              "en": "Gate, Drain, Source"
+            },
+            {
+              "fr": "Base, Collecteur, Émetteur",
+              "en": "Base, Collector, Emitter"
+            },
+            {
+              "fr": "Anode, Cathode, Grille",
+              "en": "Anode, Cathode, Gate"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "G D S.",
+            "en": "G D S."
+          }
+        },
+        {
+          "id": "d10e2",
+          "prompt": {
+            "fr": "High-side en court peut envoyer 12 V vers…",
+            "en": "A shorted high-side can send 12 V toward…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "VCORE / le GPU",
+              "en": "VCORE / the GPU"
+            },
+            {
+              "fr": "uniquement le HDMI",
+              "en": "HDMI only"
+            },
+            {
+              "fr": "le ventilateur RGB",
+              "en": "the RGB fan"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Danger pour le die.",
+            "en": "Danger for the die."
+          }
+        },
+        {
+          "id": "d10e3",
+          "prompt": {
+            "fr": "Avant de remettre 12 V après remplacement…",
+            "en": "Before putting 12 V back after replacement…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "on remesure le rail",
+              "en": "remeasure the rail"
+            },
+            {
+              "fr": "on prie",
+              "en": "pray"
+            },
+            {
+              "fr": "on monte à 20 V",
+              "en": "raise to 20 V"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Mesure d'abord.",
+            "en": "Measure first."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "MOSFET = G/D/S. VRM = high-side + low-side + bobine. Comparer les phases. Remesurer avant 12 V.",
+        "en": "MOSFET = G/D/S. VRM = high-side + low-side + coil. Compare phases. Remeasure before 12 V."
+      }
+    }
+  ],
+  "unlocks_cases": [
+    "case-06-pcie-8pin",
+    "case-07-memory"
+  ],
+  "stub": false,
+  "minutes": 60
+}

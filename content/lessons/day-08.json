@@ -1,0 +1,196 @@
+{
+  "id": "day-08",
+  "track": "main",
+  "order": 8,
+  "month": 3,
+  "day": 8,
+  "title": {
+    "fr": "Jour 8 — Diodes et mode diode",
+    "en": "Day 8 — Diodes and diode mode"
+  },
+  "summary": {
+    "fr": "Le courant dans un seul sens, 0,5 V, et le diagnostic GPU.",
+    "en": "Current one way, 0.5 V, and GPU diagnosis."
+  },
+  "qcm": [
+    {
+      "id": "d8q1",
+      "prompt": {
+        "fr": "Une bobine se mesure en…",
+        "en": "An inductor is measured in…"
+      },
+      "choices": [
+        {
+          "fr": "henry",
+          "en": "henry"
+        },
+        {
+          "fr": "farad",
+          "en": "farad"
+        },
+        {
+          "fr": "ohm uniquement",
+          "en": "ohm only"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Henry.",
+        "en": "Henry."
+      }
+    },
+    {
+      "id": "d8q2",
+      "prompt": {
+        "fr": "Mesurer 0,1 Ω aux bornes d'une bobine VRM…",
+        "en": "Measuring 0.1 Ω across a VRM coil…"
+      },
+      "choices": [
+        {
+          "fr": "prouve un court du rail",
+          "en": "proves a rail short"
+        },
+        {
+          "fr": "est souvent normal",
+          "en": "is often normal"
+        },
+        {
+          "fr": "prouve un BIOS mort",
+          "en": "proves a dead BIOS"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "La bobine est presque un fil.",
+        "en": "The coil is almost a wire."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Une diode laisse passer le courant dans un sens (anode → cathode) et le bloque dans l'autre. Seuil silicium ~0,6–0,7 V, Schottky ~0,3 V.\n\nSymbole : triangle + barre. La barre est la cathode (souvent marquée d'un trait sur le boîtier).\n\nMode diode du multimètre :\n- pointe rouge sur anode, noire sur cathode → ~0,5 V\n- inverse → OL\n- 0,000 V dans les deux sens → court\n- OL dans les deux sens → diode ouverte (coupée)\n\nSur GPU, le mode diode sert aussi hors des diodes : on compare la « signature » d'un rail à la masse. Ce n'est pas une vraie diode, mais la carte de jonctions (MOSFET, GPU) donne une valeur reproductible. Une valeur très différente d'une carte saine = piste à suivre.\n\nLED = diode qui émet de la lumière. Une LED d'activité ou de debug peut t'aider, mais le multimètre reste le juge.",
+        "en": "A diode lets current through one way (anode → cathode) and blocks the other. Silicon drop ~0.6–0.7 V, Schottky ~0.3 V.\n\nSymbol: triangle + bar. The bar is the cathode (often a stripe on the package).\n\nMeter diode mode:\n- red on anode, black on cathode → ~0.5 V\n- reverse → OL\n- 0.000 V both ways → short\n- OL both ways → open diode\n\nOn a GPU, diode mode is also used beyond diodes: you compare a rail's \"signature\" to ground. It is not a real diode, but the board's junctions (MOSFETs, GPU) give a repeatable value. A value very different from a healthy board is a lead.\n\nLED = diode that emits light. An activity or debug LED can help, but the meter is still the judge."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "multimeter",
+      "title": {
+        "fr": "Atelier interactif",
+        "en": "Interactive bench"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d8e1",
+          "prompt": {
+            "fr": "Diode saine, sens passant, on lit environ…",
+            "en": "Healthy diode, forward, you read about…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "0,5 V",
+              "en": "0.5 V"
+            },
+            {
+              "fr": "12 V",
+              "en": "12 V"
+            },
+            {
+              "fr": "0 Ω exactement",
+              "en": "exactly 0 Ω"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Seuil.",
+            "en": "Forward drop."
+          }
+        },
+        {
+          "id": "d8e2",
+          "prompt": {
+            "fr": "0,000 V dans les deux sens =",
+            "en": "0.000 V both ways ="
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "diode parfaite",
+              "en": "perfect diode"
+            },
+            {
+              "fr": "court",
+              "en": "short"
+            },
+            {
+              "fr": "circuit ouvert",
+              "en": "open"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Court.",
+            "en": "Short."
+          }
+        },
+        {
+          "id": "d8e3",
+          "prompt": {
+            "fr": "La cathode est souvent marquée par…",
+            "en": "The cathode is often marked by…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "un trait",
+              "en": "a stripe"
+            },
+            {
+              "fr": "un logo Windows",
+              "en": "a Windows logo"
+            },
+            {
+              "fr": "rien, au hasard",
+              "en": "nothing, randomly"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Trait = cathode.",
+            "en": "Stripe = cathode."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Diode : un sens. 0 V = court. OL/OL = ouverte. Sur GPU, comparer les signatures.",
+        "en": "Diode: one way. 0 V = short. OL/OL = open. On a GPU, compare signatures."
+      }
+    }
+  ],
+  "unlocks_cases": [
+    "case-04-die-crack"
+  ],
+  "stub": false,
+  "minutes": 60
+}

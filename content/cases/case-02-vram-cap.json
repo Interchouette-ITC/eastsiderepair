@@ -1,0 +1,281 @@
+{
+  "id": "case-02-vram-cap",
+  "gpu_id": "rtx3070",
+  "title": {
+    "fr": "RTX 3070 — condo VRAM en court",
+    "en": "RTX 3070 — shorted VRAM capacitor"
+  },
+  "brief": {
+    "fr": "Ventilos à fond, écran noir. Le rail mémoire s'écroule. Un MLCC a fissuré.",
+    "en": "Fans at full speed, black screen. The memory rail collapses. An MLCC cracked."
+  },
+  "symptoms": {
+    "fr": "Court sur le rail VRAM / 1,8 V.",
+    "en": "Short on the VRAM / 1.8 V rail."
+  },
+  "difficulty": 2,
+  "unlock_after": [
+    "day-02"
+  ],
+  "parts": [
+    {
+      "id": "R18",
+      "label": "1V8",
+      "name": {
+        "fr": "Rail 1,8 V",
+        "en": "1.8 V rail"
+      },
+      "side": "front",
+      "x": 40,
+      "y": 48,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "CVR",
+      "label": "CV3",
+      "name": {
+        "fr": "MLCC VRAM",
+        "en": "VRAM MLCC"
+      },
+      "side": "back",
+      "x": 36,
+      "y": 52,
+      "kind": "cap",
+      "failed": true,
+      "visual_fault": "fissure visible au micro / crack under microscope",
+      "visual_ok": "MLCC intact"
+    },
+    {
+      "id": "MEM",
+      "label": "U2",
+      "name": {
+        "fr": "Puce mémoire",
+        "en": "Memory chip"
+      },
+      "side": "front",
+      "x": 30,
+      "y": 50,
+      "kind": "vram",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "Die GPU",
+        "en": "GPU die"
+      },
+      "side": "front",
+      "x": 52,
+      "y": 50,
+      "kind": "gpu",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "VRM",
+      "label": "VRM",
+      "name": {
+        "fr": "VRM mémoire",
+        "en": "Memory VRM"
+      },
+      "side": "front",
+      "x": 62,
+      "y": 28,
+      "kind": "vrm",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "front",
+      "x": 12,
+      "y": 82,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "BIOS",
+      "label": "BIOS",
+      "name": {
+        "fr": "BIOS",
+        "en": "BIOS"
+      },
+      "side": "back",
+      "x": 20,
+      "y": 36,
+      "kind": "bios",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "R18",
+      "mode": "ohm",
+      "faulty": 0.3,
+      "healthy": 120
+    },
+    {
+      "target": "CVR",
+      "mode": "ohm",
+      "faulty": 0.2,
+      "healthy": 8000
+    },
+    {
+      "target": "CVR",
+      "mode": "diode",
+      "faulty": 0.0,
+      "healthy": 0.35
+    },
+    {
+      "target": "R18",
+      "mode": "diode",
+      "faulty": 0.004,
+      "healthy": 0.31
+    },
+    {
+      "target": "R18",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 1.8
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 0.95
+    },
+    {
+      "target": "MEM",
+      "mode": "ohm",
+      "faulty": 80,
+      "healthy": 80
+    }
+  ],
+  "thermal_hot": [
+    "CVR"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "ohm",
+      "target": "R18",
+      "hint": {
+        "fr": "Mesure le rail 1,8 V à la masse.",
+        "en": "Measure the 1.8 V rail to ground."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "microscope",
+      "target": "CVR",
+      "hint": {
+        "fr": "Au microscope, cherche un MLCC fissuré au dos.",
+        "en": "Under the microscope, look for a cracked MLCC on the back."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "bench_psu",
+      "target": "R18",
+      "hint": {
+        "fr": "Injecte 1 V limité sur le rail.",
+        "en": "Inject limited 1 V on the rail."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "thermal",
+      "target": "CVR",
+      "hint": {
+        "fr": "Le condo fissuré chauffe.",
+        "en": "The cracked cap heats up."
+      }
+    },
+    {
+      "id": "s5",
+      "action": "flux",
+      "target": "CVR",
+      "hint": {
+        "fr": "Flux sur le MLCC.",
+        "en": "Flux on the MLCC."
+      }
+    },
+    {
+      "id": "s6",
+      "action": "hot_air",
+      "target": "CVR",
+      "hint": {
+        "fr": "Retire le condo : ~330 °C, air doux pour ne pas souffler les voisins.",
+        "en": "Remove the cap: ~330 °C, gentle air so neighbours stay put."
+      },
+      "need_flux": true,
+      "temp_min": 310,
+      "temp_max": 360,
+      "flow_min": 25,
+      "flow_max": 45
+    },
+    {
+      "id": "s7",
+      "action": "replace",
+      "target": "CVR",
+      "hint": {
+        "fr": "Pose un MLCC de même valeur / tension.",
+        "en": "Fit an MLCC of the same value / voltage."
+      }
+    },
+    {
+      "id": "s8",
+      "action": "ohm",
+      "target": "R18",
+      "hint": {
+        "fr": "Le rail ne doit plus être en court.",
+        "en": "The rail must no longer be shorted."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "1,8 V à 0,3 Ω : court, souvent un MLCC.",
+      "en": "1.8 V at 0.3 Ω: short, often an MLCC."
+    },
+    {
+      "fr": "Les MLCC sont souvent au dos, sous le GPU.",
+      "en": "MLCCs often sit on the back, under the GPU."
+    },
+    {
+      "fr": "Après retrait, remesure : si le court part, c'était lui.",
+      "en": "After removal, remeasure: if the short is gone, that was it."
+    }
+  ],
+  "why": {
+    "fr": "Un MLCC fissuré se met en court et tue le rail mémoire. La carte refuse de démarrer. Localiser, retirer, remplacer, remesurer.",
+    "en": "A cracked MLCC shorts and kills the memory rail. The card will not boot. Locate, remove, replace, remeasure."
+  },
+  "practices": [
+    {
+      "fr": "Microscope avant de chauffer : ne retire pas un condo sain.",
+      "en": "Microscope before heating: do not pull a healthy cap."
+    },
+    {
+      "fr": "Air doux : les 0201 s'envolent.",
+      "en": "Gentle air: 0201 parts fly away."
+    }
+  ]
+}

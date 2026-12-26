@@ -1,0 +1,320 @@
+{
+  "id": "case-07-memory",
+  "gpu_id": "rx6700xt",
+  "title": {
+    "fr": "RX 6700 XT — puce mémoire morte",
+    "en": "RX 6700 XT — dead memory chip"
+  },
+  "brief": {
+    "fr": "Artefacts en damier, drivers qui crashent. Rails bons. Une GDDR ne répond plus.",
+    "en": "Checkerboard artifacts, driver crashes. Rails good. One GDDR chip is dead."
+  },
+  "symptoms": {
+    "fr": "Défaut mémoire localisé, pas un court d'entrée.",
+    "en": "Localised memory fault, not an input short."
+  },
+  "difficulty": 3,
+  "unlock_after": [
+    "day-10"
+  ],
+  "parts": [
+    {
+      "id": "MEM0",
+      "label": "U1",
+      "name": {
+        "fr": "GDDR U1",
+        "en": "GDDR U1"
+      },
+      "side": "front",
+      "x": 28,
+      "y": 42,
+      "kind": "vram",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "MEM1",
+      "label": "U2",
+      "name": {
+        "fr": "GDDR U2",
+        "en": "GDDR U2"
+      },
+      "side": "front",
+      "x": 28,
+      "y": 58,
+      "kind": "vram",
+      "failed": true,
+      "visual_fault": "RAS à l'œil / nothing by eye",
+      "visual_ok": "U2 neuve"
+    },
+    {
+      "id": "MEM2",
+      "label": "U3",
+      "name": {
+        "fr": "GDDR U3",
+        "en": "GDDR U3"
+      },
+      "side": "front",
+      "x": 72,
+      "y": 42,
+      "kind": "vram",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "MEM3",
+      "label": "U4",
+      "name": {
+        "fr": "GDDR U4",
+        "en": "GDDR U4"
+      },
+      "side": "front",
+      "x": 72,
+      "y": 58,
+      "kind": "vram",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "GPU",
+        "en": "GPU"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 50,
+      "kind": "gpu",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "R18",
+      "label": "1V8",
+      "name": {
+        "fr": "Rail mémoire",
+        "en": "Memory rail"
+      },
+      "side": "front",
+      "x": 40,
+      "y": 34,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "VCORE",
+      "label": "VCORE",
+      "name": {
+        "fr": "VCORE",
+        "en": "VCORE"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 38,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "BIOS",
+      "label": "BIOS",
+      "name": {
+        "fr": "BIOS",
+        "en": "BIOS"
+      },
+      "side": "back",
+      "x": 22,
+      "y": 40,
+      "kind": "bios",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "front",
+      "x": 12,
+      "y": 82,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "R18",
+      "mode": "ohm",
+      "faulty": 110,
+      "healthy": 110
+    },
+    {
+      "target": "R18",
+      "mode": "voltage",
+      "faulty": 1.8,
+      "healthy": 1.8
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 1.0,
+      "healthy": 1.0
+    },
+    {
+      "target": "MEM1",
+      "mode": "diode",
+      "faulty": 0.05,
+      "healthy": 0.42
+    },
+    {
+      "target": "MEM0",
+      "mode": "diode",
+      "faulty": 0.43,
+      "healthy": 0.43
+    },
+    {
+      "target": "MEM1",
+      "mode": "ohm",
+      "faulty": 2.0,
+      "healthy": 90
+    },
+    {
+      "target": "R12",
+      "mode": "ohm",
+      "faulty": 750,
+      "healthy": 750
+    }
+  ],
+  "thermal_hot": [
+    "MEM1"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "bench_psu",
+      "target": "R18",
+      "hint": {
+        "fr": "Alimente la carte pour mesurer le rail mémoire.",
+        "en": "Power the board to measure the memory rail."
+      }
+    },
+    {
+      "id": "s1b",
+      "action": "voltage",
+      "target": "R18",
+      "hint": {
+        "fr": "Vérifie que le rail mémoire est présent.",
+        "en": "Check the memory rail is present."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "diode",
+      "target": "MEM1",
+      "hint": {
+        "fr": "Compare les signatures diode des puces : U2 est anormale.",
+        "en": "Compare chip diode signatures: U2 is abnormal."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "bench_psu",
+      "target": "R18",
+      "hint": {
+        "fr": "Alimente, injection limitée.",
+        "en": "Power up, limited injection."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "thermal",
+      "target": "MEM1",
+      "hint": {
+        "fr": "U2 chauffe anormalement.",
+        "en": "U2 heats abnormally."
+      }
+    },
+    {
+      "id": "s5",
+      "action": "flux",
+      "target": "MEM1",
+      "hint": {
+        "fr": "Flux sur U2.",
+        "en": "Flux on U2."
+      }
+    },
+    {
+      "id": "s6",
+      "action": "hot_air",
+      "target": "MEM1",
+      "hint": {
+        "fr": "Dépose U2 ~350 °C, air contrôlé.",
+        "en": "Lift U2 ~350 °C, controlled air."
+      },
+      "need_flux": true,
+      "temp_min": 330,
+      "temp_max": 375,
+      "flow_min": 30,
+      "flow_max": 50
+    },
+    {
+      "id": "s7",
+      "action": "replace",
+      "target": "MEM1",
+      "hint": {
+        "fr": "Pose une GDDR compatible, même organisation.",
+        "en": "Fit a compatible GDDR, same organisation."
+      }
+    },
+    {
+      "id": "s8",
+      "action": "diode",
+      "target": "MEM1",
+      "hint": {
+        "fr": "La signature doit rejoindre les autres puces.",
+        "en": "The signature should match the other chips."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "Rails OK + artefacts damier → mémoire ou BGA.",
+      "en": "Rails OK + checkerboard → memory or BGA."
+    },
+    {
+      "fr": "Compare chaque puce aux voisines, mode diode.",
+      "en": "Compare each chip to its neighbours in diode mode."
+    },
+    {
+      "fr": "Une puce qui chauffe seule est un bon suspect.",
+      "en": "A chip that heats alone is a good suspect."
+    }
+  ],
+  "why": {
+    "fr": "Une GDDR morte ou en court partiel perturbe le bus. On isole par comparaison, on remplace, on revérifie tensions et signatures.",
+    "en": "A dead or partially shorted GDDR upsets the bus. Isolate by comparison, replace, recheck voltages and signatures."
+  },
+  "practices": [
+    {
+      "fr": "Note l'orientation de la puce avant de la retirer.",
+      "en": "Note chip orientation before removal."
+    },
+    {
+      "fr": "Même référence / même densité, sinon straps et BIOS.",
+      "en": "Same part / same density, otherwise straps and BIOS."
+    }
+  ]
+}

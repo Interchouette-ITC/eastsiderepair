@@ -1,0 +1,68 @@
+[
+  {
+    "id": "first_atom",
+    "title": {
+      "fr": "Premier atome",
+      "en": "First atom"
+    },
+    "description": {
+      "fr": "Terminer la leçon remedial r01.",
+      "en": "Finish remedial lesson r01."
+    }
+  },
+  {
+    "id": "bases_ok",
+    "title": {
+      "fr": "Bases posées",
+      "en": "Basics done"
+    },
+    "description": {
+      "fr": "Finir le parcours physique-chimie.",
+      "en": "Finish the physics-chemistry track."
+    }
+  },
+  {
+    "id": "ohm_rookie",
+    "title": {
+      "fr": "Loi d'Ohm",
+      "en": "Ohm's law"
+    },
+    "description": {
+      "fr": "Terminer le jour 1.",
+      "en": "Finish day 1."
+    }
+  },
+  {
+    "id": "first_fix",
+    "title": {
+      "fr": "Première carte",
+      "en": "First board"
+    },
+    "description": {
+      "fr": "Réparer un premier cas.",
+      "en": "Repair a first case."
+    }
+  },
+  {
+    "id": "bench_regular",
+    "title": {
+      "fr": "Habitué de l'établi",
+      "en": "Bench regular"
+    },
+    "description": {
+      "fr": "Réparer 5 cas.",
+      "en": "Repair 5 cases."
+    }
+  },
+  {
+    "id": "clean_hands",
+    "title": {
+      "fr": "Mains propres",
+      "en": "Clean hands"
+    },
+    "description": {
+      "fr": "Finir un cas avec 900 points ou plus.",
+      "en": "Finish a case with 900 points or more."
+    }
+  }
+]

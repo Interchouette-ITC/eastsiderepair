@@ -1,0 +1,226 @@
+{
+  "id": "case-05-bios",
+  "gpu_id": "gtx1660s",
+  "title": {
+    "fr": "GTX 1660 Super — BIOS corrompu",
+    "en": "GTX 1660 Super — corrupted BIOS"
+  },
+  "brief": {
+    "fr": "La carte s'allume, ventilateurs OK, aucun affichage. Pas de court. Un flash raté a tué le BIOS.",
+    "en": "The card powers, fans OK, no display. No short. A failed flash killed the BIOS."
+  },
+  "symptoms": {
+    "fr": "Hardware électrique sain, firmware mort.",
+    "en": "Electrically healthy, dead firmware."
+  },
+  "difficulty": 1,
+  "unlock_after": [
+    "day-02"
+  ],
+  "parts": [
+    {
+      "id": "BIOS",
+      "label": "U_BIOS",
+      "name": {
+        "fr": "EEPROM BIOS",
+        "en": "BIOS EEPROM"
+      },
+      "side": "back",
+      "x": 24,
+      "y": 42,
+      "kind": "bios",
+      "failed": true,
+      "visual_fault": "RAS visuel / nothing visual",
+      "visual_ok": "BIOS OK"
+    },
+    {
+      "id": "R12",
+      "label": "12V",
+      "name": {
+        "fr": "12 V",
+        "en": "12 V"
+      },
+      "side": "front",
+      "x": 85,
+      "y": 26,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "VCORE",
+      "label": "VCORE",
+      "name": {
+        "fr": "VCORE",
+        "en": "VCORE"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 40,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "GPU",
+        "en": "GPU"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 54,
+      "kind": "gpu",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "PCIE",
+      "label": "PCIe",
+      "name": {
+        "fr": "Doigt PCIe",
+        "en": "PCIe finger"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 90,
+      "kind": "connector",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "front",
+      "x": 12,
+      "y": 80,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "R12",
+      "mode": "ohm",
+      "faulty": 1100,
+      "healthy": 1100
+    },
+    {
+      "target": "VCORE",
+      "mode": "ohm",
+      "faulty": 7,
+      "healthy": 7
+    },
+    {
+      "target": "R12",
+      "mode": "voltage",
+      "faulty": 12.0,
+      "healthy": 12.0
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 0.98,
+      "healthy": 0.98
+    },
+    {
+      "target": "BIOS",
+      "mode": "diode",
+      "faulty": 0.55,
+      "healthy": 0.55
+    },
+    {
+      "target": "BIOS",
+      "mode": "ohm",
+      "faulty": 5000,
+      "healthy": 5000
+    }
+  ],
+  "thermal_hot": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "ohm",
+      "target": "R12",
+      "hint": {
+        "fr": "Écarte le court : 12 V doit être normal.",
+        "en": "Rule out a short: 12 V should look normal."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "bench_psu",
+      "target": "R12",
+      "hint": {
+        "fr": "Alimente la carte.",
+        "en": "Power the board."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "voltage",
+      "target": "VCORE",
+      "hint": {
+        "fr": "VCORE présent : le VRM fait son travail.",
+        "en": "VCORE present: the VRM is doing its job."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "inspect",
+      "target": "BIOS",
+      "hint": {
+        "fr": "Repère la puce BIOS au dos.",
+        "en": "Find the BIOS chip on the back."
+      }
+    },
+    {
+      "id": "s5",
+      "action": "bios_flash",
+      "target": "BIOS",
+      "hint": {
+        "fr": "Reflash avec une image propre, même modèle / même mémoire.",
+        "en": "Reflash with a clean image, same model / same memory."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "Si toutes les tensions sont bonnes, pense firmware.",
+      "en": "If all voltages are good, think firmware."
+    },
+    {
+      "fr": "Un BIOS d'un autre sous-modèle peut briquer la carte.",
+      "en": "A BIOS from another sub-model can brick the card."
+    },
+    {
+      "fr": "Sauvegarde l'ancien dump si tu peux encore le lire.",
+      "en": "Save the old dump if you can still read it."
+    }
+  ],
+  "why": {
+    "fr": "Le GPU a besoin d'un BIOS valide pour s'initialiser. Tensions OK + écran noir = souvent firmware, strap, ou mémoire, pas un MOSFET.",
+    "en": "The GPU needs a valid BIOS to initialise. Voltages OK + black screen = often firmware, straps, or memory, not a MOSFET."
+  },
+  "practices": [
+    {
+      "fr": "Toujours identifier le modèle exact avant de flasher.",
+      "en": "Always identify the exact model before flashing."
+    },
+    {
+      "fr": "Ne flash pas si un rail est encore en court.",
+      "en": "Do not flash if a rail is still shorted."
+    }
+  ]
+}

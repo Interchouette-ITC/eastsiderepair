@@ -1,0 +1,133 @@
+{
+  "id": "r03",
+  "track": "remedial",
+  "order": 3,
+  "month": 0,
+  "day": 3,
+  "title": {
+    "fr": "Lire une formule chimique",
+    "en": "Reading a chemical formula"
+  },
+  "summary": {
+    "fr": "H2O, O2, Sn, Pb : lire les symboles sans paniquer.",
+    "en": "H2O, O2, Sn, Pb: read symbols without panic."
+  },
+  "qcm": [
+    {
+      "id": "r03q1",
+      "prompt": {
+        "fr": "1 kΩ vaut…",
+        "en": "1 kΩ equals…"
+      },
+      "choices": [
+        {
+          "fr": "1 Ω",
+          "en": "1 Ω"
+        },
+        {
+          "fr": "1000 Ω",
+          "en": "1000 Ω"
+        },
+        {
+          "fr": "0,001 Ω",
+          "en": "0.001 Ω"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "kilo = 1000.",
+        "en": "kilo = 1000."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Une formule chimique dit quels atomes sont dans une substance, et combien.\n\n- H = hydrogène, O = oxygène. H2O = 2 hydrogènes + 1 oxygène = eau.\n- O2 = deux atomes d'oxygène collés = le gaz que tu respires.\n- Sn = étain (stannum), le métal de la soudure.\n- Pb = plomb (plumbum). L'ancienne soudure était souvent Sn-Pb.\n- Cu = cuivre. Fe = fer.\n\nLe petit chiffre en bas (indice) compte les atomes. H2O n'est pas H2 + O : c'est une molécule d'eau, avec des propriétés nouvelles.\n\nTu n'as pas à « comprendre toute la chimie ». Tu dois lire une étiquette de flux, de soudure, ou une fiche de sécurité.",
+        "en": "A chemical formula says which atoms are in a substance, and how many.\n\n- H = hydrogen, O = oxygen. H2O = 2 hydrogen + 1 oxygen = water.\n- O2 = two oxygen atoms bonded = the gas you breathe.\n- Sn = tin (stannum), the metal in solder.\n- Pb = lead (plumbum). Older solder was often Sn-Pb.\n- Cu = copper. Fe = iron.\n\nThe small number (subscript) counts atoms. H2O is not H2 + O: it is a water molecule with new properties.\n\nYou do not need all of chemistry. You need to read a flux label, a solder wire, or a safety sheet."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "r03e1",
+          "prompt": {
+            "fr": "H2O, c'est…",
+            "en": "H2O is…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "de l'oxygène",
+              "en": "oxygen"
+            },
+            {
+              "fr": "de l'eau",
+              "en": "water"
+            },
+            {
+              "fr": "de l'étain",
+              "en": "tin"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Deux H et un O.",
+            "en": "Two H and one O."
+          }
+        },
+        {
+          "id": "r03e2",
+          "prompt": {
+            "fr": "Pb désigne…",
+            "en": "Pb means…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "le plomb",
+              "en": "lead"
+            },
+            {
+              "fr": "le plastique",
+              "en": "plastic"
+            },
+            {
+              "fr": "le phosphore",
+              "en": "phosphorus"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Plumbum = plomb. Toxique, surtout en fumée.",
+            "en": "Plumbum = lead. Toxic, especially as fume."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Lis le symbole, puis l'indice. Sn = étain, Pb = plomb, Cu = cuivre.",
+        "en": "Read the symbol, then the subscript. Sn = tin, Pb = lead, Cu = copper."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "unlocks_cases": []
+}

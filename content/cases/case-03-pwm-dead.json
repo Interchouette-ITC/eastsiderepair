@@ -1,0 +1,279 @@
+{
+  "id": "case-03-pwm-dead",
+  "gpu_id": "rx580",
+  "title": {
+    "fr": "RX 580 — VCORE absent, PWM mort",
+    "en": "RX 580 — missing VCORE, dead PWM"
+  },
+  "brief": {
+    "fr": "Pas de court sur le 12 V. Les ventilos tournent. Toujours pas d'image. VCORE = 0 V.",
+    "en": "No 12 V short. Fans spin. Still no image. VCORE = 0 V."
+  },
+  "symptoms": {
+    "fr": "Séquence partielle, VCORE absent.",
+    "en": "Partial sequence, VCORE missing."
+  },
+  "difficulty": 2,
+  "unlock_after": [
+    "day-02"
+  ],
+  "parts": [
+    {
+      "id": "R12",
+      "label": "12V",
+      "name": {
+        "fr": "Rail 12 V",
+        "en": "12 V rail"
+      },
+      "side": "front",
+      "x": 84,
+      "y": 30,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "PWM",
+      "label": "U5",
+      "name": {
+        "fr": "Contrôleur PWM",
+        "en": "PWM controller"
+      },
+      "side": "front",
+      "x": 58,
+      "y": 26,
+      "kind": "pwm",
+      "failed": true,
+      "visual_fault": "aucune activité, puce suspecte / no activity, suspect chip",
+      "visual_ok": "PWM OK"
+    },
+    {
+      "id": "VRM",
+      "label": "VRM",
+      "name": {
+        "fr": "Phases VCORE",
+        "en": "VCORE phases"
+      },
+      "side": "front",
+      "x": 46,
+      "y": 28,
+      "kind": "vrm",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "Die GPU",
+        "en": "GPU die"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 54,
+      "kind": "gpu",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "VCORE",
+      "label": "VCORE",
+      "name": {
+        "fr": "Rail VCORE",
+        "en": "VCORE rail"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 42,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "BIOS",
+      "label": "BIOS",
+      "name": {
+        "fr": "BIOS",
+        "en": "BIOS"
+      },
+      "side": "back",
+      "x": 24,
+      "y": 38,
+      "kind": "bios",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "front",
+      "x": 10,
+      "y": 80,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "R12",
+      "mode": "ohm",
+      "faulty": 900,
+      "healthy": 900
+    },
+    {
+      "target": "VCORE",
+      "mode": "ohm",
+      "faulty": 8,
+      "healthy": 8
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 1.05
+    },
+    {
+      "target": "R12",
+      "mode": "voltage",
+      "faulty": 12.0,
+      "healthy": 12.0
+    },
+    {
+      "target": "PWM",
+      "mode": "diode",
+      "faulty": 0.12,
+      "healthy": 0.52
+    },
+    {
+      "target": "PWM",
+      "mode": "ohm",
+      "faulty": 15,
+      "healthy": 4000
+    },
+    {
+      "target": "GPU",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 1.05
+    }
+  ],
+  "thermal_hot": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "ohm",
+      "target": "R12",
+      "hint": {
+        "fr": "Vérifie d'abord qu'il n'y a PAS de court 12 V.",
+        "en": "First check there is NO 12 V short."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "bench_psu",
+      "target": "R12",
+      "hint": {
+        "fr": "Alimente en 12 V, limite raisonnable.",
+        "en": "Power at 12 V with a reasonable limit."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "voltage",
+      "target": "VCORE",
+      "hint": {
+        "fr": "Mesure VCORE : tu dois lire 0 V.",
+        "en": "Measure VCORE: you should read 0 V."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "diode",
+      "target": "PWM",
+      "hint": {
+        "fr": "Compare la signature du contrôleur PWM.",
+        "en": "Compare the PWM controller signature."
+      }
+    },
+    {
+      "id": "s5",
+      "action": "flux",
+      "target": "PWM",
+      "hint": {
+        "fr": "Flux sur le PWM.",
+        "en": "Flux on the PWM."
+      }
+    },
+    {
+      "id": "s6",
+      "action": "hot_air",
+      "target": "PWM",
+      "hint": {
+        "fr": "Dépose le contrôleur ~340 °C.",
+        "en": "Lift the controller ~340 °C."
+      },
+      "need_flux": true,
+      "temp_min": 320,
+      "temp_max": 370,
+      "flow_min": 30,
+      "flow_max": 50
+    },
+    {
+      "id": "s7",
+      "action": "replace",
+      "target": "PWM",
+      "hint": {
+        "fr": "Pose le contrôleur neuf, bon sens.",
+        "en": "Fit the new controller, correct orientation."
+      }
+    },
+    {
+      "id": "s8",
+      "action": "voltage",
+      "target": "VCORE",
+      "hint": {
+        "fr": "Sous tension, VCORE doit apparaître (~1 V).",
+        "en": "Powered, VCORE should appear (~1 V)."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "Pas de court ≠ carte saine. Mesure les tensions.",
+      "en": "No short ≠ healthy card. Measure voltages."
+    },
+    {
+      "fr": "12 V présent + VCORE absent → VRM / enable / PWM.",
+      "en": "12 V present + VCORE missing → VRM / enable / PWM."
+    },
+    {
+      "fr": "Le PWM ne chauffe pas toujours : suis les mesures.",
+      "en": "The PWM does not always heat: follow the measurements."
+    }
+  ],
+  "why": {
+    "fr": "Sans contrôleur PWM, les MOSFET ne commutent pas. VCORE reste à 0. Ce n'est pas un court : c'est un rail manquant.",
+    "en": "Without the PWM controller the MOSFETs do not switch. VCORE stays at 0. This is not a short: it is a missing rail."
+  },
+  "practices": [
+    {
+      "fr": "Toujours vérifier enables et tensions, pas seulement les courts.",
+      "en": "Always check enables and voltages, not only shorts."
+    },
+    {
+      "fr": "Respecte l'orientation du contrôleur.",
+      "en": "Respect controller orientation."
+    }
+  ]
+}

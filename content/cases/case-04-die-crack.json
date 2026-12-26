@@ -1,0 +1,254 @@
+{
+  "id": "case-04-die-crack",
+  "gpu_id": "rtx2080ti",
+  "title": {
+    "fr": "RTX 2080 Ti — billes BGA fissurées",
+    "en": "RTX 2080 Ti — cracked BGA balls"
+  },
+  "brief": {
+    "fr": "Artefacts, puis plus d'image après un choc. Rails présents. Suspicion de billes sous le die.",
+    "en": "Artifacts, then no image after a shock. Rails present. Suspect balls under the die."
+  },
+  "symptoms": {
+    "fr": "Alimentation OK, GPU instable, défaut mécanique BGA.",
+    "en": "Power OK, unstable GPU, mechanical BGA fault."
+  },
+  "difficulty": 3,
+  "unlock_after": [
+    "day-02"
+  ],
+  "parts": [
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "Die / substrat BGA",
+        "en": "Die / BGA substrate"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 52,
+      "kind": "gpu",
+      "failed": true,
+      "visual_fault": "rien de visible à l'œil / nothing visible by eye",
+      "visual_ok": "BGA OK"
+    },
+    {
+      "id": "VCORE",
+      "label": "VCORE",
+      "name": {
+        "fr": "VCORE",
+        "en": "VCORE"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 40,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "R12",
+      "label": "12V",
+      "name": {
+        "fr": "12 V",
+        "en": "12 V"
+      },
+      "side": "front",
+      "x": 86,
+      "y": 28,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "MEM",
+      "label": "VRAM",
+      "name": {
+        "fr": "Mémoires",
+        "en": "Memory"
+      },
+      "side": "front",
+      "x": 28,
+      "y": 52,
+      "kind": "vram",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "BIOS",
+      "label": "BIOS",
+      "name": {
+        "fr": "BIOS",
+        "en": "BIOS"
+      },
+      "side": "back",
+      "x": 22,
+      "y": 40,
+      "kind": "bios",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "back",
+      "x": 70,
+      "y": 70,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "R12",
+      "mode": "ohm",
+      "faulty": 700,
+      "healthy": 700
+    },
+    {
+      "target": "VCORE",
+      "mode": "ohm",
+      "faulty": 6,
+      "healthy": 6
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 1.0,
+      "healthy": 1.0
+    },
+    {
+      "target": "R12",
+      "mode": "voltage",
+      "faulty": 12.0,
+      "healthy": 12.0
+    },
+    {
+      "target": "GPU",
+      "mode": "diode",
+      "faulty": 0.18,
+      "healthy": 0.38
+    },
+    {
+      "target": "GPU",
+      "mode": "ohm",
+      "faulty": 4,
+      "healthy": 6
+    }
+  ],
+  "thermal_hot": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "bench_psu",
+      "target": "R12",
+      "hint": {
+        "fr": "Alimente la carte : les rails doivent être présents.",
+        "en": "Power the board: rails should be present."
+      }
+    },
+    {
+      "id": "s1b",
+      "action": "voltage",
+      "target": "VCORE",
+      "hint": {
+        "fr": "Vérifie que VCORE est présent.",
+        "en": "Check that VCORE is present."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "microscope",
+      "target": "GPU",
+      "hint": {
+        "fr": "Inspecte le pourtour du substrat : micro-fissures possibles.",
+        "en": "Inspect the substrate edge: micro-cracks possible."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "flux",
+      "target": "GPU",
+      "hint": {
+        "fr": "Flux autour du BGA (geste d'atelier simulé).",
+        "en": "Flux around the BGA (simulated bench move)."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "reflow",
+      "target": "GPU",
+      "hint": {
+        "fr": "Reflow contrôlé ~230–250 °C équivalent profil, air modéré. Trop chaud = die mort.",
+        "en": "Controlled reflow, moderate air. Too hot = dead die."
+      },
+      "need_flux": true,
+      "temp_min": 220,
+      "temp_max": 260,
+      "flow_min": 25,
+      "flow_max": 45
+    },
+    {
+      "id": "s5",
+      "action": "reball",
+      "target": "GPU",
+      "hint": {
+        "fr": "Si le reflow ne suffit pas, rebillage : billes neuves, stencil.",
+        "en": "If reflow is not enough, reball: new balls, stencil."
+      },
+      "need_flux": true,
+      "temp_min": 220,
+      "temp_max": 255,
+      "flow_min": 20,
+      "flow_max": 40
+    },
+    {
+      "id": "s6",
+      "action": "diode",
+      "target": "GPU",
+      "hint": {
+        "fr": "Remesure la signature diode du GPU.",
+        "en": "Remeasure the GPU diode signature."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "Rails bons + artefacts après choc → penser BGA, pas MOSFET.",
+      "en": "Good rails + artifacts after shock → think BGA, not MOSFET."
+    },
+    {
+      "fr": "Le reflow est un pari : parfois ça tient, parfois il faut rebiller.",
+      "en": "Reflow is a gamble: sometimes it holds, sometimes you must reball."
+    },
+    {
+      "fr": "Profil thermique doux. Un die n'est pas un MOSFET.",
+      "en": "Gentle thermal profile. A die is not a MOSFET."
+    }
+  ],
+  "why": {
+    "fr": "Les billes sous le GPU peuvent fissurer. Le contact devient intermittent. Reflow ou rebillard rétablit les jonctions, sans garantie éternelle.",
+    "en": "Balls under the GPU can crack. Contact becomes intermittent. Reflow or reball restores joints, with no eternal guarantee."
+  },
+  "practices": [
+    {
+      "fr": "Ne reflow pas une carte qui a un court non résolu.",
+      "en": "Do not reflow a board that still has an unresolved short."
+    },
+    {
+      "fr": "Température plus basse que pour un petit MOSFET.",
+      "en": "Lower temperature than for a small MOSFET."
+    }
+  ]
+}

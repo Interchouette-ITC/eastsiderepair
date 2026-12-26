@@ -1,0 +1,106 @@
+{
+  "id": "r01",
+  "track": "remedial",
+  "order": 1,
+  "month": 0,
+  "day": 1,
+  "title": {
+    "fr": "Les atomes et les électrons",
+    "en": "Atoms and electrons"
+  },
+  "summary": {
+    "fr": "De quoi est faite la matière, et pourquoi certains matériaux laissent passer le courant.",
+    "en": "What matter is made of, and why some materials let current through."
+  },
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Tout ce que tu touches est fait d'atomes. Un atome a un noyau (protons + neutrons) et, autour, des électrons.\n\nLes électrons sont minuscules et portent une charge négative. Dans le cuivre ou l'or, certains électrons sont peu attachés : ils peuvent se déplacer. Ces matériaux sont des conducteurs.\n\nDans le plastique, le verre ou le caoutchouc, les électrons restent collés. Ce sont des isolants. Une carte graphique mélange les deux : des pistes en cuivre (conducteur) sur un support isolant.\n\nTu n'as pas besoin de chimie avancée ici. Retiens seulement : courant électrique = déplacement d'électrons dans un conducteur.",
+        "en": "Everything you touch is made of atoms. An atom has a nucleus (protons + neutrons) and electrons around it.\n\nElectrons are tiny and negatively charged. In copper or gold, some electrons are loosely held and can move. Those materials are conductors.\n\nIn plastic, glass or rubber, electrons stay put. Those are insulators. A graphics card mixes both: copper traces (conductor) on an insulating board.\n\nYou do not need advanced chemistry here. Remember: electric current = electrons moving in a conductor."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "r01e1",
+          "prompt": {
+            "fr": "Un électron porte une charge…",
+            "en": "An electron carries a … charge"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "positive",
+              "en": "positive"
+            },
+            {
+              "fr": "négative",
+              "en": "negative"
+            },
+            {
+              "fr": "nulle",
+              "en": "zero"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "L'électron est négatif. Le proton est positif.",
+            "en": "The electron is negative. The proton is positive."
+          }
+        },
+        {
+          "id": "r01e2",
+          "prompt": {
+            "fr": "Le cuivre est surtout utilisé sur une carte parce que…",
+            "en": "Copper is used on a board mainly because…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "c'est un isolant",
+              "en": "it is an insulator"
+            },
+            {
+              "fr": "c'est un bon conducteur",
+              "en": "it is a good conductor"
+            },
+            {
+              "fr": "c'est du plastique",
+              "en": "it is plastic"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Les pistes d'une GPU sont en cuivre.",
+            "en": "GPU traces are copper."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Atome = noyau + électrons. Conducteur = électrons libres. Isolant = électrons bloqués.",
+        "en": "Atom = nucleus + electrons. Conductor = free electrons. Insulator = stuck electrons."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "qcm": [],
+  "unlocks_cases": []
+}

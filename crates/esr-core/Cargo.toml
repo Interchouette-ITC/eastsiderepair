@@ -1,0 +1,16 @@
+[package]
+name = "esr-core"
+description = "EastSideRepair core: lessons, progress, circuit lab, GPU repair game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = "1"

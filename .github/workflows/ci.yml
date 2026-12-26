@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy core
+        run: cargo clippy -p esr-core --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test -p esr-core
+      - name: Clippy UI wasm
+        run: cargo clippy -p esr-ui --target wasm32-unknown-unknown -- -D warnings
+      - name: Install Trunk
+        run: cargo install trunk --locked
+      - name: Web build
+        run: trunk build --config crates/esr-ui/Trunk.toml --release
+
+  tauri-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Tauri deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
+      - name: Install Trunk and Tauri CLI
+        run: |
+          cargo install trunk --locked
+          cargo install tauri-cli --locked --version "^2"
+      - name: Build desktop app
+        run: cargo tauri build --no-bundle

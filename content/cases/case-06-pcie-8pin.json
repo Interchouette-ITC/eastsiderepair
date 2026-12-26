@@ -1,0 +1,247 @@
+{
+  "id": "case-06-pcie-8pin",
+  "gpu_id": "rtx3080",
+  "title": {
+    "fr": "RTX 3080 — 8-pin brûlé",
+    "en": "RTX 3080 — burnt 8-pin"
+  },
+  "brief": {
+    "fr": "Odeur de chaud (simulée), plastique du 8-pin bruni. La carte ne démarre plus.",
+    "en": "Hot smell (simulated), browned 8-pin plastic. The card no longer starts."
+  },
+  "symptoms": {
+    "fr": "Connecteur d'alim fondu, 12 V intermittent.",
+    "en": "Melted power connector, intermittent 12 V."
+  },
+  "difficulty": 2,
+  "unlock_after": [
+    "day-10"
+  ],
+  "parts": [
+    {
+      "id": "PCIE8",
+      "label": "8-pin",
+      "name": {
+        "fr": "Connecteur 8 broches",
+        "en": "8-pin connector"
+      },
+      "side": "front",
+      "x": 90,
+      "y": 16,
+      "kind": "connector",
+      "failed": true,
+      "visual_fault": "plastique bruni, pin noircie / browned plastic, blackened pin",
+      "visual_ok": "connecteur neuf"
+    },
+    {
+      "id": "R12",
+      "label": "12V",
+      "name": {
+        "fr": "Rail 12 V",
+        "en": "12 V rail"
+      },
+      "side": "front",
+      "x": 82,
+      "y": 28,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "Q12",
+      "label": "Q12",
+      "name": {
+        "fr": "MOSFET entrée",
+        "en": "Input MOSFET"
+      },
+      "side": "front",
+      "x": 74,
+      "y": 30,
+      "kind": "mosfet",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "GPU",
+        "en": "GPU"
+      },
+      "side": "front",
+      "x": 48,
+      "y": 52,
+      "kind": "gpu",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "front",
+      "x": 10,
+      "y": 82,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "BIOS",
+      "label": "BIOS",
+      "name": {
+        "fr": "BIOS",
+        "en": "BIOS"
+      },
+      "side": "back",
+      "x": 20,
+      "y": 40,
+      "kind": "bios",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "PCIE8",
+      "mode": "ohm",
+      "faulty": 10000000.0,
+      "healthy": 0.2
+    },
+    {
+      "target": "R12",
+      "mode": "ohm",
+      "faulty": 800,
+      "healthy": 800
+    },
+    {
+      "target": "PCIE8",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 12.0
+    },
+    {
+      "target": "R12",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 12.0
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 0.9
+    },
+    {
+      "target": "Q12",
+      "mode": "diode",
+      "faulty": 0.46,
+      "healthy": 0.46
+    }
+  ],
+  "thermal_hot": [
+    "PCIE8"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "inspect",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Regarde le 8-pin : traces de brûlure.",
+        "en": "Look at the 8-pin: burn marks."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "ohm",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Continuité du 12 V depuis le connecteur : souvent ouvert.",
+        "en": "12 V continuity from the connector: often open."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "microscope",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Au micro, pins reculées ou carbonisées.",
+        "en": "Under the scope, receded or carbonised pins."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "flux",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Flux sur les pattes du connecteur.",
+        "en": "Flux on the connector legs."
+      }
+    },
+    {
+      "id": "s5",
+      "action": "iron",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Dessoude au fer, sans arracher les pads du 12 V.",
+        "en": "Desolder with the iron, do not rip the 12 V pads."
+      },
+      "need_flux": true
+    },
+    {
+      "id": "s6",
+      "action": "replace",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Pose un 8-pin neuf, soudures pleines.",
+        "en": "Fit a new 8-pin, full joints."
+      }
+    },
+    {
+      "id": "s7",
+      "action": "ohm",
+      "target": "PCIE8",
+      "hint": {
+        "fr": "Continuité rétablie vers le rail 12 V.",
+        "en": "Continuity restored to the 12 V rail."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "Un 8-pin brûlé est souvent un problème de contact / câble, pas du GPU.",
+      "en": "A burnt 8-pin is often a contact / cable issue, not the GPU."
+    },
+    {
+      "fr": "Vérifie aussi que le MOSFET d'entrée n'a pas souffert.",
+      "en": "Also check the input MOSFET did not suffer."
+    },
+    {
+      "fr": "Soudures généreuses : le 8-pin porte beaucoup d'ampères.",
+      "en": "Generous joints: the 8-pin carries many amps."
+    }
+  ],
+  "why": {
+    "fr": "Un mauvais contact chauffe (P = R×I²). Le plastique fond, la pin s'ouvre, le 12 V n'arrive plus. On remplace le connecteur et on vérifie l'étage d'entrée.",
+    "en": "A bad contact heats (P = R×I²). Plastic melts, the pin opens, 12 V no longer arrives. Replace the connector and check the input stage."
+  },
+  "practices": [
+    {
+      "fr": "Ne jamais forcer un 8-pin à moitié enfoncé.",
+      "en": "Never force a half-seated 8-pin."
+    },
+    {
+      "fr": "Inspecter câble ET carte.",
+      "en": "Inspect cable AND card."
+    }
+  ]
+}

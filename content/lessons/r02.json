@@ -1,0 +1,124 @@
+{
+  "id": "r02",
+  "track": "remedial",
+  "order": 2,
+  "month": 0,
+  "day": 2,
+  "title": {
+    "fr": "Unités et notation scientifique",
+    "en": "Units and scientific notation"
+  },
+  "summary": {
+    "fr": "milli, kilo, et écrire 0,01 A sans se tromper.",
+    "en": "milli, kilo, and writing 0.01 A without getting lost."
+  },
+  "qcm": [
+    {
+      "id": "r02q1",
+      "prompt": {
+        "fr": "Un électron est…",
+        "en": "An electron is…"
+      },
+      "choices": [
+        {
+          "fr": "positif",
+          "en": "positive"
+        },
+        {
+          "fr": "négatif",
+          "en": "negative"
+        },
+        {
+          "fr": "un isolant",
+          "en": "an insulator"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "Charge négative.",
+        "en": "Negative charge."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "En électronique on jongle avec des nombres très petits ou très grands.\n\n- 1 A = 1000 mA (milliampère)\n- 1 mA = 1000 µA\n- 1 kΩ = 1000 Ω\n- 1 MΩ = 1 000 000 Ω\n- 1 V = 1000 mV\n\nLa notation scientifique évite les zéros : 0,01 A = 1 × 10⁻² A = 10 mA.\n\nSur un GPU tu verras souvent 12 V, 1,8 V, 0,9 V, et des résistances de 0 Ω (shunt) à plusieurs kΩ.",
+        "en": "Electronics uses very small and very large numbers.\n\n- 1 A = 1000 mA (milliampere)\n- 1 mA = 1000 µA\n- 1 kΩ = 1000 Ω\n- 1 MΩ = 1,000,000 Ω\n- 1 V = 1000 mV\n\nScientific notation avoids zeros: 0.01 A = 1 × 10⁻² A = 10 mA.\n\nOn a GPU you will often see 12 V, 1.8 V, 0.9 V, and resistors from 0 Ω (shunt) to several kΩ."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "r02e1",
+          "prompt": {
+            "fr": "0,5 A = combien de mA ?",
+            "en": "0.5 A = how many mA?"
+          },
+          "answer_kind": "numeric",
+          "answer": 500,
+          "unit": "mA",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "0,5 × 1000 = 500 mA.",
+            "en": "0.5 × 1000 = 500 mA."
+          }
+        },
+        {
+          "id": "r02e2",
+          "prompt": {
+            "fr": "2,2 kΩ = combien d'ohms ?",
+            "en": "2.2 kΩ = how many ohms?"
+          },
+          "answer_kind": "numeric",
+          "answer": 2200,
+          "unit": "Ω",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "2,2 × 1000 = 2200 Ω.",
+            "en": "2.2 × 1000 = 2200 Ω."
+          }
+        },
+        {
+          "id": "r02e3",
+          "prompt": {
+            "fr": "3300 mV = combien de volts ?",
+            "en": "3300 mV = how many volts?"
+          },
+          "answer_kind": "numeric",
+          "answer": 3.3,
+          "unit": "V",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "3300 / 1000 = 3,3 V. C'est un rail classique.",
+            "en": "3300 / 1000 = 3.3 V. A classic rail."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "k = ×1000. m = ÷1000. Convertis toujours avant de calculer.",
+        "en": "k = ×1000. m = ÷1000. Always convert before calculating."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "unlocks_cases": []
+}

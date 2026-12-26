@@ -1,0 +1,184 @@
+{
+  "id": "day-05",
+  "track": "main",
+  "order": 5,
+  "month": 2,
+  "day": 5,
+  "title": {
+    "fr": "Jour 5 — Les condensateurs",
+    "en": "Day 5 — Capacitors"
+  },
+  "summary": {
+    "fr": "Stocker une charge, filtrer un rail, reconnaître un condo en court.",
+    "en": "Store charge, filter a rail, spot a shorted cap."
+  },
+  "qcm": [
+    {
+      "id": "d5q1",
+      "prompt": {
+        "fr": "P = U × I. 12 V × 2 A = ?",
+        "en": "P = V × I. 12 V × 2 A = ?"
+      },
+      "choices": [
+        {
+          "fr": "6 W",
+          "en": "6 W"
+        },
+        {
+          "fr": "24 W",
+          "en": "24 W"
+        },
+        {
+          "fr": "14 W",
+          "en": "14 W"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "24 W.",
+        "en": "24 W."
+      }
+    },
+    {
+      "id": "d5q2",
+      "prompt": {
+        "fr": "L'injection sert à…",
+        "en": "Injection is used to…"
+      },
+      "choices": [
+        {
+          "fr": "trouver un court par la chaleur",
+          "en": "find a short by heat"
+        },
+        {
+          "fr": "programmer le BIOS",
+          "en": "program the BIOS"
+        },
+        {
+          "fr": "nettoyer le flux",
+          "en": "clean flux"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Le court chauffe.",
+        "en": "The short heats up."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Un condensateur (condo) stocke de l'énergie dans un champ électrique. Unité : farad (F), en pratique µF, nF, pF.\n\nIl bloque le continu une fois chargé, et laisse passer les variations rapides. Sur un GPU, des dizaines de condos en parallèle « lissent » chaque rail : le VRM fournit, les condos encaissent les pics du GPU.\n\nMarquages : 16V, 100 µF, polarité (+/−) sur les chimiques. Les MLCC céramiques n'ont souvent pas de polarité.\n\nPannes typiques :\n- condo chimique gonflé ou qui fuit,\n- MLCC fissuré (choc, flexion de la carte) qui se met en COURT : le rail tombe à ~0 Ω. C'est un grand classique VRAM / 1,8 V / 12 V.\n\nMesure : hors tension, résistance du rail à la masse. Si court, on peut injecter 1 V et chercher le condo qui chauffe. On le retire, on remesure : si le court disparaît, c'était lui.",
+        "en": "A capacitor stores energy in an electric field. Unit: farad (F), in practice µF, nF, pF.\n\nOnce charged it blocks DC, and it passes fast changes. On a GPU, dozens of capacitors in parallel smooth each rail: the VRM supplies, the caps absorb GPU spikes.\n\nMarkings: 16V, 100 µF, polarity (+/−) on electrolytics. Ceramic MLCCs often have no polarity.\n\nTypical faults:\n- swollen or leaking electrolytic,\n- cracked MLCC (shock, board flex) that goes SHORT: the rail drops to ~0 Ω. A classic on VRAM / 1.8 V / 12 V.\n\nMeasure: unpowered, rail resistance to ground. If shorted, inject 1 V and find the cap that heats. Remove it, measure again: if the short is gone, that was the one."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "multimeter",
+      "title": {
+        "fr": "Atelier interactif",
+        "en": "Interactive bench"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d5e1",
+          "prompt": {
+            "fr": "Un MLCC fissuré provoque souvent…",
+            "en": "A cracked MLCC often causes…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "un court sur le rail",
+              "en": "a short on the rail"
+            },
+            {
+              "fr": "une hausse de FPS",
+              "en": "higher FPS"
+            },
+            {
+              "fr": "un BIOS neuf",
+              "en": "a new BIOS"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Court classique.",
+            "en": "Classic short."
+          }
+        },
+        {
+          "id": "d5e2",
+          "prompt": {
+            "fr": "L'unité de capacité est…",
+            "en": "The unit of capacitance is…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "le henry",
+              "en": "henry"
+            },
+            {
+              "fr": "le farad",
+              "en": "farad"
+            },
+            {
+              "fr": "le tesla",
+              "en": "tesla"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Farad.",
+            "en": "Farad."
+          }
+        },
+        {
+          "id": "d5e3",
+          "prompt": {
+            "fr": "1000 nF = combien de µF ?",
+            "en": "1000 nF = how many µF?"
+          },
+          "answer_kind": "numeric",
+          "answer": 1,
+          "unit": "µF",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "1000 nF = 1 µF.",
+            "en": "1000 nF = 1 µF."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Condo = réservoir. MLCC fissuré = court possible. Toujours remesurer après retrait.",
+        "en": "Cap = tank. Cracked MLCC = possible short. Always remeasure after removal."
+      }
+    }
+  ],
+  "unlocks_cases": [
+    "case-03-pwm-dead"
+  ],
+  "stub": false,
+  "minutes": 60
+}

@@ -1,0 +1,161 @@
+{
+  "id": "day-09",
+  "track": "main",
+  "order": 9,
+  "month": 3,
+  "day": 9,
+  "title": {
+    "fr": "Jour 9 — Transistors : l'interrupteur commandé",
+    "en": "Day 9 — Transistors: the controlled switch"
+  },
+  "summary": {
+    "fr": "BJT en trois phrases, puis pourquoi le GPU préfère les MOSFET.",
+    "en": "BJT in three sentences, then why GPUs prefer MOSFETs."
+  },
+  "qcm": [
+    {
+      "id": "d9q1",
+      "prompt": {
+        "fr": "Une diode conduit surtout…",
+        "en": "A diode mainly conducts…"
+      },
+      "choices": [
+        {
+          "fr": "dans un sens",
+          "en": "one way"
+        },
+        {
+          "fr": "dans les deux sens",
+          "en": "both ways"
+        },
+        {
+          "fr": "jamais",
+          "en": "never"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Un sens.",
+        "en": "One way."
+      }
+    },
+    {
+      "id": "d9q2",
+      "prompt": {
+        "fr": "Mode diode 0 V / 0 V =",
+        "en": "Diode mode 0 V / 0 V ="
+      },
+      "choices": [
+        {
+          "fr": "court",
+          "en": "short"
+        },
+        {
+          "fr": "LED",
+          "en": "LED"
+        },
+        {
+          "fr": "bobine",
+          "en": "coil"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Court.",
+        "en": "Short."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Un transistor est un interrupteur (ou un ampli) commandé par une petite grandeur.\n\nBJT (bipolaire) : trois pattes Base, Collecteur, Émetteur. Un petit courant de base autorise un plus grand courant collecteur-émetteur. On en trouve encore en petits signaux, rarement comme interrupteur de puissance GPU.\n\nIdée clé : on ne « crée » pas d'énergie. On commande un passage.\n\nSur une carte mère / GPU, les transistors de puissance sont presque toujours des MOSFET (jour 10). Si un MOSFET d'entrée 12 V claque en court, le rail 12 V tombe à la masse : court franc, alim PC qui coupe, ou 8-pin qui chauffe.\n\nDiagnostic simple : hors tension, résistance 12 V → masse. Si ~0 Ω, cherche le MOSFET d'entrée, les condos, ou un étage VRM en court.",
+        "en": "A transistor is a switch (or amplifier) controlled by a small quantity.\n\nBJT (bipolar): three legs Base, Collector, Emitter. A small base current allows a larger collector-emitter current. Still found in small-signal spots, rarely as a GPU power switch.\n\nKey idea: you do not create energy. You control a path.\n\nOn a motherboard / GPU, power transistors are almost always MOSFETs (day 10). If a 12 V input MOSFET fails short, the 12 V rail falls to ground: hard short, PC PSU that clicks off, or a hot 8-pin.\n\nSimple diagnosis: unpowered, 12 V to ground resistance. If ~0 Ω, hunt the input MOSFET, the caps, or a shorted VRM stage."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d9e1",
+          "prompt": {
+            "fr": "Un transistor sert surtout à…",
+            "en": "A transistor mainly…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "commander un courant",
+              "en": "control a current"
+            },
+            {
+              "fr": "stocker le BIOS",
+              "en": "store BIOS"
+            },
+            {
+              "fr": "isoler le plastique",
+              "en": "insulate plastic"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Interrupteur / ampli.",
+            "en": "Switch / amp."
+          }
+        },
+        {
+          "id": "d9e2",
+          "prompt": {
+            "fr": "MOSFET d'entrée 12 V en court →",
+            "en": "Shorted 12 V input MOSFET →"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "12 V à la masse",
+              "en": "12 V to ground"
+            },
+            {
+              "fr": "plus de VRAM",
+              "en": "more VRAM"
+            },
+            {
+              "fr": "HDMI en 8K",
+              "en": "HDMI at 8K"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Court d'entrée classique.",
+            "en": "Classic input short."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Transistor = interrupteur commandé. Court 12 V : penser MOSFET d'entrée + condos.",
+        "en": "Transistor = controlled switch. 12 V short: think input MOSFET + caps."
+      }
+    }
+  ],
+  "unlocks_cases": [
+    "case-05-bios"
+  ],
+  "stub": false,
+  "minutes": 60
+}

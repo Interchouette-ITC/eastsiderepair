@@ -1,0 +1,237 @@
+{
+  "id": "day-02",
+  "track": "main",
+  "order": 2,
+  "month": 1,
+  "day": 2,
+  "title": {
+    "fr": "Jour 2 — Résistances en série et en parallèle",
+    "en": "Day 2 — Resistors in series and parallel"
+  },
+  "summary": {
+    "fr": "Additionner des résistances, et comprendre un pont diviseur.",
+    "en": "Add resistances, and meet the voltage divider."
+  },
+  "qcm": [
+    {
+      "id": "d2q1",
+      "prompt": {
+        "fr": "L'unité de la tension est…",
+        "en": "The unit of voltage is…"
+      },
+      "choices": [
+        {
+          "fr": "l'ampère",
+          "en": "ampere"
+        },
+        {
+          "fr": "le volt",
+          "en": "volt"
+        },
+        {
+          "fr": "l'ohm",
+          "en": "ohm"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "Volt, symbole V ou U.",
+        "en": "Volt, symbol V."
+      }
+    },
+    {
+      "id": "d2q2",
+      "prompt": {
+        "fr": "U = R × I. Si R = 4 Ω et I = 3 A, U = ?",
+        "en": "V = R × I. If R = 4 Ω and I = 3 A, V = ?"
+      },
+      "choices": [
+        {
+          "fr": "7 V",
+          "en": "7 V"
+        },
+        {
+          "fr": "12 V",
+          "en": "12 V"
+        },
+        {
+          "fr": "1,3 V",
+          "en": "1.3 V"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "4×3=12.",
+        "en": "4×3=12."
+      }
+    },
+    {
+      "id": "d2q3",
+      "prompt": {
+        "fr": "Un court-circuit, c'est…",
+        "en": "A short circuit is…"
+      },
+      "choices": [
+        {
+          "fr": "une boucle ouverte",
+          "en": "an open loop"
+        },
+        {
+          "fr": "un raccourci presque sans résistance",
+          "en": "a shortcut with almost no resistance"
+        },
+        {
+          "fr": "un isolant parfait",
+          "en": "a perfect insulator"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "R≈0, I énorme.",
+        "en": "R≈0, huge I."
+      }
+    },
+    {
+      "id": "d2q4",
+      "prompt": {
+        "fr": "P = U × I. 12 V × 25 A = ?",
+        "en": "P = V × I. 12 V × 25 A = ?"
+      },
+      "choices": [
+        {
+          "fr": "37 W",
+          "en": "37 W"
+        },
+        {
+          "fr": "300 W",
+          "en": "300 W"
+        },
+        {
+          "fr": "2 W",
+          "en": "2 W"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "300 W, ordre de grandeur d'un GPU.",
+        "en": "300 W, GPU territory."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Série : les résistances sont les unes derrière les autres, le même courant les traverse.\nR_eq = R1 + R2 + R3\nExemple : 100 Ω + 220 Ω = 320 Ω.\n\nParallèle : les résistances sont côte à côte, la même tension est à leurs bornes.\n1/R_eq = 1/R1 + 1/R2\nDeux 100 Ω en parallèle = 50 Ω. La résistance équivalente est plus petite que la plus petite.\n\nPourquoi un GPU : beaucoup de condensateurs sont en parallèle sur un rail. S'ils sont bons, la résistance à la masse n'est pas nulle (sinon court-circuit). Un MOSFET en court-circuit met le rail presque à 0 Ω vers la masse.\n\nPont diviseur : deux résistances en série entre U et la masse. La tension du milieu vaut U × R2 / (R1+R2). On s'en sert pour fabriquer des petites tensions de référence.",
+        "en": "Series: resistors sit one after another, same current through each.\nR_eq = R1 + R2 + R3\nExample: 100 Ω + 220 Ω = 320 Ω.\n\nParallel: resistors sit side by side, same voltage across each.\n1/R_eq = 1/R1 + 1/R2\nTwo 100 Ω in parallel = 50 Ω. Equivalent resistance is smaller than the smallest one.\n\nWhy a GPU: many capacitors sit in parallel on a rail. If they are healthy, resistance to ground is not zero (otherwise a short). A shorted MOSFET puts the rail almost at 0 Ω to ground.\n\nVoltage divider: two resistors in series between V and ground. The middle voltage is V × R2 / (R1+R2). Used to make small reference voltages."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "ohm_sim",
+      "title": {
+        "fr": "Vérifie U = R×I avec le simulateur",
+        "en": "Check V = R×I with the simulator"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d2e1",
+          "prompt": {
+            "fr": "Série : 47 Ω + 53 Ω = ?",
+            "en": "Series: 47 Ω + 53 Ω = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 100,
+          "unit": "Ω",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "On additionne.",
+            "en": "Just add."
+          }
+        },
+        {
+          "id": "d2e2",
+          "prompt": {
+            "fr": "Parallèle : deux 220 Ω → R_eq = ?",
+            "en": "Parallel: two 220 Ω → R_eq = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 110,
+          "unit": "Ω",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "Moitié, car identiques.",
+            "en": "Half, because equal."
+          }
+        },
+        {
+          "id": "d2e3",
+          "prompt": {
+            "fr": "Diviseur : 12 V, R1=R2=1 kΩ. Tension au milieu ?",
+            "en": "Divider: 12 V, R1=R2=1 kΩ. Mid voltage?"
+          },
+          "answer_kind": "numeric",
+          "answer": 6,
+          "unit": "V",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "Moitié de 12 V.",
+            "en": "Half of 12 V."
+          }
+        },
+        {
+          "id": "d2e4",
+          "prompt": {
+            "fr": "Sur un rail GPU, 0,3 Ω vers la masse évoque surtout…",
+            "en": "On a GPU rail, 0.3 Ω to ground mostly suggests…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "un rail sain",
+              "en": "a healthy rail"
+            },
+            {
+              "fr": "un court-circuit",
+              "en": "a short circuit"
+            },
+            {
+              "fr": "un circuit ouvert",
+              "en": "an open circuit"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Un rail sain se mesure souvent en dizaines ou centaines d'ohms (selon la carte, toujours comparer).",
+            "en": "A healthy rail often reads tens or hundreds of ohms (always compare with a known-good board)."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Série : on additionne. Parallèle : ça baisse. Court-circuit rail : quasi 0 Ω à la masse.",
+        "en": "Series: add. Parallel: goes down. Rail short: almost 0 Ω to ground."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60,
+  "unlocks_cases": []
+}

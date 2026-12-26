@@ -1,0 +1,159 @@
+{
+  "id": "day-06",
+  "track": "main",
+  "order": 6,
+  "month": 2,
+  "day": 6,
+  "title": {
+    "fr": "Jour 6 — Charge, décharge, et rails GPU",
+    "en": "Day 6 — Charge, discharge, and GPU rails"
+  },
+  "summary": {
+    "fr": "Pourquoi un rail met du temps à monter, et pourquoi on décharge avant de mesurer.",
+    "en": "Why a rail takes time to rise, and why you discharge before measuring."
+  },
+  "qcm": [
+    {
+      "id": "d6q1",
+      "prompt": {
+        "fr": "Un condensateur fissuré peut…",
+        "en": "A cracked capacitor can…"
+      },
+      "choices": [
+        {
+          "fr": "mettre un rail en court",
+          "en": "short a rail"
+        },
+        {
+          "fr": "augmenter la VRAM",
+          "en": "increase VRAM"
+        },
+        {
+          "fr": "créer un BIOS",
+          "en": "create a BIOS"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Court MLCC.",
+        "en": "MLCC short."
+      }
+    },
+    {
+      "id": "d6q2",
+      "prompt": {
+        "fr": "1 µF = ?",
+        "en": "1 µF = ?"
+      },
+      "choices": [
+        {
+          "fr": "1000 nF",
+          "en": "1000 nF"
+        },
+        {
+          "fr": "1 nF",
+          "en": "1 nF"
+        },
+        {
+          "fr": "1 F",
+          "en": "1 F"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "1 µF = 1000 nF.",
+        "en": "1 µF = 1000 nF."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "À la mise sous tension, les condos se chargent. Le courant d'appel peut être grand une fraction de seconde, puis le rail se stabilise.\n\nÀ l'extinction, ils se déchargent à travers les circuits. Si tu mesures une résistance juste après avoir débranché, tu peux lire n'importe quoi : le condo se comporte encore comme une petite pile.\n\nAttends, ou décharge prudemment (résistance de bleed déjà présente sur beaucoup de cartes).\n\nConstante de temps τ = R × C. Grand R ou grand C = charge lente.\n\nSur GPU : 12 V d'entrée, puis rails 5 V, 3,3 V, 1,8 V, VRAM, VCORE (~0,8–1,1 V). Chaque rail a ses condos. Un condo en court sur 1,8 V empêche souvent toute la séquence de démarrage : la carte « ne fait rien ».",
+        "en": "At power-on, capacitors charge. Inrush current can be large for a split second, then the rail settles.\n\nAt power-off they discharge through the circuits. If you measure resistance right after unplugging, you can read nonsense: the cap still acts like a small battery.\n\nWait, or discharge carefully (many boards already have bleed resistors).\n\nTime constant τ = R × C. Large R or large C = slow charge.\n\nOn a GPU: 12 V input, then 5 V, 3.3 V, 1.8 V, VRAM, VCORE (~0.8–1.1 V). Each rail has its caps. A shorted cap on 1.8 V often stops the whole power sequence: the card \"does nothing\"."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d6e1",
+          "prompt": {
+            "fr": "Juste après débranchement, une mesure Ω peut être fausse parce que…",
+            "en": "Right after unplug, an Ω reading can be wrong because…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "les condos sont encore chargés",
+              "en": "caps are still charged"
+            },
+            {
+              "fr": "le GPU rêve",
+              "en": "the GPU is dreaming"
+            },
+            {
+              "fr": "l'air est trop sec",
+              "en": "air is too dry"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Décharge d'abord.",
+            "en": "Discharge first."
+          }
+        },
+        {
+          "id": "d6e2",
+          "prompt": {
+            "fr": "VCORE est typiquement…",
+            "en": "VCORE is typically…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "autour de 1 V",
+              "en": "around 1 V"
+            },
+            {
+              "fr": "autour de 230 V",
+              "en": "around 230 V"
+            },
+            {
+              "fr": "autour de 48 V",
+              "en": "around 48 V"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Souvent 0,8–1,1 V.",
+            "en": "Often 0.8–1.1 V."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Charge/décharge : attendre. Rails GPU : 12 → 5 → 3,3 → 1,8 → VCORE/VRAM.",
+        "en": "Charge/discharge: wait. GPU rails: 12 → 5 → 3.3 → 1.8 → VCORE/VRAM."
+      }
+    }
+  ],
+  "unlocks_cases": [],
+  "stub": false,
+  "minutes": 60
+}

@@ -1,0 +1,222 @@
+{
+  "id": "day-03",
+  "track": "main",
+  "order": 3,
+  "month": 1,
+  "day": 3,
+  "title": {
+    "fr": "Jour 3 — Le multimètre",
+    "en": "Day 3 — The multimeter"
+  },
+  "summary": {
+    "fr": "Tension, résistance, continuité, mode diode. L'outil n°1.",
+    "en": "Voltage, resistance, continuity, diode mode. Tool #1."
+  },
+  "unlocks_cases": [
+    "case-01-12v-mosfet"
+  ],
+  "qcm": [
+    {
+      "id": "d3q1",
+      "prompt": {
+        "fr": "Deux résistances en série : R_eq est…",
+        "en": "Two resistors in series: R_eq is…"
+      },
+      "choices": [
+        {
+          "fr": "la somme",
+          "en": "the sum"
+        },
+        {
+          "fr": "la moitié",
+          "en": "half"
+        },
+        {
+          "fr": "zéro",
+          "en": "zero"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Série = addition.",
+        "en": "Series = add."
+      }
+    },
+    {
+      "id": "d3q2",
+      "prompt": {
+        "fr": "Deux 100 Ω en parallèle donnent…",
+        "en": "Two 100 Ω in parallel give…"
+      },
+      "choices": [
+        {
+          "fr": "200 Ω",
+          "en": "200 Ω"
+        },
+        {
+          "fr": "50 Ω",
+          "en": "50 Ω"
+        },
+        {
+          "fr": "100 Ω",
+          "en": "100 Ω"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "Identiques → moitié.",
+        "en": "Equal → half."
+      }
+    },
+    {
+      "id": "d3q3",
+      "prompt": {
+        "fr": "0,2 Ω sur un rail 12 V, carte hors tension, c'est…",
+        "en": "0.2 Ω on a 12 V rail, board unpowered, is…"
+      },
+      "choices": [
+        {
+          "fr": "normal",
+          "en": "normal"
+        },
+        {
+          "fr": "suspect / court",
+          "en": "suspect / short"
+        },
+        {
+          "fr": "un circuit ouvert",
+          "en": "an open"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "Trop bas.",
+        "en": "Too low."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Le multimètre mesure. Trois usages de départ :\n\n1. Tension (V, DC) : pointes en parallèle, carte alimentée. Noir = masse. Rouge = le rail.\n2. Résistance (Ω) : carte HORS tension, condensateurs un peu déchargés. Noir à la masse, rouge sur le rail. Tu cherches un court.\n3. Continuité : bip si R est très faible. Pratique pour un fusible ou un 8-pin brûlé.\n4. Mode diode : le multimètre pousse un petit courant et affiche la tension de seuil. Une jonction silicium donne souvent 0,4 à 0,7 V. Un court affiche ~0,000 V. OL = bloqué dans ce sens.\n\nRègles d'or :\n- Jamais de résistance sur une carte alimentée.\n- Commence par le calibre le plus grand si tu doutes.\n- Compare toujours avec une carte saine ou un boardview : une valeur « basse » n'est pas toujours un court (certains rails VCORE sont naturellement bas).\n- Pointe rouge / noire : en mode diode, le sens compte.",
+        "en": "The multimeter measures. Four starter uses:\n\n1. Voltage (V, DC): probes in parallel, board powered. Black = ground. Red = the rail.\n2. Resistance (Ω): board UNPOWERED, capacitors somewhat discharged. Black on ground, red on the rail. You hunt a short.\n3. Continuity: beep if R is very low. Handy for a fuse or a burnt 8-pin.\n4. Diode mode: the meter pushes a small current and shows the forward drop. A silicon junction often reads 0.4 to 0.7 V. A short reads ~0.000 V. OL = blocked that way.\n\nGolden rules:\n- Never measure resistance on a powered board.\n- Start on a high range if unsure.\n- Always compare with a healthy board or boardview: a \"low\" value is not always a short (some VCORE rails are naturally low).\n- Red / black probes: in diode mode, direction matters."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "multimeter",
+      "title": {
+        "fr": "Multimètre virtuel d'entraînement",
+        "en": "Virtual trainer multimeter"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d3e1",
+          "prompt": {
+            "fr": "Pour chercher un court sur le 12 V, la carte doit être…",
+            "en": "To hunt a 12 V short, the board must be…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "allumée en jeu",
+              "en": "running a game"
+            },
+            {
+              "fr": "hors tension",
+              "en": "unpowered"
+            },
+            {
+              "fr": "sous 24 V",
+              "en": "at 24 V"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Résistance = hors tension.",
+            "en": "Resistance = unpowered."
+          }
+        },
+        {
+          "id": "d3e2",
+          "prompt": {
+            "fr": "En mode diode, 0,002 V entre un rail et la masse indique souvent…",
+            "en": "In diode mode, 0.002 V between a rail and ground often means…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "une diode saine",
+              "en": "a healthy diode"
+            },
+            {
+              "fr": "un court",
+              "en": "a short"
+            },
+            {
+              "fr": "un condensateur neuf",
+              "en": "a new capacitor"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Chute quasi nulle = passage direct.",
+            "en": "Near-zero drop = straight through."
+          }
+        },
+        {
+          "id": "d3e3",
+          "prompt": {
+            "fr": "La pointe noire va en général…",
+            "en": "The black probe usually goes…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "sur le 12 V",
+              "en": "on 12 V"
+            },
+            {
+              "fr": "à la masse (GND)",
+              "en": "to ground (GND)"
+            },
+            {
+              "fr": "dans la prise HDMI",
+              "en": "in the HDMI port"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Noir = COM = masse.",
+            "en": "Black = COM = ground."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Ω hors tension. V sous tension. Diode : 0 V = court, 0,5 V = jonction, OL = ouvert.",
+        "en": "Ω unpowered. V powered. Diode: 0 V = short, 0.5 V = junction, OL = open."
+      }
+    }
+  ],
+  "stub": false,
+  "minutes": 60
+}

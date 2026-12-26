@@ -1,0 +1,172 @@
+{
+  "id": "day-04",
+  "track": "main",
+  "order": 4,
+  "month": 1,
+  "day": 4,
+  "title": {
+    "fr": "Jour 4 — Puissance, chaleur, et pourquoi ça brûle",
+    "en": "Day 4 — Power, heat, and why things burn"
+  },
+  "summary": {
+    "fr": "P = U×I, échauffement, fusibles, et injection prudente.",
+    "en": "P = V×I, heating, fuses, and careful injection."
+  },
+  "qcm": [
+    {
+      "id": "d4q1",
+      "prompt": {
+        "fr": "On mesure une résistance…",
+        "en": "You measure resistance…"
+      },
+      "choices": [
+        {
+          "fr": "carte allumée",
+          "en": "board on"
+        },
+        {
+          "fr": "carte hors tension",
+          "en": "board off"
+        },
+        {
+          "fr": "sous 230 V",
+          "en": "at 230 V"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "Hors tension.",
+        "en": "Unpowered."
+      }
+    },
+    {
+      "id": "d4q2",
+      "prompt": {
+        "fr": "Mode diode, 0,55 V, c'est souvent…",
+        "en": "Diode mode, 0.55 V, is often…"
+      },
+      "choices": [
+        {
+          "fr": "un court",
+          "en": "a short"
+        },
+        {
+          "fr": "une jonction silicium",
+          "en": "a silicon junction"
+        },
+        {
+          "fr": "un fil coupé",
+          "en": "a cut wire"
+        }
+      ],
+      "answer_index": 1,
+      "explain": {
+        "fr": "Seuil typique.",
+        "en": "Typical drop."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "La puissance P = U × I dit combien d'énergie devient chaleur chaque seconde.\n\nUne résistance de 10 Ω sous 12 V : I = 1,2 A, P = 14,4 W. Ça chauffe fort.\nLa même sous 1,2 V : P = 0,144 W. Presque rien.\n\nUn court-circuit sur 12 V avec une alim costaud : le courant n'est limité que par les pistes et les câbles. D'où l'injection : on utilise une alimentation de labo, tension juste (souvent 1 V pour trouver un court, ou 12 V), et une limite de courant basse (0,5–2 A). Le composant en court chauffe, la caméra thermique le voit, et on n'incendie pas la carte.\n\nUn fusible ou une résistance shunt existe pour ouvrir le circuit quand I devient trop grand. Sur certaines GPU, le 8-pin ou un MOSFET d'entrée joue ce rôle malgré lui… en brûlant.",
+        "en": "Power P = V × I tells how much energy becomes heat each second.\n\nA 10 Ω resistor at 12 V: I = 1.2 A, P = 14.4 W. That gets hot.\nThe same at 1.2 V: P = 0.144 W. Almost nothing.\n\nA short on 12 V with a strong PSU: current is limited only by traces and cables. Hence injection: a bench supply, a sensible voltage (often 1 V to find a short, or 12 V), and a low current limit (0.5–2 A). The shorted part heats up, the thermal camera sees it, and you do not set the board on fire.\n\nA fuse or shunt resistor opens the circuit when I gets too large. On some GPUs the 8-pin or an input MOSFET does that job by accident… by burning."
+      }
+    },
+    {
+      "kind": "interactive",
+      "widget": "ohm_sim",
+      "title": {
+        "fr": "Rappel simulateur Ohm",
+        "en": "Ohm simulator recap"
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d4e1",
+          "prompt": {
+            "fr": "5 V et 2 A → P = ?",
+            "en": "5 V and 2 A → P = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 10,
+          "unit": "W",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "P=U×I=10 W.",
+            "en": "P=V×I=10 W."
+          }
+        },
+        {
+          "id": "d4e2",
+          "prompt": {
+            "fr": "12 V, R=6 Ω → P = ?",
+            "en": "12 V, R=6 Ω → P = ?"
+          },
+          "answer_kind": "numeric",
+          "answer": 24,
+          "unit": "W",
+          "tolerance": 0.05,
+          "explain": {
+            "fr": "I=2 A, P=24 W.",
+            "en": "I=2 A, P=24 W."
+          }
+        },
+        {
+          "id": "d4e3",
+          "prompt": {
+            "fr": "Pour trouver un court sans cramer la carte, on…",
+            "en": "To find a short without burning the board, you…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "injectes 12 V sans limite",
+              "en": "inject 12 V with no limit"
+            },
+            {
+              "fr": "limites le courant et regardes la chaleur",
+              "en": "limit current and watch heat"
+            },
+            {
+              "fr": "tapes la carte",
+              "en": "hit the board"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Injection limitée + thermique.",
+            "en": "Limited injection + thermal."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "P = U×I. Plus I est grand, plus ça chauffe. Injection = tension + limite de courant.",
+        "en": "P = V×I. Larger I means more heat. Injection = voltage + current limit."
+      }
+    }
+  ],
+  "unlocks_cases": [
+    "case-02-vram-cap"
+  ],
+  "stub": false,
+  "minutes": 60
+}

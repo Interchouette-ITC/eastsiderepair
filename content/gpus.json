@@ -1,0 +1,145 @@
+[
+  {
+    "id": "gtx1060",
+    "name": "GeForce GTX 1060",
+    "vendor": "NVIDIA",
+    "year": 2016,
+    "tdp_w": 120,
+    "memory": "6 GB GDDR5",
+    "notes_fr": "Pascal, 8-pin souvent, bon terrain d'entraînement.",
+    "notes_en": "Pascal, often 8-pin, good training board.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "gtx1080",
+    "name": "GeForce GTX 1080",
+    "vendor": "NVIDIA",
+    "year": 2016,
+    "tdp_w": 180,
+    "memory": "8 GB GDDR5X",
+    "notes_fr": "Étage 12 V costaud, MOSFET d'entrée classique.",
+    "notes_en": "Beefy 12 V stage, classic input MOSFET.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "gtx1660s",
+    "name": "GeForce GTX 1660 Super",
+    "vendor": "NVIDIA",
+    "year": 2019,
+    "tdp_w": 125,
+    "memory": "6 GB GDDR6",
+    "notes_fr": "Turing sans RT, BIOS souvent en cause si rails OK.",
+    "notes_en": "Turing without RT, BIOS often the issue if rails are OK.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rtx2060",
+    "name": "GeForce RTX 2060",
+    "vendor": "NVIDIA",
+    "year": 2019,
+    "tdp_w": 160,
+    "memory": "6 GB GDDR6",
+    "notes_fr": "Première vague RT, VRM milieu de gamme.",
+    "notes_en": "First RT wave, mid-range VRM.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rtx2070",
+    "name": "GeForce RTX 2070",
+    "vendor": "NVIDIA",
+    "year": 2018,
+    "tdp_w": 175,
+    "memory": "8 GB GDDR6",
+    "notes_fr": "Phases VRM à comparer une à une.",
+    "notes_en": "Compare VRM phases one by one.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rtx2080ti",
+    "name": "GeForce RTX 2080 Ti",
+    "vendor": "NVIDIA",
+    "year": 2018,
+    "tdp_w": 250,
+    "memory": "11 GB GDDR6",
+    "notes_fr": "Gros BGA, sensible flexion / reflow.",
+    "notes_en": "Large BGA, sensitive to flex / reflow.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rtx3070",
+    "name": "GeForce RTX 3070",
+    "vendor": "NVIDIA",
+    "year": 2020,
+    "tdp_w": 220,
+    "memory": "8 GB GDDR6",
+    "notes_fr": "Beaucoup de MLCC au dos, courts mémoire classiques.",
+    "notes_en": "Many backside MLCCs, classic memory shorts.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rtx3080",
+    "name": "GeForce RTX 3080",
+    "vendor": "NVIDIA",
+    "year": 2020,
+    "tdp_w": 320,
+    "memory": "10 GB GDDR6X",
+    "notes_fr": "12-pin / 8-pin, courant énorme, connecteurs qui chauffent.",
+    "notes_en": "12-pin / 8-pin, huge current, hot connectors.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rtx4070",
+    "name": "GeForce RTX 4070",
+    "vendor": "NVIDIA",
+    "year": 2023,
+    "tdp_w": 200,
+    "memory": "12 GB GDDR6X",
+    "notes_fr": "Ada, 12VHPWR : inspection connecteur obligatoire.",
+    "notes_en": "Ada, 12VHPWR: connector inspection is mandatory.",
+    "accent": "#76b900"
+  },
+  {
+    "id": "rx580",
+    "name": "Radeon RX 580",
+    "vendor": "AMD",
+    "year": 2017,
+    "tdp_w": 185,
+    "memory": "8 GB GDDR5",
+    "notes_fr": "Polaris, PWM et VRM très documentés en réparation.",
+    "notes_en": "Polaris, PWM and VRM well known in repair.",
+    "accent": "#ed1c24"
+  },
+  {
+    "id": "rx5700xt",
+    "name": "Radeon RX 5700 XT",
+    "vendor": "AMD",
+    "year": 2019,
+    "tdp_w": 225,
+    "memory": "8 GB GDDR6",
+    "notes_fr": "RDNA1, rails mémoire à surveiller.",
+    "notes_en": "RDNA1, watch memory rails.",
+    "accent": "#ed1c24"
+  },
+  {
+    "id": "rx6700xt",
+    "name": "Radeon RX 6700 XT",
+    "vendor": "AMD",
+    "year": 2021,
+    "tdp_w": 230,
+    "memory": "12 GB GDDR6",
+    "notes_fr": "RDNA2, puces GDDR tout autour du die.",
+    "notes_en": "RDNA2, GDDR chips around the die.",
+    "accent": "#ed1c24"
+  },
+  {
+    "id": "rx7800xt",
+    "name": "Radeon RX 7800 XT",
+    "vendor": "AMD",
+    "year": 2023,
+    "tdp_w": 263,
+    "memory": "16 GB GDDR6",
+    "notes_fr": "RDNA3, VRM dense, diagnostic patient.",
+    "notes_en": "RDNA3, dense VRM, patient diagnosis.",
+    "accent": "#ed1c24"
+  }
+]

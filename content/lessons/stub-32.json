@@ -1,0 +1,32 @@
+{
+  "id": "stub-32",
+  "track": "main",
+  "order": 32,
+  "month": 10,
+  "day": 15,
+  "stub": true,
+  "minutes": 60,
+  "title": {
+    "fr": "Mois 10 — Arbre de diagnostic",
+    "en": "Month 10 — Diagnosis tree"
+  },
+  "summary": {
+    "fr": "Stub : le cours complet sera ajouté dans le fichier JSON de cette leçon.",
+    "en": "Stub: the full lesson will be added in this lesson's JSON file."
+  },
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "À venir",
+        "en": "Coming soon"
+      },
+      "body": {
+        "fr": "Cette leçon fait partie du plan 12 mois (mois 10). Le contenu détaillé sera ajouté ici. En attendant, révise les jours 1 à 10 et entraîne-toi dans l'atelier.",
+        "en": "This lesson belongs to the 12-month plan (month 10). Detailed content will be added here. Meanwhile, review days 1–10 and practise on the bench."
+      }
+    }
+  ],
+  "qcm": [],
+  "unlocks_cases": []
+}

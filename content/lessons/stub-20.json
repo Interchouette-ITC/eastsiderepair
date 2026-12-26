@@ -1,0 +1,32 @@
+{
+  "id": "stub-20",
+  "track": "main",
+  "order": 20,
+  "month": 4,
+  "day": 20,
+  "stub": true,
+  "minutes": 60,
+  "title": {
+    "fr": "Mois 4 — Séquence d'allumage des rails",
+    "en": "Month 4 — Rail power sequence"
+  },
+  "summary": {
+    "fr": "Stub : le cours complet sera ajouté dans le fichier JSON de cette leçon.",
+    "en": "Stub: the full lesson will be added in this lesson's JSON file."
+  },
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "À venir",
+        "en": "Coming soon"
+      },
+      "body": {
+        "fr": "Cette leçon fait partie du plan 12 mois (mois 4). Le contenu détaillé sera ajouté ici. En attendant, révise les jours 1 à 10 et entraîne-toi dans l'atelier.",
+        "en": "This lesson belongs to the 12-month plan (month 4). Detailed content will be added here. Meanwhile, review days 1–10 and practise on the bench."
+      }
+    }
+  ],
+  "qcm": [],
+  "unlocks_cases": []
+}

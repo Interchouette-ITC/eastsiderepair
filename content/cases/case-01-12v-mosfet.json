@@ -1,0 +1,321 @@
+{
+  "id": "case-01-12v-mosfet",
+  "gpu_id": "gtx1080",
+  "title": {
+    "fr": "GTX 1080 — court 12 V, MOSFET d'entrée",
+    "en": "GTX 1080 — 12 V short, input MOSFET"
+  },
+  "brief": {
+    "fr": "La carte fait disjoncter l'alim dès qu'on branche le 8-pin. Pas d'image. Tu es à l'établi, sans fumée.",
+    "en": "The card trips the PSU as soon as the 8-pin is plugged. No image. You are at the bench, no fumes."
+  },
+  "symptoms": {
+    "fr": "Court franc sur le 12 V. Ventilos morts.",
+    "en": "Hard short on 12 V. Fans dead."
+  },
+  "difficulty": 1,
+  "unlock_after": [
+    "day-02"
+  ],
+  "parts": [
+    {
+      "id": "PCIE8",
+      "label": "8-pin",
+      "name": {
+        "fr": "Connecteur 8 broches",
+        "en": "8-pin connector"
+      },
+      "side": "front",
+      "x": 88,
+      "y": 18,
+      "kind": "connector",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "Q12",
+      "label": "Q12",
+      "name": {
+        "fr": "MOSFET d'entrée 12 V",
+        "en": "12 V input MOSFET"
+      },
+      "side": "front",
+      "x": 78,
+      "y": 28,
+      "kind": "mosfet",
+      "failed": true,
+      "visual_fault": "boîtier fendu / cracked package",
+      "visual_ok": "MOSFET neuf"
+    },
+    {
+      "id": "C12",
+      "label": "C12",
+      "name": {
+        "fr": "Condo 12 V",
+        "en": "12 V capacitor"
+      },
+      "side": "front",
+      "x": 70,
+      "y": 22,
+      "kind": "cap",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "VRM",
+      "label": "VRM",
+      "name": {
+        "fr": "Étage VRM",
+        "en": "VRM stage"
+      },
+      "side": "front",
+      "x": 48,
+      "y": 30,
+      "kind": "vrm",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "name": {
+        "fr": "Die GPU",
+        "en": "GPU die"
+      },
+      "side": "front",
+      "x": 50,
+      "y": 55,
+      "kind": "gpu",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "MEM",
+      "label": "VRAM",
+      "name": {
+        "fr": "Mémoires",
+        "en": "Memory chips"
+      },
+      "side": "front",
+      "x": 32,
+      "y": 55,
+      "kind": "vram",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "BIOS",
+      "label": "BIOS",
+      "name": {
+        "fr": "Puce BIOS",
+        "en": "BIOS chip"
+      },
+      "side": "back",
+      "x": 22,
+      "y": 40,
+      "kind": "bios",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "GND",
+      "label": "GND",
+      "name": {
+        "fr": "Masse",
+        "en": "Ground"
+      },
+      "side": "front",
+      "x": 10,
+      "y": 80,
+      "kind": "gnd",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    },
+    {
+      "id": "R12",
+      "label": "12V",
+      "name": {
+        "fr": "Rail 12 V",
+        "en": "12 V rail"
+      },
+      "side": "front",
+      "x": 82,
+      "y": 40,
+      "kind": "rail",
+      "failed": false,
+      "visual_fault": "",
+      "visual_ok": "propre / clean"
+    }
+  ],
+  "probes": [
+    {
+      "target": "R12",
+      "mode": "ohm",
+      "faulty": 0.2,
+      "healthy": 850
+    },
+    {
+      "target": "Q12",
+      "mode": "ohm",
+      "faulty": 0.3,
+      "healthy": 12000
+    },
+    {
+      "target": "Q12",
+      "mode": "diode",
+      "faulty": 0.002,
+      "healthy": 0.48
+    },
+    {
+      "target": "C12",
+      "mode": "ohm",
+      "faulty": 0.4,
+      "healthy": 900
+    },
+    {
+      "target": "R12",
+      "mode": "diode",
+      "faulty": 0.001,
+      "healthy": 0.42
+    },
+    {
+      "target": "R12",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 12.0
+    },
+    {
+      "target": "VCORE",
+      "mode": "voltage",
+      "faulty": 0.0,
+      "healthy": 1.0
+    },
+    {
+      "target": "GPU",
+      "mode": "ohm",
+      "faulty": 45,
+      "healthy": 45
+    }
+  ],
+  "thermal_hot": [
+    "Q12"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "action": "ohm",
+      "target": "R12",
+      "hint": {
+        "fr": "Mesure d'abord le 12 V vers la masse, carte hors tension.",
+        "en": "First measure 12 V to ground, board unpowered."
+      }
+    },
+    {
+      "id": "s2",
+      "action": "diode",
+      "target": "Q12",
+      "hint": {
+        "fr": "Passe en mode diode sur Q12.",
+        "en": "Switch to diode mode on Q12."
+      }
+    },
+    {
+      "id": "s3",
+      "action": "bench_psu",
+      "target": "R12",
+      "hint": {
+        "fr": "Injecte 1 V / 1 A max pour confirmer sans cramer.",
+        "en": "Inject 1 V / 1 A max to confirm without burning."
+      }
+    },
+    {
+      "id": "s4",
+      "action": "thermal",
+      "target": "Q12",
+      "hint": {
+        "fr": "La caméra doit montrer Q12 qui chauffe.",
+        "en": "The camera should show Q12 heating."
+      }
+    },
+    {
+      "id": "s5",
+      "action": "flux",
+      "target": "Q12",
+      "hint": {
+        "fr": "Pose du flux sur Q12 avant de chauffer.",
+        "en": "Apply flux on Q12 before heating."
+      }
+    },
+    {
+      "id": "s6",
+      "action": "hot_air",
+      "target": "Q12",
+      "hint": {
+        "fr": "Air chaud ~350 °C, flux 40. Trop chaud = pads morts.",
+        "en": "Hot air ~350 °C, flow 40. Too hot = dead pads."
+      },
+      "need_flux": true,
+      "temp_min": 320,
+      "temp_max": 380,
+      "flow_min": 30,
+      "flow_max": 55
+    },
+    {
+      "id": "s7",
+      "action": "replace",
+      "target": "Q12",
+      "hint": {
+        "fr": "Pose un MOSFET neuf, même brochage.",
+        "en": "Fit a new MOSFET, same pinout."
+      }
+    },
+    {
+      "id": "s8",
+      "action": "ohm",
+      "target": "R12",
+      "hint": {
+        "fr": "Remesure le 12 V : le court doit avoir disparu.",
+        "en": "Remeasure 12 V: the short must be gone."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "fr": "Hors tension, 12 V à 0,2 Ω = court. Ne branche pas l'alim PC.",
+      "en": "Unpowered, 12 V at 0.2 Ω = short. Do not plug the PC PSU."
+    },
+    {
+      "fr": "Q12 en diode à 0,00 V est le coupable probable.",
+      "en": "Q12 at 0.00 V in diode mode is the likely culprit."
+    },
+    {
+      "fr": "Injection 1 V + caméra : le MOSFET claqué chauffe.",
+      "en": "1 V injection + camera: the failed MOSFET heats up."
+    }
+  ],
+  "why": {
+    "fr": "Un MOSFET d'entrée claqué met le 12 V à la masse. L'alim se protège. On confirme au multimètre, on localise à la chaleur, on remplace, on remesure avant 12 V.",
+    "en": "A shorted input MOSFET ties 12 V to ground. The PSU protects itself. Confirm with the meter, locate with heat, replace, remeasure before 12 V."
+  },
+  "practices": [
+    {
+      "fr": "Toujours mesurer hors tension avant d'alimenter.",
+      "en": "Always measure unpowered before applying power."
+    },
+    {
+      "fr": "Limite de courant basse pendant l'injection.",
+      "en": "Keep a low current limit during injection."
+    },
+    {
+      "fr": "Flux + température maîtrisée, jamais 450 °C.",
+      "en": "Flux + controlled temperature, never 450 °C."
+    }
+  ]
+}

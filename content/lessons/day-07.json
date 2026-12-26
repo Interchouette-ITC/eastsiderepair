@@ -1,0 +1,159 @@
+{
+  "id": "day-07",
+  "track": "main",
+  "order": 7,
+  "month": 2,
+  "day": 7,
+  "title": {
+    "fr": "Jour 7 — Les bobines (inductances)",
+    "en": "Day 7 — Inductors (coils)"
+  },
+  "summary": {
+    "fr": "La bobine du VRM, le sifflement, et le rôle dans un buck.",
+    "en": "The VRM coil, coil whine, and the role inside a buck."
+  },
+  "qcm": [
+    {
+      "id": "d7q1",
+      "prompt": {
+        "fr": "VCORE est de l'ordre de…",
+        "en": "VCORE is on the order of…"
+      },
+      "choices": [
+        {
+          "fr": "1 V",
+          "en": "1 V"
+        },
+        {
+          "fr": "19 V",
+          "en": "19 V"
+        },
+        {
+          "fr": "230 V",
+          "en": "230 V"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "~1 V.",
+        "en": "~1 V."
+      }
+    },
+    {
+      "id": "d7q2",
+      "prompt": {
+        "fr": "Avant une mesure de résistance, on…",
+        "en": "Before a resistance measurement, you…"
+      },
+      "choices": [
+        {
+          "fr": "décharges / attends",
+          "en": "discharge / wait"
+        },
+        {
+          "fr": "lances un benchmark",
+          "en": "run a benchmark"
+        },
+        {
+          "fr": "montes à 24 V",
+          "en": "raise to 24 V"
+        }
+      ],
+      "answer_index": 0,
+      "explain": {
+        "fr": "Condos chargés = mesure fausse.",
+        "en": "Charged caps = wrong reading."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "kind": "theory",
+      "title": {
+        "fr": "Cours magistral",
+        "en": "Lecture"
+      },
+      "body": {
+        "fr": "Une bobine (inductance) stocke de l'énergie dans un champ magnétique. Unité : henry (H), en pratique µH.\n\nElle s'oppose aux variations rapides du courant. Dans un convertisseur buck (on verra au mois 4), le MOSFET hache le 12 V, la bobine lisse ce hachage, les condos finissent le travail. Résultat : 1 V propre pour le GPU.\n\nVisuellement : cubes gris ou noirs près des phases VRM, parfois marqués R47 (0,47 µH) etc.\n\nPannes : bobine fissurée, soudure cassée, ou plus rarement court interne. Un sifflement (coil whine) est souvent normal à forte charge ; un sifflement + rail absent ne l'est pas.\n\nMesure Ω d'une bobine saine : très faible (presque un fil). Ça ne veut PAS dire court-circuit du rail : tu dois mesurer le rail par rapport à la masse, pas les deux bouts de la bobine entre eux seulement.",
+        "en": "An inductor stores energy in a magnetic field. Unit: henry (H), in practice µH.\n\nIt opposes fast current changes. In a buck converter (month 4), the MOSFET chops 12 V, the coil smooths that chopping, capacitors finish the job. Result: clean ~1 V for the GPU.\n\nLook: grey or black cubes near VRM phases, sometimes marked R47 (0.47 µH) etc.\n\nFaults: cracked coil, cracked joint, or rarely an internal short. Coil whine is often normal at high load; whine + missing rail is not.\n\nΩ across a healthy coil: very low (almost a wire). That does NOT mean the rail is shorted: measure the rail to ground, not only both ends of the coil."
+      }
+    },
+    {
+      "kind": "exercise",
+      "title": {
+        "fr": "TD / Exercices",
+        "en": "Workshop / Exercises"
+      },
+      "items": [
+        {
+          "id": "d7e1",
+          "prompt": {
+            "fr": "L'unité d'inductance est…",
+            "en": "The unit of inductance is…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "le farad",
+              "en": "farad"
+            },
+            {
+              "fr": "le henry",
+              "en": "henry"
+            },
+            {
+              "fr": "le watt",
+              "en": "watt"
+            }
+          ],
+          "answer_index": 1,
+          "explain": {
+            "fr": "Henry.",
+            "en": "Henry."
+          }
+        },
+        {
+          "id": "d7e2",
+          "prompt": {
+            "fr": "Dans un buck, la bobine sert surtout à…",
+            "en": "In a buck, the coil mainly…"
+          },
+          "answer_kind": "choice",
+          "choices": [
+            {
+              "fr": "lisser le courant haché",
+              "en": "smooth the chopped current"
+            },
+            {
+              "fr": "stocker le BIOS",
+              "en": "store the BIOS"
+            },
+            {
+              "fr": "isoler le HDMI",
+              "en": "isolate HDMI"
+            }
+          ],
+          "answer_index": 0,
+          "explain": {
+            "fr": "Filtre avec les condos.",
+            "en": "Filters with the caps."
+          }
+        }
+      ]
+    },
+    {
+      "kind": "recap",
+      "title": {
+        "fr": "Récap",
+        "en": "Recap"
+      },
+      "body": {
+        "fr": "Bobine = inertie du courant. Buck = MOSFET + bobine + condos. Ω faible aux bornes d'une bobine = normal.",
+        "en": "Coil = current inertia. Buck = MOSFET + coil + caps. Low Ω across a coil = normal."
+      }
+    }
+  ],
+  "unlocks_cases": [],
+  "stub": false,
+  "minutes": 60
+}
