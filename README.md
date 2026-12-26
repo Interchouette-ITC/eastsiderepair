@@ -1,49 +1,69 @@
 # EastSideRepair
 
-**FR.** EastSideRepair est un jeu d'apprentissage de bureau (Linux d'abord, aussi Windows et macOS) pour apprendre l'électronique depuis zéro, puis la réparation de cartes graphiques. Marque **Interchouette (ITC)**. Pas d'outils réels, pas de fumée de plomb.
+**FR.** EastSideRepair est un jeu d'apprentissage de bureau pour apprendre l'électronique depuis zéro, puis la réparation de cartes graphiques. Marque **Interchouette (ITC)**. Pas d'outils réels, pas de fumée de plomb.
 
-**EN.** EastSideRepair is a desktop learning game (Linux first, also Windows/macOS) that teaches electronics from zero, then GPU board-level repair. Brand **Interchouette (ITC)**. No real tools, no lead fumes.
+**EN.** EastSideRepair is a desktop learning game that teaches electronics from zero, then GPU board-level repair. Brand **Interchouette (ITC)**. No real tools, no lead fumes.
 
-Stack: Rust, Tauri 2, Leptos (WASM, CSR), Trunk. The same frontend builds as a plain web app.
+## Stack
+
+- `esr-core` : logique pure Rust, cas NorthWestRepair, score, tests.
+- Coquille **Tauri 2 + Leptos** : menus, cours, TD, QCM, progression, choix des cas, debriefs.
+- Établi **Makepad** (`esr-bench`) : carte GPU 3D, outils, multimètre, injection, caméra thermique, air chaud.
+
+Prototype : l'établi Makepad natif s'ouvre et se manipule sous Linux/X11. Le build WASM Makepad compile, mais au chargement il panique (`no filesystem on this platform`, `std::env::temp_dir`) et l'iframe reste noire. L'application de bureau lance donc l'établi comme fenêtre native. Dans le navigateur, l'établi 2D Leptos reste jouable.
 
 ## Ce que contient cette version / What this build includes
 
-- Piste **Bases de physique-chimie** (3 leçons)
-- **Jour 1** (électricité, Ohm, puissance) et **Jour 2** (série/parallèle) avec QCM de rappel
-- Labo : simulateur loi d'Ohm + multimètre virtuel
-- Atelier : 5 cas complets (court 12 V, condo VRAM, PWM mort, BGA fissuré, BIOS corrompu)
-- 10 modèles GPU, faces avant/arrière, outils, indices, score, succès
-- Tuteur IA optionnel (URL Ollama), désactivé par défaut
-- Jalons pour le reste du plan 12 mois
+- Bases de physique-chimie, Jour 1, Jour 2 avec QCM
+- 5 cas jouables : NWR-001, NWR-048, NWR-002, NWR-019, NWR-013
+- Catalogue de recherche : `content/research/nwr/` (83 cas). Les champs nuls restent inconnus.
 
 ## Debian / Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential pkg-config curl \
+sudo apt install -y build-essential pkg-config clang curl \
   libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
-  librsvg2-dev patchelf libxdo-dev libssl-dev
+  librsvg2-dev patchelf libxdo-dev libssl-dev \
+  libx11-dev libxcursor-dev libxkbcommon-dev libxrandr-dev libxi-dev \
+  libgl1-mesa-dev libegl1-mesa-dev libasound2-dev
 
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 rustup target add wasm32-unknown-unknown
 cargo install trunk --locked
 cargo install tauri-cli --locked
+cargo install --git https://github.com/makepad/makepad --branch main cargo-makepad --locked
+cargo makepad wasm install-toolchain
 ```
 
-### Web (WASM)
+### Cours (Leptos)
 
 ```bash
+unset NO_COLOR
 trunk serve --config crates/esr-ui/Trunk.toml
 # http://127.0.0.1:1420
-trunk build --release --config crates/esr-ui/Trunk.toml
-# sortie / output: dist/
+```
+
+### Établi 3D (Makepad, natif)
+
+```bash
+ESR_CASE=nwr-001 cargo run -p esr-bench
 ```
 
 ### Application Tauri
 
 ```bash
+cargo build -p esr-bench
 cargo tauri dev
-cargo tauri build
+```
+
+Depuis un cas, **Ouvrir l'établi 3D** lance `esr-bench`.
+
+### WASM Makepad (prototype, ne démarre pas encore)
+
+```bash
+cargo makepad wasm build -p esr-bench --release
+# sortie : target/makepad-wasm-app/release/esr-bench
+# servir avec Cross-Origin-Opener-Policy et Cross-Origin-Embedder-Policy
 ```
 
 ### Tests
@@ -55,9 +75,7 @@ cargo clippy -p esr-ui --target wasm32-unknown-unknown -- -D warnings
 cargo test -p esr-core
 ```
 
-## Windows / macOS
-
-Install Rust, Trunk, and the Tauri prerequisites for your OS ([Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/)), then the same `trunk` and `cargo tauri` commands.
+GitHub Actions may not start on this organisation while billing or the spending limit blocks runners. Local checks are the ones that count until that is fixed.
 
 ## Licence
 
