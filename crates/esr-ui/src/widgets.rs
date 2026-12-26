@@ -82,7 +82,12 @@ pub fn SevenSeg(text: Signal<String>, tone: &'static str) -> impl IntoView {
         spawn_raf({
             let canvas = canvas.clone();
             move |_t| {
-                draw_seven_seg(&canvas, &shown.get_untracked(), tone);
+                if !canvas.is_connected() {
+                    return;
+                }
+                if let Some(text) = shown.try_get_untracked() {
+                    draw_seven_seg(&canvas, &text, tone);
+                }
             }
         });
     });
@@ -130,8 +135,14 @@ pub fn Ammeter(amps: Signal<f32>, max: f32) -> impl IntoView {
         spawn_raf({
             let canvas = canvas.clone();
             move |_t| {
-                let target = amps.get_untracked();
-                let cur = needle.get_untracked();
+                if !canvas.is_connected() {
+                    return;
+                }
+                let (Some(target), Some(cur)) =
+                    (amps.try_get_untracked(), needle.try_get_untracked())
+                else {
+                    return;
+                };
                 let next = cur + (target - cur) * 0.18;
                 needle.set(next);
                 draw_ammeter(&canvas, next, max);

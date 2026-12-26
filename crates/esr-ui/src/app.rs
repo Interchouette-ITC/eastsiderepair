@@ -34,6 +34,7 @@ pub fn App() -> impl IntoView {
     let lesson_id = RwSignal::new(String::from("bases-01"));
     let case_id = RwSignal::new(String::from("nwr-001"));
     let session = RwSignal::new(None::<Session>);
+    let in_session = RwSignal::new(false);
     let lang = Signal::derive(move || progress.get().lang);
 
     spawn_interval(50, move || {
@@ -43,11 +44,18 @@ pub fn App() -> impl IntoView {
             }
         });
     });
+    spawn_interval(1000, move || {
+        spawn_local(async move {
+            if let Some(saved) = load_tauri_save().await {
+                progress.update(|p| p.merge(&saved));
+            }
+        });
+    });
 
-    let persist = move || save_progress(&progress.get());
+    let persist = move || save_progress(&progress.get_untracked());
     spawn_local(async move {
         if let Some(saved) = load_tauri_save().await {
-            progress.set(saved);
+            progress.update(|p| p.merge(&saved));
         }
     });
 
@@ -79,12 +87,12 @@ pub fn App() -> impl IntoView {
                 {move || match screen.get() {
                     Screen::Home => home_view(progress, screen, lang).into_any(),
                     Screen::Cours => cours_view(progress, screen, lesson_id, lang).into_any(),
-                    Screen::Lesson => lesson_view(progress, screen, lesson_id, lang, persist).into_any(),
+                    Screen::Lesson => lesson_view(progress, screen, lesson_id, case_id, session, lang, persist, in_session).into_any(),
                     Screen::Lab => lab_view(lang).into_any(),
                     Screen::Career => career_view(progress, lang, persist).into_any(),
-                    Screen::Session => session_view(progress, screen, lesson_id, lang, persist).into_any(),
+                    Screen::Session => session_view(progress, screen, lesson_id, case_id, session, lang, persist, in_session).into_any(),
                     Screen::Atelier => atelier_view(progress, screen, case_id, session, lang).into_any(),
-                    Screen::Repair => repair_view(progress, screen, session, lang, persist).into_any(),
+                    Screen::Repair => repair_view(progress, screen, session, lang, persist, in_session).into_any(),
                     Screen::About => about_view(lang).into_any(),
                     Screen::Settings => settings_view(progress, lang, persist).into_any(),
                 }}
@@ -144,6 +152,12 @@ fn home_view(
                     <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Entrer à l'atelier", "Enter the workshop")}</button>
                 </p>
                 <p class="muted">{move || format!("{} · XP {}", t(lang.get(), "Progression", "Progress"), progress.get().xp)}</p>
+                {move || {
+                    let done = progress.get().sessions_done.clone();
+                    (!done.is_empty()).then(|| view! {
+                        <p class="ok">{format!("{} : {}", t(lang.get(), "Séance enregistrée", "Session recorded"), done.join(", "))}</p>
+                    })
+                }}
             </div>
             <div class="card">
                 <h2>{move || t(lang.get(), "Succès", "Achievements")}</h2>
@@ -207,12 +221,16 @@ fn cours_view(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn lesson_view(
     progress: RwSignal<Progress>,
     screen: RwSignal<Screen>,
     lesson_id: RwSignal<String>,
+    case_id: RwSignal<String>,
+    session: RwSignal<Option<Session>>,
     lang: Signal<Lang>,
     persist: impl Fn() + Copy + Send + 'static,
+    in_session: RwSignal<bool>,
 ) -> impl IntoView {
     let qcm_idx = RwSignal::new(0usize);
     let qcm_ok = RwSignal::new(true);
@@ -237,7 +255,13 @@ fn lesson_view(
                 }
                 let lecture = if l == Lang::Fr { lesson.lecture_fr.clone() } else { lesson.lecture_en.clone() };
                 view! {
-                    <button class="ghost" on:click=move |_| screen.set(Screen::Cours)>{t(l, "← Cours", "← Lessons")}</button>
+                    <button class="ghost" on:click=move |_| {
+                        if in_session.get() {
+                            screen.set(Screen::Session);
+                        } else {
+                            screen.set(Screen::Cours);
+                        }
+                    }>{if in_session.get() { t(l, "← Séance", "← Session") } else { t(l, "← Cours", "← Lessons") }}</button>
                     <h2>{lesson.title.get(l).to_string()}</h2>
                     {if !lesson.qcm.is_empty() && !qcm_done.get() {
                         let item = lesson.qcm[qcm_idx.get().min(lesson.qcm.len()-1)].clone();
@@ -314,15 +338,12 @@ fn lesson_view(
                                 }
                             }).collect_view()}
                             <p><strong>{t(l, "Récap : ", "Recap: ")}</strong>{lesson.recap.get(l).to_string()}</p>
-                            {drill_for(&lesson.id).map(|(case_id, fr, en)| view! {
+                            {drill_for(&lesson.id).map(|(drill_id, fr, en)| view! {
                                 <div class="card">
                                     <h3>{t(l, "Mini-exercice établi", "Bench mini-exercise")}</h3>
                                     <p>{t(l, fr, en)}</p>
                                     <button class="primary" on:click=move |_| {
-                                        let screens = progress.get_untracked().bench_screens.clamp(1, 3);
-                                        if !launch_native_bench(case_id, screens) {
-                                            screen.set(Screen::Atelier);
-                                        }
+                                        open_case_or_bench(drill_id, progress, screen, case_id, session);
                                     }>{t(l, "Ouvrir l'exercice", "Open the exercise")}</button>
                                 </div>
                             })}
@@ -332,7 +353,11 @@ fn lesson_view(
                                 move |_| {
                                     progress.update(|p| p.complete_lesson(&lid, xp));
                                     persist();
-                                    screen.set(Screen::Cours);
+                                    if in_session.get() {
+                                        screen.set(Screen::Session);
+                                    } else {
+                                        screen.set(Screen::Cours);
+                                    }
                                 }
                             }>{t(l, "Leçon terminée", "Lesson complete")}</button>
                         }.into_any()
@@ -593,70 +618,133 @@ fn rank_label(rank: &str, lang: Lang) -> &'static str {
     }
 }
 
+fn sunday_lesson(progress: &Progress) -> String {
+    for id in ["bases-01", "bases-02", "bases-03"] {
+        if !progress.lesson_done(id) {
+            return id.into();
+        }
+    }
+    if progress.sessions_done.is_empty() {
+        return "day-01".into();
+    }
+    for id in [
+        "day-01", "day-02", "day-03", "day-04", "day-05", "day-06", "day-07",
+    ] {
+        if !progress.lesson_done(id) {
+            return id.into();
+        }
+    }
+    "day-07".into()
+}
+
+fn open_case_or_bench(
+    case: &str,
+    progress: RwSignal<Progress>,
+    screen: RwSignal<Screen>,
+    case_id: RwSignal<String>,
+    session: RwSignal<Option<Session>>,
+) {
+    let screens = progress.get_untracked().bench_screens.clamp(1, 3);
+    if launch_native_bench(case, screens) {
+        return;
+    }
+    if let Some(repair) = esr_core::case_by_id(case) {
+        case_id.set(case.to_string());
+        session.set(Some(Session::start(repair)));
+        screen.set(Screen::Repair);
+    } else {
+        screen.set(Screen::Atelier);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn session_view(
     progress: RwSignal<Progress>,
     screen: RwSignal<Screen>,
     lesson_id: RwSignal<String>,
+    case_id_sig: RwSignal<String>,
+    session: RwSignal<Option<Session>>,
     lang: Signal<Lang>,
     persist: impl Fn() + Copy + Send + 'static,
+    in_session: RwSignal<bool>,
 ) -> impl IntoView {
-    let next = lessons()
-        .into_iter()
-        .find(|lesson| !lesson.stub && !progress.get().lesson_done(&lesson.id))
-        .map(|lesson| lesson.id)
-        .unwrap_or_else(|| "day-07".into());
-    let drill = drill_for(&next).map(|item| item.0).unwrap_or("niveau-0");
-    let case_id = cases()
-        .into_iter()
-        .find(|case| {
-            !case.id.starts_with("niveau-")
-                && case_unlocked(
-                    &progress.get(),
-                    &case.requires_lessons,
-                    &case.requires_cases,
-                )
-                && !progress.get().case_done(&case.id)
-        })
-        .map(|case| case.id)
-        .unwrap_or_else(|| "nwr-001".into());
+    spawn_local(async move {
+        if let Some(saved) = load_tauri_save().await {
+            progress.update(|p| p.merge(&saved));
+        }
+    });
     view! {
         <div class="card">
             <h2>{move || t(lang.get(), "Séance du dimanche", "Sunday session")}</h2>
             <p>{move || t(lang.get(),
                 "QCM, puis cours, puis TD, puis l'exercice d'établi, puis un cas.",
                 "Quiz, then lecture, then exercises, then the bench drill, then one case.")}</p>
-            <p class="muted">{format!("{} · {} · {}", next, drill, case_id)}</p>
-            <p>
-                <button class="primary" on:click={
-                    let next = next.clone();
-                    move |_| {
-                        lesson_id.set(next.clone());
-                        screen.set(Screen::Lesson);
-                    }
-                }>{move || t(lang.get(), "Commencer la leçon", "Start the lesson")}</button>
-            </p>
-            <p>
-                <button class="ghost" on:click=move |_| {
-                    let screens = progress.get_untracked().bench_screens.clamp(1, 3);
-                    let _ = launch_native_bench(drill, screens);
-                }>{move || t(lang.get(), "Ouvrir l'exercice d'établi", "Open the bench drill")}</button>
-                " "
-                <button class="ghost" on:click={
-                    let case_id = case_id.clone();
-                    move |_| {
-                        let screens = progress.get_untracked().bench_screens.clamp(1, 3);
-                        let _ = launch_native_bench(&case_id, screens);
-                    }
-                }>{move || t(lang.get(), "Ouvrir le cas", "Open the case")}</button>
-            </p>
-            <button class="primary" on:click={
-                let next = next.clone();
-                move |_| {
-                    progress.update(|p| p.complete_session(&next));
-                    persist();
-                    screen.set(Screen::Home);
+            {move || {
+                let p = progress.get();
+                let next = sunday_lesson(&p);
+                let lesson_done = p.lesson_done(&next);
+                let drill = drill_for(&next).map(|item| item.0);
+                let case_id = cases()
+                    .into_iter()
+                    .find(|case| {
+                        !case.id.starts_with("niveau-")
+                            && case_unlocked(&p, &case.requires_lessons, &case.requires_cases)
+                            && !p.case_done(&case.id)
+                    })
+                    .map(|case| case.id);
+                let case_done = match case_id.as_deref() {
+                    Some(id) => p.case_done(id),
+                    None => true,
+                };
+                let ready = lesson_done && (next != "day-01" || case_done || p.case_done("nwr-001"));
+                view! {
+                    <p class="muted">{format!("{} · {}", next, drill.unwrap_or("—"))}</p>
+                    <p>
+                        <button class="primary" on:click={
+                            let next = next.clone();
+                            move |_| {
+                                in_session.set(true);
+                                lesson_id.set(next.clone());
+                                screen.set(Screen::Lesson);
+                            }
+                        }>{if lesson_done { t(lang.get(), "Relire la leçon", "Review the lesson") } else { t(lang.get(), "Commencer la leçon", "Start the lesson") }}</button>
+                    </p>
+                    <p>
+                        {drill.map(|drill| view! {
+                            <button class="ghost" on:click=move |_| {
+                                open_case_or_bench(drill, progress, screen, case_id_sig, session);
+                            }>{t(lang.get(), "Ouvrir l'exercice d'établi", "Open the bench drill")}</button>
+                        })}
+                        " "
+                        {case_id.clone().map(|open_id| view! {
+                            <button class="ghost" on:click=move |_| {
+                                open_case_or_bench(&open_id, progress, screen, case_id_sig, session);
+                            }>{t(lang.get(), "Ouvrir le cas", "Open the case")}</button>
+                        })}
+                    </p>
+                    {(!lesson_done).then(|| view! {
+                        <p class="muted">{t(lang.get(), "Termine d'abord la leçon de la séance.", "Finish the session lesson first.")}</p>
+                    })}
+                    <button class="primary" disabled=!ready on:click={
+                        let next = next.clone();
+                        move |_| {
+                            spawn_local({
+                                let next = next.clone();
+                                async move {
+                                    if let Some(saved) = load_tauri_save().await {
+                                        progress.update(|p| p.merge(&saved));
+                                    }
+                                    progress.update(|p| p.complete_session(&next));
+                                    persist();
+                                    in_session.set(false);
+                                    screen.set(Screen::Home);
+                                }
+                            });
+                        }
+                    }>{t(lang.get(), "Séance terminée", "Session complete")}</button>
+                    <p class="muted">{if case_done { "" } else { t(lang.get(), "Joue le cas juste après l'exercice.", "Play the case right after the drill.") }}</p>
                 }
-            }>{move || t(lang.get(), "Séance terminée", "Session complete")}</button>
+            }}
         </div>
     }
 }
@@ -767,6 +855,7 @@ fn repair_view(
     session: RwSignal<Option<Session>>,
     lang: Signal<Lang>,
     persist: impl Fn() + Copy + Send + 'static,
+    in_session: RwSignal<bool>,
 ) -> impl IntoView {
     let hint = RwSignal::new(String::new());
     let tutor = RwSignal::new(String::new());
@@ -842,7 +931,13 @@ fn repair_view(
             <div>{move || format!("{} {}", t(lang.get(), "Score", "Score"), score.get())}</div>
         </div>
         <div class="hud">
-            <button class="ghost" on:click=move |_| screen.set(Screen::Atelier)>{move || t(lang.get(), "Quitter", "Leave")}</button>
+            <button class="ghost" on:click=move |_| {
+                if in_session.get() {
+                    screen.set(Screen::Session);
+                } else {
+                    screen.set(Screen::Atelier);
+                }
+            }>{move || t(lang.get(), "Quitter", "Leave")}</button>
             <label class="muted">
                 {move || t(lang.get(), "Écrans de l'établi", "Bench screens")}
                 <select
@@ -868,6 +963,7 @@ fn repair_view(
                 }
             }>{move || t(lang.get(), "Ouvrir l'établi 3D", "Open the 3D bench")}</button>
             <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.flip(); } })>{move || t(lang.get(), "Retourner la carte", "Flip board")}</button>
+            <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.remove_shroud(); } })>{move || t(lang.get(), "Retirer le carénage", "Remove shroud")}</button>
             <button class="ghost" on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.overlay = !s.overlay; } })>{move || t(lang.get(), "Overlay schéma", "Schematic overlay")}</button>
             <button class=move || if powered.get() { "danger" } else { "primary" } on:click=move |_| session.update(|slot| { if let Some(s) = slot { s.toggle_power(); } })>
                 {move || if powered.get() { t(lang.get(), "Couper l'alim", "Power off") } else { t(lang.get(), "Mise sous tension", "Power on") }}
@@ -990,7 +1086,11 @@ fn repair_view(
                             }
                         });
                         persist();
-                        screen.set(Screen::Atelier);
+                        if in_session.get() {
+                            screen.set(Screen::Session);
+                        } else {
+                            screen.set(Screen::Atelier);
+                        }
                     }>{t(l, "Encaisser et continuer", "Collect and continue")}</button>
                 </div>
             }

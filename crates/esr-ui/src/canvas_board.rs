@@ -46,7 +46,10 @@ pub fn BoardCanvas(session: RwSignal<Option<Session>>) -> impl IntoView {
                 let now = now_ms();
                 let dt = ((now - last) / 1000.0).clamp(0.0, 0.05);
                 last = now;
-                if let Some(s) = session.get_untracked() {
+                if !canvas.is_connected() {
+                    return;
+                }
+                if let Some(s) = session.try_get_untracked().flatten() {
                     spawn_from_session(&s, &mut particles.borrow_mut());
                     step_particles(&mut particles.borrow_mut(), dt);
                     draw_board(&canvas, &s, &particles.borrow(), now);
