@@ -5,12 +5,17 @@ pub struct BoardSnapshot {
     pub side_back: bool,
     pub selected: Option<String>,
     pub thermal: bool,
+    pub meter: bool,
+    pub smoke: f32,
+    pub won: bool,
+    pub model: String,
     pub parts: Vec<PartDraw>,
 }
 
 #[derive(Clone)]
 pub struct PartDraw {
     pub id: String,
+    pub label: String,
     pub x: f32,
     pub y: f32,
     pub w: f32,
@@ -30,6 +35,7 @@ impl BoardSnapshot {
             .iter()
             .map(|part| PartDraw {
                 id: part.id.clone(),
+                label: part.label.clone(),
                 x: part.x,
                 y: part.y,
                 w: part.w,
@@ -45,6 +51,10 @@ impl BoardSnapshot {
             side_back: session.side == esr_core::Side::Back,
             selected: session.selected.clone(),
             thermal: session.tool == esr_core::Tool::Thermal || session.injecting,
+            meter: session.tool == esr_core::Tool::Multimeter,
+            smoke: session.smoke,
+            won: session.won,
+            model: session.board.model.clone(),
             parts,
         }
     }
@@ -140,6 +150,14 @@ pub struct BoardView {
     snapshot: Option<BoardSnapshot>,
     #[rust]
     pending_pick: Option<String>,
+    #[rust]
+    hover: Option<String>,
+    #[rust]
+    flip: f32,
+    #[live]
+    draw_text: DrawText,
+    #[live]
+    draw_fx: DrawQuad,
 }
 
 impl BoardView {
@@ -208,6 +226,7 @@ impl Widget for BoardView {
         self.draw_image.draw_abs(cx, rect);
         self.area = self.draw_image.area();
         cx.set_pass_area(&self.pass, self.area);
+        self.draw_overlay(cx, rect);
         DrawStep::done()
     }
 
@@ -217,7 +236,11 @@ impl Widget for BoardView {
             self.area.redraw(cx);
         }
         match event.hits(cx, self.area) {
-            Hit::FingerHoverIn(_) => cx.set_cursor(MouseCursor::Grab),
+            Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
+                cx.set_cursor(MouseCursor::Grab);
+                self.hover = self.pick(cx, fe.abs);
+                self.area.redraw(cx);
+            }
             Hit::FingerDown(fe) => {
                 self.last_drag_pos = fe.abs;
                 self.dragged = false;
@@ -257,9 +280,14 @@ impl BoardView {
         let Some(snapshot) = self.snapshot.clone() else {
             return;
         };
-        let flip = if snapshot.side_back { -1.0 } else { 1.0 };
-        self.draw_mesh.model =
-            Mat4f::nonuniform_scaled_translation(vec3(6.4, 0.08, 4.0), vec3(0.0, 0.0, 0.0));
+        let target = if snapshot.side_back { 1.0 } else { 0.0 };
+        self.flip += (target - self.flip) * 0.18;
+        let flip = if self.flip > 0.5 { -1.0 } else { 1.0 };
+        let squash = (1.0 - (self.flip - 0.5).abs() * 1.6).clamp(0.18, 1.0);
+        self.draw_mesh.model = Mat4f::nonuniform_scaled_translation(
+            vec3(6.4, 0.08, 4.0 * squash),
+            vec3(0.0, 0.0, 0.0),
+        );
         self.draw_mesh.color = if snapshot.side_back {
             vec4(0.08, 0.32, 0.42, 1.0)
         } else {
@@ -278,7 +306,8 @@ impl BoardView {
                 vec3(part.w / 160.0, height, part.h / 160.0),
                 vec3(cx3, 0.08 + height, cz),
             );
-            self.draw_mesh.color = part_color(part, snapshot.thermal, snapshot.selected.as_deref());
+            let highlight = snapshot.selected.as_deref().or(self.hover.as_deref());
+            self.draw_mesh.color = part_color(part, snapshot.thermal, highlight);
             self.draw_mesh.draw(cx, mesh);
         }
     }
@@ -311,6 +340,70 @@ impl BoardView {
             }
         }
         best.and_then(|(score, id)| if score < 1.8 { Some(id) } else { None })
+    }
+
+    fn draw_overlay(&mut self, cx: &mut Cx2d, rect: Rect) {
+        let Some(snapshot) = self.snapshot.clone() else {
+            return;
+        };
+        let flip = if snapshot.side_back { -1.0 } else { 1.0 };
+        self.draw_text.draw_abs(
+            cx,
+            dvec2(rect.pos.x + 12.0, rect.pos.y + 10.0),
+            &format!(
+                "{} · {}",
+                snapshot.model,
+                if snapshot.side_back { "BACK" } else { "FRONT" }
+            ),
+        );
+        for part in snapshot
+            .parts
+            .iter()
+            .filter(|p| p.back == snapshot.side_back)
+        {
+            let show = snapshot.selected.as_deref() == Some(part.id.as_str())
+                || self.hover.as_deref() == Some(part.id.as_str())
+                || part.kind == esr_core::PartKind::GpuDie
+                || part.kind == esr_core::PartKind::PcieSlot;
+            if !show {
+                continue;
+            }
+            let (x, z) = part_center(part, flip);
+            let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
+            let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
+            let tag = if snapshot.thermal {
+                format!("{} {:.0}C", part.label, part.temp)
+            } else {
+                part.label.clone()
+            };
+            self.draw_text.draw_abs(cx, dvec2(sx, sy), &tag);
+        }
+        if snapshot.meter {
+            if let Some(id) = snapshot.selected.as_deref() {
+                if let Some(part) = snapshot.parts.iter().find(|p| p.id == id) {
+                    let (x, z) = part_center(part, flip);
+                    let sx = rect.pos.x + ((x as f64 / 12.8) + 0.5) * rect.size.x;
+                    let sy = rect.pos.y + ((z as f64 / 8.0) + 0.5) * rect.size.y;
+                    self.draw_text
+                        .draw_abs(cx, dvec2(sx - 10.0, sy - 16.0), "● ●");
+                }
+            }
+        }
+        if snapshot.smoke > 0.05 {
+            self.draw_text.draw_abs(
+                cx,
+                dvec2(rect.pos.x + rect.size.x * 0.45, rect.pos.y + 36.0),
+                "SMOKE",
+            );
+        }
+        if snapshot.won {
+            self.draw_text.draw_abs(
+                cx,
+                dvec2(rect.pos.x + 24.0, rect.pos.y + rect.size.y - 36.0),
+                "POST  ·  fans spin  ·  image OK",
+            );
+        }
+        let _ = &self.draw_fx;
     }
 }
 

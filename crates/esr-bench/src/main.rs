@@ -4,6 +4,7 @@
 pub use makepad_widgets;
 
 mod board_view;
+mod panel;
 
 use makepad_widgets::*;
 
@@ -86,13 +87,18 @@ script_mod! {
                         text: "Chargement du cas…"
                         draw_text.color: #xf3efe6
                     }
+                    objective := Label{
+                        text: "Objectif"
+                        draw_text.color: #xf9a894
+                        draw_text.text_style.font_size: 13
+                    }
                     View{
                         width: Fill
                         height: Fill
                         flow: Right
                         spacing: 8
-                        tools := View{
-                            width: 170
+                        tools := ScrollYView{
+                            width: 168
                             height: Fill
                             flow: Down
                             spacing: 4
@@ -111,32 +117,48 @@ script_mod! {
                             hint := Button{text: "Indice"}
                         }
                         board := mod.widgets.BoardView{}
-                        side := View{
-                            width: 280
+                        side := ScrollYView{
+                            width: 300
                             height: Fill
                             flow: Down
                             spacing: 6
-                            meter := Label{
-                                text: "----"
-                                draw_text.color: #x88ff88
-                                draw_text.text_style.font_size: 22
+                            meter_face := mod.widgets.MeterFace{}
+                            mode_r := Button{text: "Cadran Ω"}
+                            mode_d := Button{text: "Cadran diode"}
+                            mode_v := Button{text: "Cadran V"}
+                            View{
+                                width: Fill
+                                height: Fit
+                                flow: Right
+                                spacing: 4
+                                inject := mod.widgets.BenchKnob{label: "Inject" unit: "V" min: 0.5 max: 12.0}
+                                limit := mod.widgets.BenchKnob{label: "Limite" unit: "A" min: 0.5 max: 5.0}
                             }
-                            mode_r := Button{text: "Ω résistance"}
-                            mode_d := Button{text: "Diode"}
-                            mode_v := Button{text: "Tension"}
-                            Label{text: "Injection V" draw_text.color: #xff99cc}
-                            inject := Slider{min: 0.5 max: 12.0 default: 1.0}
-                            Label{text: "Air chaud °C" draw_text.color: #xf9a894}
-                            air_temp := Slider{min: 180.0 max: 500.0 default: 360.0}
-                            Label{text: "Débit air" draw_text.color: #xf9a894}
-                            air_flow := Slider{min: 10.0 max: 100.0 default: 40.0}
-                            Label{text: "Fer °C" draw_text.color: #x99eeff}
-                            iron_temp := Slider{min: 250.0 max: 450.0 default: 350.0}
-                            heat := Button{text: "Chauffer (maintenir)"}
+                            View{
+                                width: Fill
+                                height: Fit
+                                flow: Right
+                                spacing: 4
+                                air_temp := mod.widgets.BenchKnob{label: "Air" unit: "C" min: 180.0 max: 500.0}
+                                air_flow := mod.widgets.BenchKnob{label: "Débit" unit: "%" min: 10.0 max: 100.0}
+                                iron_temp := mod.widgets.BenchKnob{label: "Fer" unit: "C" min: 250.0 max: 450.0}
+                            }
+                            heat := Button{text: "Chauffer"}
                             stop_heat := Button{text: "Arrêter la chauffe"}
+                            hint_text := Label{
+                                text: "Indice : observe, mesure, puis chauffe."
+                                draw_text.color: #x88ff88
+                                draw_text.text_style.font_size: 12
+                            }
                             log := Label{
+                                width: Fill
                                 text: ""
                                 draw_text.color: #xc5cde0
+                                draw_text.text_style.font_size: 12
+                            }
+                            debrief := Label{
+                                text: ""
+                                draw_text.color: #x99eeff
                                 draw_text.text_style.font_size: 12
                             }
                         }
@@ -179,7 +201,41 @@ impl App {
             .last_reading
             .clone()
             .unwrap_or_else(|| "----".into());
-        self.ui.label(cx, ids!(meter)).set_text(cx, &reading);
+        let mode = match session.meter_mode {
+            esr_core::MeterMode::Resistance => "Ω",
+            esr_core::MeterMode::Diode => "DIODE",
+            esr_core::MeterMode::Voltage => "V",
+        };
+        self.ui.widget(cx, ids!(meter_face)).set_meter(
+            reading,
+            mode.into(),
+            format!("{:.2} A", session.supply_amps()),
+        );
+        self.ui
+            .widget(cx, ids!(inject))
+            .set_knob_value(session.inject_volts as f64);
+        self.ui
+            .widget(cx, ids!(limit))
+            .set_knob_value(session.inject_limit_a as f64);
+        self.ui
+            .widget(cx, ids!(air_temp))
+            .set_knob_value(session.hot_temp_c as f64);
+        self.ui
+            .widget(cx, ids!(air_flow))
+            .set_knob_value(session.hot_flow as f64);
+        self.ui
+            .widget(cx, ids!(iron_temp))
+            .set_knob_value(session.iron_temp_c as f64);
+        self.ui
+            .label(cx, ids!(objective))
+            .set_text(cx, &session.case.goal.fr);
+        if session.won {
+            let debrief = format!(
+                "{}\n{}\n{}",
+                session.case.debrief.fr, session.case.practices.fr, session.case.video_url
+            );
+            self.ui.label(cx, ids!(debrief)).set_text(cx, &debrief);
+        }
         let log = session
             .log
             .iter()
@@ -249,9 +305,11 @@ impl MatchEvent for App {
             self.with_session(cx, |s| s.toggle_power());
         }
         if self.ui.button(cx, ids!(hint)).clicked(actions) {
+            let mut hint = String::new();
             self.with_session(cx, |s| {
-                let _ = s.use_hint();
+                hint = s.use_hint().fr;
             });
+            self.ui.label(cx, ids!(hint_text)).set_text(cx, &hint);
         }
         if self.ui.button(cx, ids!(mode_r)).clicked(actions) {
             self.with_session(cx, |s| s.meter_mode = esr_core::MeterMode::Resistance);
@@ -268,16 +326,19 @@ impl MatchEvent for App {
         if self.ui.button(cx, ids!(stop_heat)).clicked(actions) {
             self.with_session(cx, |s| s.stop_heat());
         }
-        if let Some(v) = self.ui.slider(cx, ids!(inject)).slided(actions) {
+        if let Some(v) = self.ui.widget(cx, ids!(inject)).knob_changed(actions) {
             self.with_session(cx, |s| s.inject_volts = v as f32);
         }
-        if let Some(v) = self.ui.slider(cx, ids!(air_temp)).slided(actions) {
+        if let Some(v) = self.ui.widget(cx, ids!(limit)).knob_changed(actions) {
+            self.with_session(cx, |s| s.inject_limit_a = v as f32);
+        }
+        if let Some(v) = self.ui.widget(cx, ids!(air_temp)).knob_changed(actions) {
             self.with_session(cx, |s| s.hot_temp_c = v as f32);
         }
-        if let Some(v) = self.ui.slider(cx, ids!(air_flow)).slided(actions) {
+        if let Some(v) = self.ui.widget(cx, ids!(air_flow)).knob_changed(actions) {
             self.with_session(cx, |s| s.hot_flow = v as f32);
         }
-        if let Some(v) = self.ui.slider(cx, ids!(iron_temp)).slided(actions) {
+        if let Some(v) = self.ui.widget(cx, ids!(iron_temp)).knob_changed(actions) {
             self.with_session(cx, |s| s.iron_temp_c = v as f32);
         }
         if self.session.as_ref().is_some_and(|s| s.won) {
@@ -297,6 +358,7 @@ impl MatchEvent for App {
 impl AppMain for App {
     fn script_mod(vm: &mut ScriptVm) -> ScriptValue {
         crate::makepad_widgets::script_mod(vm);
+        crate::panel::script_mod(vm);
         self::script_mod(vm)
     }
 
@@ -322,3 +384,4 @@ impl AppMain for App {
 }
 
 pub use board_view::{BoardView, BoardWidgetExt, DrawLitMesh};
+pub use panel::{BenchKnob, MeterFace, PanelWidgetExt};
