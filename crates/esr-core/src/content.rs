@@ -392,9 +392,10 @@ Next in the full plan: the multimeter in practice. Today, remember series, paral
         },
     ];
 
+    v.extend(month_one_days());
+
     // Stubs for the rest of the 12-month plan so the path stays visible.
     let stubs = [
-        ("day-03", "Jour 3 — Le multimètre", "Day 3 — The multimeter"),
         ("m2", "Mois 2 — R, C, L", "Month 2 — R, C, L"),
         (
             "m3",
@@ -430,7 +431,7 @@ Next in the full plan: the multimeter in practice. Today, remember series, paral
             track: "main".into(),
             title: Text::new(fr, en),
             minutes: 60,
-            requires: vec!["day-02".into()],
+            requires: vec!["day-07".into()],
             qcm: vec![],
             lecture_fr: "Leçon à venir dans le plan de 12 mois. Le contenu sera ajouté comme fichier de cours.".into(),
             lecture_en: "Lesson coming later in the 12-month plan. Content will be added as a course file.".into(),
@@ -441,6 +442,185 @@ Next in the full plan: the multimeter in practice. Today, remember series, paral
         });
     }
     v
+}
+
+fn month_one_days() -> Vec<Lesson> {
+    vec![
+        day(
+            "day-03",
+            "day-02",
+            "Jour 3 — Le multimètre",
+            "Day 3 — The multimeter",
+            "R0 se lit sur quel cadran, carte hors tension ?",
+            "On which dial is R0 read, with the board powered off?",
+            r#"Le multimètre a plusieurs cadrans.
+- Ω : résistance, carte hors tension.
+- Continuité : bip si le chemin est presque un fil.
+- Diode : chute en volts, souvent 0,4 à 0,7 V sur une jonction.
+- V : tension, carte sous tension, pointe noire à la masse.
+
+On commence toujours par le bon cadran. Un ohmètre sous tension peut griller l'appareil."#,
+            r#"The meter has several dials.
+- Ω: resistance, board powered off.
+- Continuity: beep if the path is almost a wire.
+- Diode: drop in volts, often 0.4 to 0.7 V on a junction.
+- V: voltage, board powered, black probe on ground.
+
+Always start on the right dial. An ohmmeter on a live board can kill the meter."#,
+            "R0 se lit en Ω. Quelle valeur attend-on ?",
+            "R0 is read in Ω. What value do we expect?",
+            "Ω",
+            "Hors tension, R0 = 4 Ω.",
+            "Power off, R0 = 4 Ω.",
+        ),
+        day(
+            "day-04",
+            "day-03",
+            "Jour 4 — Mesurer sans risque",
+            "Day 4 — Measuring safely",
+            "Peut-on mesurer une résistance pendant une injection ?",
+            "Can resistance be measured during injection?",
+            r#"Règle d'établi : Ω et diode hors tension. Les volts se mesurent ensuite, une seule main si possible, pointe noire sur la masse.
+
+Ne jamais mesurer une résistance pendant une injection. Le multimètre n'est pas une charge.
+
+Si la carte vient d'être alimentée, attendre que les condensateurs se vident avant de repasser en Ω."#,
+            r#"Bench rule: Ω and diode with power off. Volts come after, one hand if possible, black probe on ground.
+
+Never measure resistance during injection. The meter is not a load.
+
+If the board was just powered, wait for the capacitors to empty before going back to Ω."#,
+            "Peut-on mesurer R0 pendant que l'alimentation injecte ?",
+            "Can R0 be measured while the supply is injecting?",
+            "Non",
+            "On coupe, puis on mesure.",
+            "Power down, then measure.",
+        ),
+        day(
+            "day-05",
+            "day-04",
+            "Jour 5 — Codes des résistances",
+            "Day 5 — Resistor codes",
+            "Que vaut le code CMS 103 ?",
+            "What is SMD code 103?",
+            r#"Anneaux : chiffres, puis multiplicateur, puis tolérance.
+- Marron noir rouge = 10 × 100 = 1 kΩ.
+- Jaune violet marron = 47 × 10 = 470 Ω.
+
+Code CMS à 3 chiffres : 103 = 10 × 10³ = 10 kΩ. 472 = 47 × 10² = 4,7 kΩ.
+Code 4 chiffres : 4701 = 470 × 10 = 4,7 kΩ.
+
+Sur la carte, RN1 vaut 360 Ω. On compare, on ne devine pas."#,
+            r#"Bands: digits, then multiplier, then tolerance.
+- Brown black red = 10 × 100 = 1 kΩ.
+- Yellow violet brown = 47 × 10 = 470 Ω.
+
+3-digit SMD code: 103 = 10 × 10³ = 10 kΩ. 472 = 47 × 10² = 4.7 kΩ.
+4-digit code: 4701 = 470 × 10 = 4.7 kΩ.
+
+On the board, RN1 is 360 Ω. Compare, do not guess."#,
+            "Que vaut le code CMS 103 ?",
+            "What is SMD code 103?",
+            "10 kΩ",
+            "10 suivi de 3 zéros.",
+            "10 followed by 3 zeros.",
+        ),
+        day(
+            "day-06",
+            "day-05",
+            "Jour 6 — Chute de tension et puissance",
+            "Day 6 — Voltage drop and power",
+            "R0 = 4 Ω sous 12 V. Quelle puissance ?",
+            "R0 = 4 Ω at 12 V. What power?",
+            r#"Dans une résistance, la chute de tension est U = R × I.
+La puissance dissipée est P = U × I = R × I².
+
+Exemple : 4 Ω sous 12 V. I = 3 A. P = 12 × 3 = 36 W. C'est beaucoup pour une petite résistance : elle chauffe vite.
+
+Sur un GPU, une résistance de mesure (shunt) est très petite, quelques milliohms, pour ne pas gaspiller la puissance."#,
+            r#"Across a resistor, the voltage drop is V = I × R.
+Dissipated power is P = V × I = I² × R.
+
+Example: 4 Ω at 12 V. I = 3 A. P = 12 × 3 = 36 W. That is a lot for a small resistor: it heats quickly.
+
+On a GPU, a sense resistor (shunt) is tiny, a few milliohms, so it does not waste power."#,
+            "R0 = 4 Ω, U = 12 V. Quelle puissance ?",
+            "R0 = 4 Ω, V = 12 V. What power?",
+            "36 W",
+            "I = 3 A, P = U × I.",
+            "I = 3 A, P = V × I.",
+        ),
+        day(
+            "day-07",
+            "day-06",
+            "Jour 7 — Le rail 12 V en court",
+            "Day 7 — The 12 V rail when shorted",
+            "J12 lit 0,2 Ω. Le rail 12 V est-il sain ?",
+            "J12 reads 0.2 Ω. Is the 12 V rail healthy?",
+            r#"Hors tension, on mesure la résistance du rail 12 V par rapport à la masse.
+Un rail sain lit souvent des centaines d'ohms ou plus, après la charge des condensateurs.
+Un court lit presque 0 Ω, parfois 0,2 Ω.
+
+Le rail se comporte alors comme une grosse résistance trop faible : le courant voudrait être énorme. I = U / R. C'est pour ça qu'on injecte 1 V, courant limité, puis la caméra thermique.
+
+Ne jamais alimenter un rail à 0,2 Ω avec 12 V."#,
+            r#"Power off, measure 12 V rail resistance to ground.
+A healthy rail often reads hundreds of ohms or more, after the capacitors charge.
+A short reads almost 0 Ω, sometimes 0.2 Ω.
+
+The rail then behaves like a resistor that is far too small: current would be huge. I = V / R. That is why you inject 1 V, current limited, then use the thermal camera.
+
+Never feed 12 V into a 0.2 Ω rail."#,
+            "J12 lit 0,2 Ω. Le rail 12 V est-il sain ?",
+            "J12 reads 0.2 Ω. Is the 12 V rail healthy?",
+            "Non",
+            "Un rail sain ne lit pas 0,2 Ω.",
+            "A healthy rail does not read 0.2 Ω.",
+        ),
+    ]
+}
+
+#[allow(clippy::too_many_arguments)]
+fn day(
+    id: &str,
+    requires: &str,
+    title_fr: &str,
+    title_en: &str,
+    q_fr: &str,
+    q_en: &str,
+    lecture_fr: &str,
+    lecture_en: &str,
+    td_fr: &str,
+    td_en: &str,
+    answer: &str,
+    hint_fr: &str,
+    hint_en: &str,
+) -> Lesson {
+    Lesson {
+        id: id.into(),
+        track: "main".into(),
+        title: Text::new(title_fr, title_en),
+        minutes: 60,
+        requires: vec![requires.into()],
+        qcm: vec![q(
+            q_fr,
+            q_en,
+            &[
+                (answer, answer),
+                ("12 V", "12 V"),
+                ("un ventilateur", "a fan"),
+            ],
+            0,
+            hint_fr,
+            hint_en,
+        )],
+        lecture_fr: lecture_fr.into(),
+        lecture_en: lecture_en.into(),
+        td: vec![td(td_fr, td_en, answer, answer, hint_fr, hint_en)],
+        recap: Text::new(hint_fr, hint_en),
+        xp: 80,
+        stub: false,
+    }
 }
 
 pub fn lesson_by_id(id: &str) -> Option<Lesson> {

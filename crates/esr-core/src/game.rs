@@ -149,7 +149,7 @@ pub struct Session {
 impl Session {
     pub fn start(case: RepairCase) -> Self {
         let board = board_by_id(&case.gpu_id).expect("case gpu exists");
-        let shroud_on = case.fault != Fault::TutorialOhm;
+        let shroud_on = case.fault != Fault::TutorialOhm && !case.id.starts_with("niveau-");
         let mut temps = HashMap::new();
         for p in &board.parts {
             temps.insert(p.id.clone(), 24.0);
@@ -497,6 +497,13 @@ impl Session {
                     70.0
                 }
             }
+            Fault::TutorialOhm if self.case.id == "niveau-07" => {
+                if rail == "12v" || id == "J12" || id == "GPU" {
+                    0.2
+                } else {
+                    80.0
+                }
+            }
             Fault::TutorialOhm => 4.0,
             Fault::CrackedFuseMemory if !cleared => {
                 if id == "FUSE" || rail == "12v" {
@@ -692,7 +699,12 @@ impl Session {
             Fault::CrackedPcb => id == "CRACK",
             Fault::EnergyDrink => (id == "J12" || id == "QM1") && reading.contains("0.3"),
             Fault::HalfBrokenResistor => id == "RDP" && reading.contains("1000"),
-            Fault::TutorialOhm => id == "R0" && reading.contains("4.0"),
+            Fault::TutorialOhm => match self.case.id.as_str() {
+                "niveau-05" => id == "RN1" && reading.contains("360"),
+                "niveau-07" => (id == "J12" || id == "GPU") && reading.contains("0.2"),
+                "niveau-04" => (id == "R0" && reading.contains("4.0")) || reading.contains("12."),
+                _ => id == "R0" && reading.contains("4.0"),
+            },
             Fault::CrackedFuseMemory => id == "FUSE" && reading.contains("440000"),
             Fault::DirtyBiosSwitch => id == "BIOS",
             Fault::TornUgate => id == "UGATE" || id == "PAD",
@@ -1428,7 +1440,7 @@ impl Session {
             Fault::HalfBrokenResistor => {
                 self.removed.contains("RDP") && self.replaced.contains("RDP")
             }
-            Fault::TutorialOhm => self.diagnosed && (self.inject_volts - 12.0).abs() < 0.2,
+            Fault::TutorialOhm => self.drill_cleared(),
             Fault::CrackedFuseMemory => {
                 self.replaced.contains("FUSE") && (self.replaced.contains("U2") || self.reballed)
             }
@@ -1438,6 +1450,16 @@ impl Session {
                 self.replaced.contains("J12") && self.replaced.contains("J81")
             }
             Fault::DeadCore => false,
+        }
+    }
+
+    fn drill_cleared(&self) -> bool {
+        match self.case.id.as_str() {
+            "niveau-0" | "niveau-06" => self.diagnosed && (self.inject_volts - 12.0).abs() < 0.2,
+            "niveau-03" | "niveau-05" => self.diagnosed,
+            "niveau-04" => self.diagnosed && self.mistakes == 0,
+            "niveau-07" => self.diagnosed,
+            _ => self.diagnosed && (self.inject_volts - 12.0).abs() < 0.2,
         }
     }
 
@@ -1568,6 +1590,51 @@ pub fn cases() -> Vec<RepairCase> {
             video_title: String::new(),
             start_removed: vec![],
         },
+        drill_case(
+            "niveau-03",
+            "msi3080",
+            "Niveau 0.3 — Lire R0 au multimètre",
+            "Level 0.3 — Read R0 on the meter",
+            "Cadran Ω, hors tension, mesurer R0.",
+            "Ω dial, power off, measure R0.",
+            "day-03",
+        ),
+        drill_case(
+            "niveau-04",
+            "msi3080",
+            "Niveau 0.4 — Mesurer sans risque",
+            "Level 0.4 — Measure safely",
+            "Mesurer R0 hors tension, puis lire 12 V sous tension.",
+            "Measure R0 power-off, then read 12 V with power on.",
+            "day-04",
+        ),
+        drill_case(
+            "niveau-05",
+            "msi3080",
+            "Niveau 0.5 — Lire RN1",
+            "Level 0.5 — Read RN1",
+            "Mesurer RN1 et retrouver 360 Ω.",
+            "Measure RN1 and find 360 Ω.",
+            "day-05",
+        ),
+        drill_case(
+            "niveau-06",
+            "msi3080",
+            "Niveau 0.6 — Puissance dans R0",
+            "Level 0.6 — Power in R0",
+            "Mesurer R0, régler 12 V, calculer P = 36 W.",
+            "Measure R0, set 12 V, compute P = 36 W.",
+            "day-06",
+        ),
+        drill_case(
+            "niveau-07",
+            "zotac5090",
+            "Niveau 0.7 — Rail 12 V en court",
+            "Level 0.7 — Shorted 12 V rail",
+            "Mesurer J12 hors tension. 0,2 Ω veut dire court.",
+            "Measure J12 power-off. 0.2 Ω means a short.",
+            "day-07",
+        ),
         RepairCase {
             id: "nwr-001".into(),
             gpu_id: "zotac5090".into(),
@@ -2255,6 +2322,45 @@ fn why_for(fault: Fault) -> &'static str {
         Fault::DeadCore => {
             "Quand le cœur est en court et que l'injection l'allume, on s'arrête."
         }
+    }
+}
+
+fn drill_case(
+    id: &str,
+    gpu_id: &str,
+    title_fr: &str,
+    title_en: &str,
+    goal_fr: &str,
+    goal_en: &str,
+    lesson: &str,
+) -> RepairCase {
+    RepairCase {
+        id: id.into(),
+        gpu_id: gpu_id.into(),
+        title: Text::new(title_fr, title_en),
+        ticket: Text::new("Exercice d'établi du Mois 1.", "Month 1 bench exercise."),
+        symptoms: Text::new(goal_fr, goal_en),
+        goal: Text::new(goal_fr, goal_en),
+        fault: Fault::TutorialOhm,
+        fault_part: if id == "niveau-07" {
+            "J12".into()
+        } else if id == "niveau-05" {
+            "RN1".into()
+        } else {
+            "R0".into()
+        },
+        requires_lessons: vec![lesson.into()],
+        requires_cases: vec![],
+        tips: vec![Text::new(goal_fr, goal_en)],
+        debrief: Text::new(goal_fr, goal_en),
+        practices: Text::new(
+            "Hors tension pour les ohms. Sous tension seulement pour les volts.",
+            "Power off for ohms. Power on only for volts.",
+        ),
+        source_id: id.to_uppercase(),
+        video_url: String::new(),
+        video_title: String::new(),
+        start_removed: vec![],
     }
 }
 
