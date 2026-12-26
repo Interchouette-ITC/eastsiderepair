@@ -14,9 +14,42 @@ Prototype : l'établi Makepad natif s'ouvre et se manipule sous Linux/X11. Le bu
 
 ## Ce que contient cette version / What this build includes
 
-- Bases de physique-chimie, Jour 1, Jour 2 avec QCM
-- 5 cas jouables : NWR-001, NWR-048, NWR-002, NWR-019, NWR-013
+- Bases de physique-chimie, Jour 1, Jour 2 avec QCM d'ouverture
+- Niveau 0 : mesurer R0 et calculer le courant
+- 10 cas jouables : NWR-001, NWR-048, NWR-002, NWR-019, NWR-013, NWR-042, NWR-071, NWR-025, NWR-033, NWR-044
 - Catalogue de recherche : `content/research/nwr/` (83 cas). Les champs nuls restent inconnus.
+
+## Lancer sur deb
+
+Session de demain : cours, puis TD, puis jeu. Sur Debian, affichage X11.
+
+```bash
+sudo apt update
+sudo apt install -y build-essential pkg-config clang curl \
+  libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+  librsvg2-dev patchelf libxdo-dev libssl-dev \
+  libx11-dev libxcursor-dev libxkbcommon-dev libxrandr-dev libxi-dev \
+  libgl1-mesa-dev libegl1-mesa-dev libasound2-dev xdotool
+
+rustup target add wasm32-unknown-unknown
+cargo install trunk --locked
+cargo install tauri-cli --locked
+
+# Cours dans le navigateur
+unset NO_COLOR
+trunk serve --config crates/esr-ui/Trunk.toml
+# http://127.0.0.1:1420  — Bases, Jour 1, Jour 2
+
+# Établi 3D, Niveau 0 puis un cas
+cargo build -p esr-bench
+./target/debug/esr-bench --case niveau-0
+./target/debug/esr-bench --screens 1 --case nwr-001
+
+# Application Tauri (cours + bouton Ouvrir l'établi 3D)
+cargo tauri dev
+```
+
+`xdotool` sert à placer les fenêtres de l'établi sur X11. `libwebkit2gtk-4.1-dev` est requis par Tauri.
 
 ## Debian / Ubuntu
 

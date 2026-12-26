@@ -262,6 +262,20 @@ fn lesson_view(
                                 }
                             }).collect_view()}
                             <p><strong>{t(l, "Récap : ", "Recap: ")}</strong>{lesson.recap.get(l).to_string()}</p>
+                            {(lesson.id == "day-01" || lesson.id == "day-02").then(|| view! {
+                                <div class="card">
+                                    <h3>{t(l, "Mini-exercice établi — Niveau 0", "Bench mini-exercise — Level 0")}</h3>
+                                    <p>{t(l,
+                                        "Mesure la résistance R0 hors tension. Règle l'alimentation à 12 V. Calcule I = U / R. Si R0 vaut 4 Ω, le courant attendu est 3 A.",
+                                        "Measure resistor R0 with power off. Set the supply to 12 V. Compute I = V / R. If R0 is 4 Ω, the expected current is 3 A.")}</p>
+                                    <button class="primary" on:click=move |_| {
+                                        let screens = progress.get_untracked().bench_screens.clamp(1, 3);
+                                        if !launch_native_bench("niveau-0", screens) {
+                                            screen.set(Screen::Atelier);
+                                        }
+                                    }>{t(l, "Ouvrir le Niveau 0", "Open Level 0")}</button>
+                                </div>
+                            })}
                             <button class="primary" on:click={
                                 let lid = lesson.id.clone();
                                 let xp = lesson.xp;
@@ -332,7 +346,7 @@ fn atelier_view(
 ) -> impl IntoView {
     view! {
         <div class="card">
-            <h2>{move || t(lang.get(), "Atelier — 5 cas NorthWestRepair", "Workshop — 5 NorthWestRepair cases")}</h2>
+            <h2>{move || t(lang.get(), "Atelier — Niveau 0, puis les cas NorthWestRepair", "Workshop — Level 0, then the NorthWestRepair cases")}</h2>
             <p class="muted">{move || t(lang.get(),
                 "Jour 1 ouvre NWR-001. Ensuite chaque réparation débloque la suivante. L'établi 3D s'ouvre depuis l'application de bureau.",
                 "Day 1 opens NWR-001. Then each repair unlocks the next. The 3D bench opens from the desktop app.")}</p>

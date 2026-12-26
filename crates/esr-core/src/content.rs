@@ -58,7 +58,18 @@ pub fn lessons() -> Vec<Lesson> {
             title: Text::new("Atomes, électrons, conducteurs", "Atoms, electrons, conductors"),
             minutes: 20,
             requires: vec![],
-            qcm: vec![],
+            qcm: vec![q(
+                "Autour du noyau d'un atome, on trouve…",
+                "Around the nucleus of an atom, we find…",
+                &[
+                    ("des électrons", "electrons"),
+                    ("des vis", "screws"),
+                    ("du plastique", "plastic"),
+                ],
+                0,
+                "Les électrons tournent autour du noyau. C'est le point de départ, rien de plus.",
+                "Electrons sit around the nucleus. That is the starting point, nothing more.",
+            )],
             lecture_fr: r#"Tout objet est fait d'**atomes**. Un atome a un noyau et, autour, des **électrons**.
 
 Dans le cuivre, certains électrons peuvent se déplacer d'atome en atome. Le cuivre est un **conducteur**. Le plastique retient ses électrons : c'est un **isolant**.
@@ -230,8 +241,19 @@ Simple example: 2 H₂ + O₂ → 2 H₂O.
             title: Text::new("Jour 1 — Qu'est-ce que l'électricité ?", "Day 1 — What is electricity?"),
             minutes: 60,
             requires: vec![],
-            qcm: vec![],
-            lecture_fr: r#"Pas de QCM aujourd'hui. Dès demain, chaque leçon commence par un QCM sur la précédente.
+            qcm: vec![q(
+                "Le cuivre d'un fil est…",
+                "The copper in a wire is…",
+                &[
+                    ("un conducteur", "a conductor"),
+                    ("un isolant", "an insulator"),
+                    ("un ventilateur", "a fan"),
+                ],
+                0,
+                "Le cuivre laisse passer les électrons.",
+                "Copper lets electrons pass.",
+            )],
+            lecture_fr: r#"QCM d'ouverture : on vérifie juste le vocabulaire de la mise en route.
 
 Tout est fait d'atomes. Certains matériaux (cuivre, or) laissent circuler les **électrons** : ce sont des **conducteurs**. D'autres (plastique, caoutchouc) non : ce sont des **isolants**.
 
@@ -246,9 +268,13 @@ Loi d'Ohm : **U = R × I**
 - 10 V, 5 Ω → I = 10 / 5 = 2 A
 - 2 A dans 3 Ω → U = 2 × 3 = 6 V
 
-Puissance : **P = U × I**. Un GPU en 12 V qui tire 25 A = 300 W."#
+Puissance : **P = U × I**. Un GPU en 12 V qui tire 25 A = 300 W.
+
+Exercices du jour, réponses attendues : 3 A, 50 V, 500 Ω, 120 W, puis l'explication du court-circuit.
+
+Sur l'établi, **Niveau 0** : mesure une résistance, règle l'alimentation, calcule le courant."#
                 .into(),
-            lecture_en: r#"No quiz today. From tomorrow, every lesson starts with a quiz on the previous one.
+            lecture_en: r#"Opening quiz: we only check the warm-up vocabulary.
 
 Everything is made of atoms. Some materials (copper, gold) let **electrons** move: they are **conductors**. Others (plastic, rubber) do not: they are **insulators**.
 
@@ -263,7 +289,11 @@ Ohm's law: **V = I × R**
 - 10 V, 5 Ω → I = 10 / 5 = 2 A
 - 2 A through 3 Ω → V = 2 × 3 = 6 V
 
-Power: **P = V × I**. A GPU at 12 V drawing 25 A = 300 W."#
+Power: **P = V × I**. A GPU at 12 V drawing 25 A = 300 W.
+
+Today's exercise answers: 3 A, 50 V, 500 Ω, 120 W, then the short-circuit explanation.
+
+On the bench, **Level 0**: measure a resistor, set the supply, compute the current."#
                 .into(),
             td: vec![
                 td("U = 12 V, R = 4 Ω → I = ?", "V = 12 V, R = 4 Ω → I = ?", "3 A", "3 A", "I = U / R", "I = V / R"),
