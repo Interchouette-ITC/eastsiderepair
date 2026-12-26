@@ -21,19 +21,28 @@ Prototype : l'établi Makepad natif s'ouvre et se manipule sous Linux/X11. Le bu
 
 ## Lancer sur deb
 
-Session de demain : cours, puis TD, puis jeu. Sur Debian, affichage X11.
+Session de demain : cours, puis TD, puis jeu. Sur Debian 12 (bookworm), affichage X11.
+
+Le `rustc` de Debian 12 est 1.63 : trop ancien. Installer Rust stable avec rustup, pas le paquet `rustc` de la distribution. Tauri 2 demande au moins Rust 1.77.
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential pkg-config clang curl \
+sudo apt install -y build-essential pkg-config clang curl ca-certificates \
   libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
   librsvg2-dev patchelf libxdo-dev libssl-dev \
   libx11-dev libxcursor-dev libxkbcommon-dev libxrandr-dev libxi-dev \
-  libgl1-mesa-dev libegl1-mesa-dev libasound2-dev xdotool
+  libgl1-mesa-dev libegl1-mesa-dev libasound2-dev libpulse-dev libdrm-dev \
+  libwayland-dev xdotool ffmpeg
+
+# Si rustup n'est pas déjà installé :
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+. "$HOME/.cargo/env"
+rustup default stable
+rustc --version
 
 rustup target add wasm32-unknown-unknown
-cargo install trunk --locked
-cargo install tauri-cli --locked
+cargo install trunk --locked --version 0.21.8
+cargo install tauri-cli --locked --version 2.13.1
 
 # Cours dans le navigateur
 unset NO_COLOR
@@ -46,20 +55,37 @@ cargo build -p esr-bench
 ./target/debug/esr-bench --screens 1 --case nwr-001
 
 # Application Tauri (cours + bouton Ouvrir l'établi 3D)
+cargo build -p esr-bench
 cargo tauri dev
 ```
 
-`xdotool` sert à placer les fenêtres de l'établi sur X11. `libwebkit2gtk-4.1-dev` est requis par Tauri.
+`xdotool` place les fenêtres de l'établi sur X11. S'il manque, l'établi s'ouvre quand même, sans replacement automatique. `ffmpeg` fournit `ffplay` pour les sons ; sans périphérique audio, l'établi continue en silence. `libwebkit2gtk-4.1-dev` est requis par Tauri.
+
+### Build release
+
+Le profil debug de Makepad peut être lent sur un GPU ancien. Pour l'établi :
+
+```bash
+cargo build --release -p esr-bench
+./target/release/esr-bench --case niveau-0
+# GPU ancien, ou rendu logiciel :
+LIBGL_ALWAYS_SOFTWARE=1 ./target/release/esr-bench --low --case niveau-0
+# Puis l'application de bureau, qui préfère l'établi release s'il est déjà compilé :
+cargo tauri dev
+```
+
+`--low`, ou `LIBGL_ALWAYS_SOFTWARE=1`, réduit les particules et la caméra thermique. `esr-bench` active aussi ce mode tout seul si `LIBGL_ALWAYS_SOFTWARE=1`.
 
 ## Debian / Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential pkg-config clang curl \
+sudo apt install -y build-essential pkg-config clang curl ca-certificates \
   libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
   librsvg2-dev patchelf libxdo-dev libssl-dev \
   libx11-dev libxcursor-dev libxkbcommon-dev libxrandr-dev libxi-dev \
-  libgl1-mesa-dev libegl1-mesa-dev libasound2-dev
+  libgl1-mesa-dev libegl1-mesa-dev libasound2-dev libpulse-dev libdrm-dev \
+  libwayland-dev xdotool ffmpeg
 
 rustup target add wasm32-unknown-unknown
 cargo install trunk --locked
